@@ -864,7 +864,7 @@ const {data,error}=await supabaseClient
 
 .eq("user_id",currentUser.id)
 
-.order("id",{ascending:false});
+.order("created_at",{ascending:false});
 
 if(error){
 
