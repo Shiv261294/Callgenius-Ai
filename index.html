@@ -22,40 +22,16 @@ padding:20px;
 }
 
 header h2{margin:0}
-header p{color:#b9c6e3;margin-bottom:0}
+header p{color:#b9c6e3}
 
 .container{padding:18px}
-
-.welcome{
-background:linear-gradient(120deg,#1746a2,#3978ed);
-color:white;
-padding:25px;
-border-radius:15px;
-margin-bottom:20px;
-}
-
-.welcome h2{margin-top:0}
-
-.stats{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px;
-}
 
 .card{
 background:white;
 padding:18px;
 border-radius:12px;
-box-shadow:0 2px 10px #00000008;
 margin-bottom:14px;
-}
-
-.card h3{margin-top:0;font-size:16px}
-
-.number{
-font-size:27px;
-font-weight:bold;
-color:#2463d3;
+box-shadow:0 2px 10px #00000008;
 }
 
 button{
@@ -65,6 +41,7 @@ border:0;
 padding:12px 16px;
 border-radius:8px;
 cursor:pointer;
+margin:3px;
 }
 
 input,select{
@@ -87,7 +64,7 @@ margin:18px 0;
 background:white;
 color:#1c3157;
 border:1px solid #e4e9f2;
-padding:17px 5px;
+padding:15px 5px;
 font-weight:bold;
 }
 
@@ -99,16 +76,40 @@ color:white;
 .section{display:none}
 .section.active{display:block}
 
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.number{
+font-size:27px;
+font-weight:bold;
+color:#2463d3;
+}
+
 .lead{
 border-bottom:1px solid #eee;
 padding:12px 0;
 }
 
-.lead:last-child{border:0}
-
 .small{
 font-size:12px;
 color:#68758b;
+}
+
+.welcome{
+background:linear-gradient(120deg,#1746a2,#3978ed);
+color:white;
+padding:25px;
+border-radius:15px;
+}
+
+#app{display:none}
+
+#auth-box{
+max-width:450px;
+margin:30px auto;
 }
 
 footer{
@@ -125,6 +126,27 @@ color:#788398;
 <h2>🚀 CallGenius AI</h2>
 <p>Find Leads. Make Calls. Grow Business.</p>
 </header>
+
+<div id="auth-box" class="container">
+
+<div class="card">
+<h2>CallGenius AI Login</h2>
+
+<input id="email" type="email"
+placeholder="Enter Email">
+
+<input id="password" type="password"
+placeholder="Enter Password">
+
+<button onclick="signupUser()">Sign Up</button>
+<button onclick="loginUser()">Login</button>
+
+<p id="auth-message"></p>
+</div>
+
+</div>
+
+<div id="app">
 
 <div class="container">
 
@@ -159,7 +181,7 @@ color:#788398;
 </div>
 
 <div class="menu">
-<button class="active" onclick="show('dashboard',this)">📊 Dashboard</button>
+<button onclick="show('dashboard',this)" class="active">📊 Dashboard</button>
 <button onclick="show('leads',this)">🔎 Find Leads</button>
 <button onclick="show('myLeads',this)">👥 My Leads</button>
 <button onclick="show('calling',this)">📞 Smart Calling</button>
@@ -170,15 +192,9 @@ color:#788398;
 <div id="dashboard" class="section active">
 
 <div class="card">
-<h3>📊 Dashboard Overview</h3>
+<h3>Dashboard Overview</h3>
 <p>Welcome to your sales control center.</p>
-<p>Manage your business leads and customers from one place.</p>
-</div>
-
-<div class="card">
-<h3>Quick Actions</h3>
-<button onclick="show('leads')">Search Leads</button>
-<button onclick="show('myLeads')">View My Leads</button>
+<p>Manage your business leads and customers.</p>
 </div>
 
 </div>
@@ -186,12 +202,14 @@ color:#788398;
 <div id="leads" class="section">
 
 <div class="card">
+
 <h3>🔎 Business Lead Finder</h3>
 
 <label>City</label>
-<input id="city" placeholder="Example: Mumbai, Pune, Delhi">
+<input id="city" placeholder="Example: Mumbai, Pune">
 
 <label>Business Category</label>
+
 <select id="category">
 <option value="">All Categories</option>
 <option>Real Estate</option>
@@ -206,19 +224,26 @@ color:#788398;
 
 <button onclick="searchLeads()">Search Business</button>
 
-<p class="small">Live business search API will be connected in a later development step. This version uses demo data.</p>
+<p class="small">
+Demo data only. Live business search will be added later.
+</p>
 
 <div id="results"></div>
-</div>
 
+</div>
 </div>
 
 <div id="myLeads" class="section">
 
 <div class="card">
 <h3>👥 My Leads</h3>
-<div id="leadList">No leads added yet.</div>
-<button onclick="exportCSV()">Export Excel CSV</button>
+
+<p id="lead-message">Loading Leads...</p>
+
+<div id="leadList"></div>
+
+<button onclick="loadLeads()">Refresh Leads</button>
+<button onclick="exportCSV()">Export CSV</button>
 </div>
 
 </div>
@@ -227,10 +252,12 @@ color:#788398;
 
 <div class="card">
 <h3>📞 Smart Calling</h3>
-<p>Call your saved business contacts.</p>
+
 <input id="phone" placeholder="Enter phone number">
+
 <button onclick="makeCall()">Call Now</button>
-<p class="small">Calls use your mobile dialer. Call only contacts you are permitted to contact.</p>
+
+<p class="small">Calls use your mobile dialer.</p>
 </div>
 
 </div>
@@ -239,14 +266,17 @@ color:#788398;
 
 <div class="card">
 <h3>🤖 AI Sales Assistant</h3>
-<p>Prepare a sales conversation.</p>
+
 <select id="language">
 <option>English</option>
 <option>Hindi</option>
 <option>Marathi</option>
 </select>
-<input id="product" placeholder="What product or service do you sell?">
+
+<input id="product" placeholder="Your product or service">
+
 <button onclick="makeScript()">Generate Script</button>
+
 <div id="script"></div>
 </div>
 
@@ -256,41 +286,128 @@ color:#788398;
 
 <div class="card">
 <h3>⚙️ Settings</h3>
-<label>Language</label>
-<select>
-<option>English</option>
-<option>Hindi</option>
-<option>Marathi</option>
-</select>
-<p>CallGenius AI</p>
-<p class="small">Version 1.0</p>
+<p>CallGenius AI Version 2.0</p>
+<p id="user-email"></p>
+<button onclick="logoutUser()">Logout</button>
 </div>
 
 </div>
 
 </div>
+</div>
 
-<footer>
-CallGenius AI © 2026
-</footer>
+<footer>CallGenius AI © 2026</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
-let leads=JSON.parse(localStorage.getItem("leads")||"[]");
-let calls=0;
+const SUPABASE_URL =
+"https://rsqjxuhridxxhwctzhny.supabase.co";
 
-function save(){
-localStorage.setItem("leads",JSON.stringify(leads));
-update();
+const SUPABASE_KEY =
+"sb_publishable_Up123M-b-Xkxgxyn-mUHaw_70ykMruB";
+
+const supabaseClient = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let leads=[];
+let calls=0;
+let currentUser=null;
+
+async function signupUser(){
+
+let email=document.getElementById("email").value.trim();
+let password=document.getElementById("password").value;
+
+if(!email || password.length<6){
+alert("Enter valid email and password (minimum 6 characters)");
+return;
+}
+
+const {error}=await supabaseClient.auth.signUp({
+email:email,
+password:password
+});
+
+document.getElementById("auth-message").innerText=
+error ? error.message : "Signup successful. Check your email for confirmation.";
+
+}
+
+async function loginUser(){
+
+let email=document.getElementById("email").value.trim();
+let password=document.getElementById("password").value;
+
+const {data,error}=await supabaseClient.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if(error){
+alert(error.message);
+return;
+}
+
+currentUser=data.user;
+await openApp();
+
+}
+
+async function logoutUser(){
+
+await supabaseClient.auth.signOut();
+
+currentUser=null;
+leads=[];
+
+document.getElementById("app").style.display="none";
+document.getElementById("auth-box").style.display="block";
+
+}
+
+async function openApp(){
+
+document.getElementById("auth-box").style.display="none";
+document.getElementById("app").style.display="block";
+
+document.getElementById("user-email").innerText=
+currentUser.email;
+
+await loadLeads();
+
+}
+
+async function checkSession(){
+
+const {data}=await supabaseClient.auth.getSession();
+
+if(data.session){
+currentUser=data.session.user;
+await openApp();
+}
+
 }
 
 function show(id,btn){
-document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+
+document.querySelectorAll(".section").forEach(x=>{
+x.classList.remove("active");
+});
+
 document.getElementById(id).classList.add("active");
 
-document.querySelectorAll(".menu button").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".menu button").forEach(x=>{
+x.classList.remove("active");
+});
 
 if(btn) btn.classList.add("active");
+
+if(id==="myLeads") loadLeads();
+
 }
 
 function searchLeads(){
@@ -310,247 +427,59 @@ let samples=[
 {name:"Sample Business 4",category:"Education"}
 ];
 
-let filtered=category?samples.filter(x=>x.category===category):samples;
+let filtered=category ?
+samples.filter(x=>x.category===category):samples;
 
 let html="";
 
-filtered.forEach(x=>{
+filtered.forEach((x,i)=>{
+
 html+=`
 <div class="lead">
-<b>${x.name}</b><br>
-<span class="small">${x.category} | ${city}</span><br>
-<button onclick="addLead('${x.name}','${x.category}','${city}')">Add Lead</button>
+<b>${escapeHTML(x.name)}</b><br>
+<span class="small">${escapeHTML(x.category)} | ${escapeHTML(city)}</span><br>
+<button class="add-lead"
+data-index="${i}">Add Lead</button>
 </div>`;
+
 });
 
-document.getElementById("results").innerHTML=html;
+document.getElementById("results").innerHTML=
+html || "No businesses found.";
+
+document.querySelectorAll(".add-lead").forEach(button=>{
+
+button.addEventListener("click",()=>{
+
+let x=filtered[Number(button.dataset.index)];
+
+addLead(x.name,x.category,city);
+
+});
+
+});
+
 }
 
- async function addLead(name,category,city){
+function escapeHTML(value){
 
-const { data: { user } } = await supabaseClient.auth.getUser();
+return String(value ?? "").replace(/[&<>"']/g,function(c){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c];
+});
 
-if(!user){
+}
+
+async function addLead(name,category,city){
+
+if(!currentUser){
 alert("Please login first");
 return;
 }
 
-const { data: existing } = await supabaseClient
-.from("leads")
-.select("id")
-.eq("user_id",user.id)
-.eq("business_name",name)
-.eq("city",city);
-
-if(existing && existing.length > 0){
-alert("Lead already added");
-return;
-}
-
-const { error } = await supabaseClient
-.from("leads")
-.insert([{
-user_id:user.id,
-business_name:name,
-category:category,
-city:city,
-status:"New"
-}]);
-
-if(error){
-alert(error.message);
-return;
-}
-
-alert("Lead added successfully");
-}
-
-function update(){
-
-document.getElementById("total").innerText=leads.length;
-document.getElementById("calls").innerText=calls;
-document.getElementById("interested").innerText=leads.filter(x=>x.status==="Interested").length;
-document.getElementById("follow").innerText=leads.filter(x=>x.status==="Follow Up").length;
-
-let html="";
-
-leads.forEach((x,i)=>{
-html+=`
-<div class="lead">
-<b>${x.name}</b><br>
-<span class="small">${x.category} | ${x.city}</span><br>
-<select onchange="changeStatus(${i},this.value)">
-<option ${x.status==="New"?"selected":""}>New</option>
-<option ${x.status==="Interested"?"selected":""}>Interested</option>
-<option ${x.status==="Not Interested"?"selected":""}>Not Interested</option>
-<option ${x.status==="Follow Up"?"selected":""}>Follow Up</option>
-</select>
-</div>`;
-});
-
-document.getElementById("leadList").innerHTML=html||"No leads added yet.";
-}
-
-function changeStatus(i,status){
-leads[i].status=status;
-save();
-}
-
-function makeCall(){
-
-let phone=document.getElementById("phone").value.trim();
-
-if(!/^[0-9+ ]{10,15}$/.test(phone)){
-alert("Enter a valid phone number");
-return;
-}
-
-calls++;
-update();
-window.location.href="tel:"+phone.replace(/ /g,"");
-}
-
-function makeScript(){
-
-let lang=document.getElementById("language").value;
-let product=document.getElementById("product").value;
-
-if(!product){
-alert("Enter your product or service");
-return;
-}
-
-let scripts={
-English:"Hello! I am calling to introduce our "+product+". Would you be interested in learning more?",
-Hindi:"नमस्ते! मैं आपको "+product+" के बारे में जानकारी देने के लिए कॉल कर रहा हूँ। क्या आप इसके बारे में जानना चाहेंगे?",
-Marathi:"नमस्कार! मी आपल्याला "+product+" बद्दल माहिती देण्यासाठी फोन केला आहे. आपल्याला अधिक माहिती जाणून घ्यायला आवडेल का?"
-};
-
-document.getElementById("script").innerHTML="<div class='lead'>"+scripts[lang]+"</div>";
-}
-
-function exportCSV(){
-
-let csv="Business,Category,City,Status\n";
-
-leads.forEach(x=>{
-csv+=`"${x.name}","${x.category}","${x.city}","${x.status}"\n`;
-});
-
-let blob=new Blob([csv],{type:"text/csv"});
-let a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="callgenius-leads.csv";
-a.click();
-}
-
-update();
-
-</script>
-
-</body>
-</html>
-<button onclick="alert('Lead Search Module Coming Soon!')">
-Search Leads
-</button>
-</div>
-
-<div class="card">
-<h3>📞 Smart Calling</h3>
-<p>Manage your customer calls.</p>
-<button onclick="alert('Calling Module Coming Soon!')">
-Open Calling
-</button>
-</div>
-
-<div class="card">
-<h3>👥 My CRM</h3>
-<p>Manage customers and follow-ups.</p>
-<button onclick="alert('CRM Module Coming Soon!')">
-Open CRM
-</button>
-</div>
-
-<div class="card">
-<h3>🤖 AI Sales Assistant</h3>
-<p>Your AI-powered sales assistant.</p>
-<button onclick="alert('AI Assistant Coming Soon!')">
-Open AI Assistant
-</button>
-</div>
-
-</div>
-
-<footer>
-CallGenius AI © 2026
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://rsqjxuhridxxhwctzhny.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_Up123M-b-Xkxgxyn-mUHaw_70ykMruB";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-console.log("CallGenius AI Database Connected");
-</script>
-
-<div id="auth-box" style="padding:20px;max-width:400px;margin:30px auto;border:1px solid #ddd;border-radius:12px;">
-  <h2>CallGenius AI Login</h2>
-
-  <input id="email" type="email" placeholder="Enter Email"
-    style="width:100%;padding:12px;margin:8px 0;">
-
-  <input id="password" type="password" placeholder="Enter Password"
-    style="width:100%;padding:12px;margin:8px 0;">
-
-  <button onclick="signupUser()" style="padding:12px;width:48%;">Sign Up</button>
-  <button onclick="loginUser()" style="padding:12px;width:48%;">Login</button>
-
-  <button onclick="logoutUser()" style="padding:12px;width:100%;margin-top:10px;">Logout</button>
-
-  <p id="auth-message"></p>
-</div>
-
-<script>
-async function signupUser() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
-
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password
-  });
-
-  document.getElementById("auth-message").innerText =
-    error ? error.message : "Signup successful! Check your email.";
-}
-
-async function loginUser() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  document.getElementById("auth-message").innerText =
-    error ? error.message : "Login successful!";
-}
-
-async function logoutUser() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  document.getElementById("auth-message").innerText =
-    error ? error.message : "Logged out successfully.";
-}
-</script>
-
-</body>
-</html>
+const {data:existing
