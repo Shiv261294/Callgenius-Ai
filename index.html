@@ -482,4 +482,223 @@ alert("Please login first");
 return;
 }
 
-const {data:existing
+const {data:existing,error:checkError}=await supabaseClient
+.from("leads")
+.select("id")
+.eq("user_id",currentUser.id)
+.eq("business_name",name)
+.eq("city",city);
+
+if(checkError){
+alert(checkError.message);
+return;
+}
+
+if(existing && existing.length>0){
+alert("Lead already added");
+return;
+}
+
+const {error}=await supabaseClient
+.from("leads")
+.insert([{
+user_id:currentUser.id,
+business_name:name,
+category:category,
+city:city,
+status:"New"
+}]);
+
+if(error){
+alert(error.message);
+return;
+}
+
+alert("Lead added successfully");
+
+await loadLeads();
+
+}
+
+async function loadLeads(){
+
+if(!currentUser) return;
+
+document.getElementById("lead-message").innerText="Loading Leads...";
+
+const {data,error}=await supabaseClient
+.from("leads")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("id",{ascending:false});
+
+if(error){
+document.getElementById("lead-message").innerText=error.message;
+return;
+}
+
+leads=data.map(x=>({
+id:x.id,
+name:x.business_name,
+category:x.category,
+city:x.city,
+status:x.status
+}));
+
+document.getElementById("lead-message").innerText=
+leads.length ? "Your saved Leads:" : "No leads added yet.";
+
+update();
+
+}
+
+function update(){
+
+document.getElementById("total").innerText=leads.length;
+
+document.getElementById("calls").innerText=calls;
+
+document.getElementById("interested").innerText=
+leads.filter(x=>x.status==="Interested").length;
+
+document.getElementById("follow").innerText=
+leads.filter(x=>x.status==="Follow Up").length;
+
+let html="";
+
+leads.forEach((x,i)=>{
+
+html+=`
+<div class="lead">
+<b>${escapeHTML(x.name)}</b><br>
+<span class="small">${escapeHTML(x.category)} | ${escapeHTML(x.city)}</span><br>
+
+<select class="status-select" data-index="${i}">
+<option ${x.status==="New"?"selected":""}>New</option>
+<option ${x.status==="Interested"?"selected":""}>Interested</option>
+<option ${x.status==="Not Interested"?"selected":""}>Not Interested</option>
+<option ${x.status==="Follow Up"?"selected":""}>Follow Up</option>
+</select>
+
+</div>`;
+
+});
+
+document.getElementById("leadList").innerHTML=
+html || "No leads added yet.";
+
+document.querySelectorAll(".status-select").forEach(select=>{
+
+select.addEventListener("change",()=>{
+
+changeStatus(Number(select.dataset.index),select.value);
+
+});
+
+});
+
+}
+
+async function changeStatus(i,status){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+const {error}=await supabaseClient
+.from("leads")
+.update({status:status})
+.eq("id",lead.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+alert(error.message);
+await loadLeads();
+return;
+}
+
+lead.status=status;
+
+update();
+
+}
+
+function makeCall(){
+
+let phone=document.getElementById("phone").value.trim();
+
+if(!/^[0-9+ ]{10,15}$/.test(phone)){
+alert("Enter a valid phone number");
+return;
+}
+
+calls++;
+update();
+
+window.location.href="tel:"+phone.replace(/ /g,"");
+
+}
+
+function makeScript(){
+
+let lang=document.getElementById("language").value;
+let product=document.getElementById("product").value.trim();
+
+if(!product){
+alert("Enter your product or service");
+return;
+}
+
+let scripts={
+English:"Hello! I am calling to introduce our "+product+". Would you be interested in learning more?",
+Hindi:"नमस्ते! मैं आपको "+product+" के बारे में जानकारी देने के लिए कॉल कर रहा हूँ। क्या आप इसके बारे में जानना चाहेंगे?",
+Marathi:"नमस्कार! मी आपल्याला "+product+" बद्दल माहिती देण्यासाठी फोन केला आहे. आपल्याला अधिक माहिती जाणून घ्यायला आवडेल का?"
+};
+
+document.getElementById("script").innerText=scripts[lang];
+
+}
+
+function exportCSV(){
+
+let csv="Business,Category,City,Status\n";
+
+leads.forEach(x=>{
+
+let row=[
+x.name,x.category,x.city,x.status
+].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"');
+
+csv+=row.join(",")+"\n";
+
+});
+
+let blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+
+let a=document.createElement("a");
+
+a.href=URL.createObjectURL(blob);
+a.download="callgenius-leads.csv";
+a.click();
+
+URL.revokeObjectURL(a.href);
+
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+
+if(event==="SIGNED_OUT"){
+currentUser=null;
+leads=[];
+document.getElementById("app").style.display="none";
+document.getElementById("auth-box").style.display="block";
+}
+
+});
+
+checkSession();
+
+</script>
+
+</body>
+</html>
