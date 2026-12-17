@@ -644,104 +644,87 @@ return {
 }
 
 
-// REAL BUSINESS SEARCH - OPENSTREETMAP
+// REAL BUSINESS SEARCH
 
 async function searchLeads(){
 
-let city = document.getElementById("city").value.trim();
-let area = document.getElementById("area").value.trim();
-let category = document.getElementById("category").value;
+    let city = document.getElementById("city").value.trim();
+    let category = document.getElementById("category").value;
+    let results = document.getElementById("results");
 
-let results = document.getElementById("results");
+    if(!city){
+        alert("Please enter a city");
+        return;
+    }
 
-if(!city){
-alert("Please enter a city");
-return;
-}
+    results.innerHTML = "Searching businesses...";
 
-results.innerHTML = "Searching real businesses...";
+    try{
 
-try{
+        let query = category
+            ? category + " in " + city
+            : "business in " + city;
 
-let location = area ? area + ", " + city : city;
+        let url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=15&q=" + encodeURIComponent(query);
 
-let query = category
-    ? category + " in " + location
-    : "business in " + location;
+        let response = await fetch(url);
 
-let url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=15&q="
-+ encodeURIComponent(searchText);
+        if(!response.ok){
+            throw new Error("Search service unavailable");
+        }
 
-let response = await fetch(url);
+        let data = await response.json();
 
-if(!response.ok){
-throw new Error("Search service unavailable");
-}
+        if(data.length === 0){
+            results.innerHTML = "No businesses found.";
+            return;
+        }
 
-let data = await response.json();
+        let html = "";
 
-if(!data.length){
-results.innerHTML = "No businesses found. Try another city or category.";
-return;
-}
+        data.forEach((x,i)=>{
 
-let html = "";
+            let name = x.name || x.display_name.split(",")[0];
 
-data.forEach((x,i)=>{
+            let phone = "";
 
-let name = x.name || x.display_name.split(",")[0];
+            if(x.extratags){
+                phone = x.extratags.phone || x.extratags["contact:phone"] || "";
+            }
 
-let phone = "";
+            html += `
+                <div class="lead-card">
+                    <h3>${escapeHTML(name)}</h3>
+                    <p>📍 ${escapeHTML(x.display_name)}</p>
+                    <p>📞 ${escapeHTML(phone || "Phone not available")}</p>
+                    <button class="add-lead" data-index="${i}">
+                        Add Lead
+                    </button>
+                </div>
+            `;
 
-if(x.extratags){
-phone = x.extratags.phone ||
-x.extratags["contact:phone"] || "";
-}
+        });
 
-html += `
+        results.innerHTML = html;
 
-<div class="lead-card">
+        document.querySelectorAll(".add-lead").forEach(button=>{
 
-<h3>${escapeHTML(name)}</h3>
+            button.addEventListener("click",()=>{
 
-<p>🏢 ${escapeHTML(category || x.type)}</p>
+                let x = data[Number(button.dataset.index)];
+                let name = x.name || x.display_name.split(",")[0];
 
-<p>📍 ${escapeHTML(x.display_name)}</p>
+                addLead(name,category || x.type,city);
 
-<p>📞 ${escapeHTML(phone || "Phone not available")}</p>
+            });
 
-<button class="add-lead" data-index="${i}">
-Add Lead
-</button>
+        });
 
-</div>
+    }catch(error){
 
-`;
+        results.innerHTML = "Search Error: " + escapeHTML(error.message);
 
-});
-
-results.innerHTML = html;
-
-document.querySelectorAll(".add-lead").forEach(button=>{
-
-button.addEventListener("click",()=>{
-
-let x = data[Number(button.dataset.index)];
-
-let name = x.name || x.display_name.split(",")[0];
-
-addLead(name,category || x.type,city);
-
-});
-
-});
-
-}catch(error){
-
-results.innerHTML =
-"Search Error: " + escapeHTML(error.message);
-
-}
+    }
 
 }
 
