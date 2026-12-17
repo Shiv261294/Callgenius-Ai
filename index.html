@@ -768,7 +768,9 @@ return;
 }
 
 let phone=prompt("Enter Business Phone Number:");
+let website = prompt("Enter Business Website (Optional):") || "";
 
+let email = prompt("Enter Business Email (Optional):") || "";
 if(phone===null) return;
 
 phone=phone.trim();
@@ -817,6 +819,8 @@ business_name:name,
 category:category,
 city:city,
 phone:phone,
+website:website,
+email:email,
 status:"New"
 
 }]);
