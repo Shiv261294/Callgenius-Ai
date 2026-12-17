@@ -642,49 +642,71 @@ return {
 }
 
 
-// SEARCH DEMO LEADS
+// REAL BUSINESS SEARCH - OPENSTREETMAP
 
-function searchLeads(){
+async function searchLeads(){
 
-let city=document.getElementById("city").value.trim();
+let city = document.getElementById("city").value.trim();
 
-let category=document.getElementById("category").value;
+let category = document.getElementById("category").value;
+
+let results = document.getElementById("results");
 
 if(!city){
-
 alert("Please enter a city");
 return;
-
 }
 
-let samples=[
+results.innerHTML = "Searching real businesses...";
 
-{name:"Sample Business 1",category:"Hotel"},
-{name:"Sample Business 2",category:"Real Estate"},
-{name:"Sample Business 3",category:"Hospital"},
-{name:"Sample Business 4",category:"Education"},
-{name:"Sample Business 5",category:"Restaurant"}
+try{
 
-];
+let searchText = category
+? category + " in " + city
+: "business in " + city;
 
-let filtered=category ?
+let url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=15&q="
++ encodeURIComponent(searchText);
 
-samples.filter(x=>x.category===category) : samples;
+let response = await fetch(url);
 
-let html="";
+if(!response.ok){
+throw new Error("Search service unavailable");
+}
 
-filtered.forEach((x,i)=>{
+let data = await response.json();
 
-html+=`
+if(!data.length){
+results.innerHTML = "No businesses found. Try another city or category.";
+return;
+}
+
+let html = "";
+
+data.forEach((x,i)=>{
+
+let name = x.name || x.display_name.split(",")[0];
+
+let phone = "";
+
+if(x.extratags){
+phone = x.extratags.phone ||
+x.extratags["contact:phone"] || "";
+}
+
+html += `
 
 <div class="lead-card">
 
-<h3>${escapeHTML(x.name)}</h3>
+<h3>${escapeHTML(name)}</h3>
 
-<p>${escapeHTML(x.category)} | ${escapeHTML(city)}</p>
+<p>🏢 ${escapeHTML(category || x.type)}</p>
 
-<button class="add-lead"
-data-index="${i}">
+<p>📍 ${escapeHTML(x.display_name)}</p>
+
+<p>📞 ${escapeHTML(phone || "Phone not available")}</p>
+
+<button class="add-lead" data-index="${i}">
 Add Lead
 </button>
 
@@ -694,23 +716,30 @@ Add Lead
 
 });
 
-document.getElementById("results").innerHTML=
-html || "No businesses found.";
+results.innerHTML = html;
 
 document.querySelectorAll(".add-lead").forEach(button=>{
 
 button.addEventListener("click",()=>{
 
-let x=filtered[Number(button.dataset.index)];
+let x = data[Number(button.dataset.index)];
 
-addLead(x.name,x.category,city);
+let name = x.name || x.display_name.split(",")[0];
+
+addLead(name,category || x.type,city);
 
 });
 
 });
+
+}catch(error){
+
+results.innerHTML =
+"Search Error: " + escapeHTML(error.message);
 
 }
 
+}
 
 // ADD LEAD
 
