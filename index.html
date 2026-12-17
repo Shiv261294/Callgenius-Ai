@@ -437,7 +437,7 @@ filtered.forEach((x,i)=>{
 html+=`
 <div class="lead">
 <b>${escapeHTML(x.name)}</b><br>
-<span class="small">${escapeHTML(x.category)} | ${escapeHTML(city)}</span><br> 
+<span class="small">${escapeHTML(x.category)} | ${escapeHTML(x.city)}</span><br>
 <span>📞 ${escapeHTML(x.phone || "No Number")}</span><br>
 <button class="add-lead"
 data-index="${i}">Add Lead</button>
