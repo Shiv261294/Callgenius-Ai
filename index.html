@@ -649,7 +649,7 @@ return {
 async function searchLeads(){
 
 let city = document.getElementById("city").value.trim();
-
+let area = document.getElementById("area").value.trim();
 let category = document.getElementById("category").value;
 
 let results = document.getElementById("results");
@@ -663,9 +663,11 @@ results.innerHTML = "Searching real businesses...";
 
 try{
 
-let searchText = category
-? category + " in " + city
-: "business in " + city;
+let location = area ? area + ", " + city : city;
+
+let query = category
+    ? category + " in " + location
+    : "business in " + location;
 
 let url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=15&q="
 + encodeURIComponent(searchText);
