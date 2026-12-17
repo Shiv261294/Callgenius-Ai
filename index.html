@@ -271,12 +271,7 @@ class="active">📊 Dashboard</button>
 <label>City</label>
 
 <input id="city" placeholder="Example: Mumbai, Pune">
-<label>Area / Locality</label>
 
-<input id="area" placeholder="Example: Hinjewadi, Baner">
-<label>PIN Code</label>
-<input id="pincode" type="text" maxlength="6" placeholder="Example: 411057">
-    
 <label>Business Category</label>
 
 <select id="category">
@@ -284,37 +279,11 @@ class="active">📊 Dashboard</button>
 <option value="">All Categories</option>
 <option>Real Estate</option>
 <option>Hospital</option>
-<option>Clinic</option>
-<option>Doctor</option>
 <option>Hotel</option>
-<option>Restaurant</option>
 <option>Education</option>
-<option>School</option>
-<option>College</option>
-<option>Coaching Classes</option>
 <option>Insurance</option>
 <option>Finance</option>
-<option>Bank</option>
-<option>Loan Agency</option>
-<option>Automobile</option>
-<option>Car Dealer</option>
-<option>Travel Agency</option>
-<option>Tourism</option>
-<option>Construction</option>
-<option>Interior Designer</option>
-<option>Furniture</option>
-<option>Electronics</option>
-<option>Mobile Shop</option>
-<option>Grocery</option>
-<option>Supermarket</option>
-<option>Gym</option>
-<option>Salon</option>
-<option>Spa</option>
-<option>Pharmacy</option>
-<option>Diagnostic Centre</option>
-<option>Manufacturing</option>
-<option>IT Company</option>
-<option>Software Company</option>
+<option>Restaurant</option>
 <option>Other</option>
 
 </select>
@@ -579,8 +548,6 @@ await loadLeads();
 
 // CHECK LOGIN SESSION
 
- alert("JavaScript loaded");   
-
 async function checkSession(){
 
 const {data,error}=await supabaseClient.auth.getSession();
@@ -674,164 +641,77 @@ return {
 
 }
 
-     
 
-// REAL BUSINESS SEARCH WITH AREA FILTER
+// SEARCH DEMO LEADS
 
-async function searchLeads(){
+function searchLeads(){
 
-    const city = document.getElementById("city").value.trim();
-    const area = document.getElementById("area").value.trim();
-    const category = document.getElementById("category").value;
-    const results = document.getElementById("results");
+let city=document.getElementById("city").value.trim();
 
-    if(!city){
-        alert("Please enter city");
-        return;
-    }
+let category=document.getElementById("category").value;
 
-    results.innerHTML = "Searching businesses...";
+if(!city){
 
-    try{
-
-        const location = area ? area + ", " + city : city;
-
-        const query = category
-            ? category + " in " + location
-            : "business in " + location;
-
-        const url =
-        "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=30&q="
-        + encodeURIComponent(query);
-
-        const response = await fetch(url);
-
-        if(!response.ok){
-            throw new Error("Search service unavailable");
-        }
-
-        const data = await response.json();
-
-        if(!data.length){
-            results.innerHTML = "No businesses found.";
-            return;
-        }
-
-        let html = "";
-
-        data.forEach((x,i)=>{
-
-            const name = x.name || x.display_name.split(",")[0];
-
-            const phone = x.extratags?.phone ||
-                          x.extratags?.["contact:phone"] || "";
-async function searchLeads(){
-
-    const city = document.getElementById("city").value.trim();
-    const area = document.getElementById("area").value.trim();
-    const pincode = document.getElementById("pincode").value.trim();
-    const category = document.getElementById("category").value;
-    const results = document.getElementById("results");
-
-    if(!city){
-        alert("Please enter city");
-        return;
-    }
-
-    if(pincode && !/^[0-9]{6}$/.test(pincode)){
-        alert("Please enter a valid 6 digit PIN Code");
-        return;
-    }
-
-    results.innerHTML = "Searching businesses...";
-
-    try{
-
-        let location = city;
-
-        if(pincode){
-            location = pincode + ", " + city;
-        }
-
-        if(area){
-            location = area + ", " + location;
-        }
-
-        const query = category
-            ? category + " in " + location
-            : "business in " + location;
-
-        const url =
-        "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=30&q="
-        + encodeURIComponent(query);
-
-        const response = await fetch(url);
-
-        if(!response.ok){
-            throw new Error("Search service unavailable");
-        }
-
-        const data = await response.json();
-
-        if(!data.length){
-            results.innerHTML = "No businesses found.";
-            return;
-        }
-
-        let html = "";
-
-        data.forEach((x,i)=>{
-
-            const name = x.name || x.display_name.split(",")[0];
-
-            const phone = x.extratags?.phone ||
-                          x.extratags?.["contact:phone"] || "";
-
-            html += `
-            <div class="lead-card">
-
-                <h3>${escapeHTML(name)}</h3>
-
-                <p>🏢 ${escapeHTML(category || x.type)}</p>
-
-                <p>📍 ${escapeHTML(x.display_name)}</p>
-
-                <p>📞 ${escapeHTML(phone || "Phone not available")}</p>
-
-                <button class="add-lead" data-index="${i}">
-                    Add Lead
-                </button>
-
-            </div>
-            `;
-
-        });
-
-        results.innerHTML = html;
-
-        document.querySelectorAll(".add-lead").forEach(button=>{
-
-            button.addEventListener("click",()=>{
-
-                const x = data[Number(button.dataset.index)];
-
-                const name = x.name || x.display_name.split(",")[0];
-
-                addLead(name,category || x.type,location);
-
-            });
-
-        });
-
-    }
-    catch(error){
-
-        results.innerHTML =
-        "Search Error: " + escapeHTML(error.message);
-
-    }
+alert("Please enter a city");
+return;
 
 }
+
+let samples=[
+
+{name:"Sample Business 1",category:"Hotel"},
+{name:"Sample Business 2",category:"Real Estate"},
+{name:"Sample Business 3",category:"Hospital"},
+{name:"Sample Business 4",category:"Education"},
+{name:"Sample Business 5",category:"Restaurant"}
+
+];
+
+let filtered=category ?
+
+samples.filter(x=>x.category===category) : samples;
+
+let html="";
+
+filtered.forEach((x,i)=>{
+
+html+=`
+
+<div class="lead-card">
+
+<h3>${escapeHTML(x.name)}</h3>
+
+<p>${escapeHTML(x.category)} | ${escapeHTML(city)}</p>
+
+<button class="add-lead"
+data-index="${i}">
+Add Lead
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("results").innerHTML=
+html || "No businesses found.";
+
+document.querySelectorAll(".add-lead").forEach(button=>{
+
+button.addEventListener("click",()=>{
+
+let x=filtered[Number(button.dataset.index)];
+
+addLead(x.name,x.category,city);
+
+});
+
+});
+
+}
+
+
 // ADD LEAD
 
 async function addLead(name,category,city){
@@ -1348,4 +1228,4 @@ checkSession();
 </script>
 
 </body>
-</html>
+    </html>
