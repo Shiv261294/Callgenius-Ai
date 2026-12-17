@@ -847,7 +847,26 @@ await loadLeads();
 
 }
 
+// LOGOUT
 
+async function logout(){
+
+const {error}=await supabaseClient.auth.signOut();
+
+if(error){
+alert(error.message);
+return;
+}
+
+currentUser=null;
+leads=[];
+
+alert("Logout successful");
+
+location.reload();
+
+}
+    
 // LOAD LEADS
 
 async function loadLeads(){
