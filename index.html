@@ -2,72 +2,119 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CallGenius AI</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f4f6fb;
+color:#172033;
 }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f6fc;
-  color: #172554;
+header{
+background:#101d3a;
+color:white;
+padding:20px;
 }
 
-header {
-  background: #123b82;
-  color: white;
-  padding: 22px;
+header h2{margin:0}
+header p{color:#b9c6e3;margin-bottom:0}
+
+.container{padding:18px}
+
+.welcome{
+background:linear-gradient(120deg,#1746a2,#3978ed);
+color:white;
+padding:25px;
+border-radius:15px;
+margin-bottom:20px;
 }
 
-header h1 {
-  margin: 0;
+.welcome h2{margin-top:0}
+
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
 }
 
-header p {
-  margin-bottom: 0;
+.card{
+background:white;
+padding:18px;
+border-radius:12px;
+box-shadow:0 2px 10px #00000008;
+margin-bottom:14px;
 }
 
-.container {
-  padding: 18px;
+.card h3{margin-top:0;font-size:16px}
+
+.number{
+font-size:27px;
+font-weight:bold;
+color:#2463d3;
 }
 
-.card {
-  background: white;
-  padding: 20px;
-  margin-bottom: 15px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px #0001;
+button{
+background:#2865d8;
+color:white;
+border:0;
+padding:12px 16px;
+border-radius:8px;
+cursor:pointer;
 }
 
-.card h3 {
-  margin-top: 0;
+input,select{
+width:100%;
+padding:13px;
+border:1px solid #ddd;
+border-radius:8px;
+margin:7px 0 13px;
+background:white;
 }
 
-button {
-  background: #1765d1;
-  color: white;
-  border: none;
-  padding: 12px 18px;
-  border-radius: 7px;
-  font-size: 15px;
+.menu{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin:18px 0;
 }
 
-input, select {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  border: 1px solid #ddd;
-  border-radius: 7px;
+.menu button{
+background:white;
+color:#1c3157;
+border:1px solid #e4e9f2;
+padding:17px 5px;
+font-weight:bold;
 }
 
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #64748b;
+.menu button.active{
+background:#2865d8;
+color:white;
+}
+
+.section{display:none}
+.section.active{display:block}
+
+.lead{
+border-bottom:1px solid #eee;
+padding:12px 0;
+}
+
+.lead:last-child{border:0}
+
+.small{
+font-size:12px;
+color:#68758b;
+}
+
+footer{
+text-align:center;
+padding:20px;
+color:#788398;
 }
 </style>
 </head>
@@ -75,35 +122,313 @@ footer {
 <body>
 
 <header>
-<h1>CallGenius AI 🚀</h1>
+<h2>🚀 CallGenius AI</h2>
 <p>Find Leads. Make Calls. Grow Business.</p>
 </header>
 
 <div class="container">
 
+<div class="welcome">
+<h2>Welcome to CallGenius AI</h2>
+<p>Your AI Powered Sales Platform</p>
+<button onclick="show('leads')">Find New Leads →</button>
+</div>
+
+<div class="stats">
+
 <div class="card">
-<h3>Dashboard</h3>
-<p>Total Leads: 0</p>
-<p>Total Calls: 0</p>
-<p>Interested Customers: 0</p>
+<h3>Total Leads</h3>
+<div class="number" id="total">0</div>
 </div>
 
 <div class="card">
-<h3>🔎 Find Business Leads</h3>
+<h3>Total Calls</h3>
+<div class="number" id="calls">0</div>
+</div>
 
-<input type="text" placeholder="Enter City">
+<div class="card">
+<h3>Interested</h3>
+<div class="number" id="interested">0</div>
+</div>
 
-<select>
-<option>Select Business Category</option>
+<div class="card">
+<h3>Follow Ups</h3>
+<div class="number" id="follow">0</div>
+</div>
+
+</div>
+
+<div class="menu">
+<button class="active" onclick="show('dashboard',this)">📊 Dashboard</button>
+<button onclick="show('leads',this)">🔎 Find Leads</button>
+<button onclick="show('myLeads',this)">👥 My Leads</button>
+<button onclick="show('calling',this)">📞 Smart Calling</button>
+<button onclick="show('ai',this)">🤖 AI Assistant</button>
+<button onclick="show('settings',this)">⚙️ Settings</button>
+</div>
+
+<div id="dashboard" class="section active">
+
+<div class="card">
+<h3>📊 Dashboard Overview</h3>
+<p>Welcome to your sales control center.</p>
+<p>Manage your business leads and customers from one place.</p>
+</div>
+
+<div class="card">
+<h3>Quick Actions</h3>
+<button onclick="show('leads')">Search Leads</button>
+<button onclick="show('myLeads')">View My Leads</button>
+</div>
+
+</div>
+
+<div id="leads" class="section">
+
+<div class="card">
+<h3>🔎 Business Lead Finder</h3>
+
+<label>City</label>
+<input id="city" placeholder="Example: Mumbai, Pune, Delhi">
+
+<label>Business Category</label>
+<select id="category">
+<option value="">All Categories</option>
 <option>Real Estate</option>
 <option>Hospital</option>
 <option>Hotel</option>
 <option>Education</option>
 <option>Insurance</option>
 <option>Finance</option>
-<option>Other Business</option>
+<option>Restaurant</option>
+<option>Other</option>
 </select>
 
+<button onclick="searchLeads()">Search Business</button>
+
+<p class="small">Live business search API will be connected in a later development step. This version uses demo data.</p>
+
+<div id="results"></div>
+</div>
+
+</div>
+
+<div id="myLeads" class="section">
+
+<div class="card">
+<h3>👥 My Leads</h3>
+<div id="leadList">No leads added yet.</div>
+<button onclick="exportCSV()">Export Excel CSV</button>
+</div>
+
+</div>
+
+<div id="calling" class="section">
+
+<div class="card">
+<h3>📞 Smart Calling</h3>
+<p>Call your saved business contacts.</p>
+<input id="phone" placeholder="Enter phone number">
+<button onclick="makeCall()">Call Now</button>
+<p class="small">Calls use your mobile dialer. Call only contacts you are permitted to contact.</p>
+</div>
+
+</div>
+
+<div id="ai" class="section">
+
+<div class="card">
+<h3>🤖 AI Sales Assistant</h3>
+<p>Prepare a sales conversation.</p>
+<select id="language">
+<option>English</option>
+<option>Hindi</option>
+<option>Marathi</option>
+</select>
+<input id="product" placeholder="What product or service do you sell?">
+<button onclick="makeScript()">Generate Script</button>
+<div id="script"></div>
+</div>
+
+</div>
+
+<div id="settings" class="section">
+
+<div class="card">
+<h3>⚙️ Settings</h3>
+<label>Language</label>
+<select>
+<option>English</option>
+<option>Hindi</option>
+<option>Marathi</option>
+</select>
+<p>CallGenius AI</p>
+<p class="small">Version 1.0</p>
+</div>
+
+</div>
+
+</div>
+
+<footer>
+CallGenius AI © 2026
+</footer>
+
+<script>
+
+let leads=JSON.parse(localStorage.getItem("leads")||"[]");
+let calls=0;
+
+function save(){
+localStorage.setItem("leads",JSON.stringify(leads));
+update();
+}
+
+function show(id,btn){
+document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll(".menu button").forEach(x=>x.classList.remove("active"));
+
+if(btn) btn.classList.add("active");
+}
+
+function searchLeads(){
+
+let city=document.getElementById("city").value.trim();
+let category=document.getElementById("category").value;
+
+if(!city){
+alert("Please enter a city");
+return;
+}
+
+let samples=[
+{name:"Sample Business 1",category:"Hotel"},
+{name:"Sample Business 2",category:"Real Estate"},
+{name:"Sample Business 3",category:"Hospital"},
+{name:"Sample Business 4",category:"Education"}
+];
+
+let filtered=category?samples.filter(x=>x.category===category):samples;
+
+let html="";
+
+filtered.forEach(x=>{
+html+=`
+<div class="lead">
+<b>${x.name}</b><br>
+<span class="small">${x.category} | ${city}</span><br>
+<button onclick="addLead('${x.name}','${x.category}','${city}')">Add Lead</button>
+</div>`;
+});
+
+document.getElementById("results").innerHTML=html;
+}
+
+function addLead(name,category,city){
+
+if(leads.some(x=>x.name===name && x.city===city)){
+alert("Lead already added");
+return;
+}
+
+leads.push({
+name:name,
+category:category,
+city:city,
+status:"New"
+});
+
+save();
+alert("Lead added successfully");
+}
+
+function update(){
+
+document.getElementById("total").innerText=leads.length;
+document.getElementById("calls").innerText=calls;
+document.getElementById("interested").innerText=leads.filter(x=>x.status==="Interested").length;
+document.getElementById("follow").innerText=leads.filter(x=>x.status==="Follow Up").length;
+
+let html="";
+
+leads.forEach((x,i)=>{
+html+=`
+<div class="lead">
+<b>${x.name}</b><br>
+<span class="small">${x.category} | ${x.city}</span><br>
+<select onchange="changeStatus(${i},this.value)">
+<option ${x.status==="New"?"selected":""}>New</option>
+<option ${x.status==="Interested"?"selected":""}>Interested</option>
+<option ${x.status==="Not Interested"?"selected":""}>Not Interested</option>
+<option ${x.status==="Follow Up"?"selected":""}>Follow Up</option>
+</select>
+</div>`;
+});
+
+document.getElementById("leadList").innerHTML=html||"No leads added yet.";
+}
+
+function changeStatus(i,status){
+leads[i].status=status;
+save();
+}
+
+function makeCall(){
+
+let phone=document.getElementById("phone").value.trim();
+
+if(!/^[0-9+ ]{10,15}$/.test(phone)){
+alert("Enter a valid phone number");
+return;
+}
+
+calls++;
+update();
+window.location.href="tel:"+phone.replace(/ /g,"");
+}
+
+function makeScript(){
+
+let lang=document.getElementById("language").value;
+let product=document.getElementById("product").value;
+
+if(!product){
+alert("Enter your product or service");
+return;
+}
+
+let scripts={
+English:"Hello! I am calling to introduce our "+product+". Would you be interested in learning more?",
+Hindi:"नमस्ते! मैं आपको "+product+" के बारे में जानकारी देने के लिए कॉल कर रहा हूँ। क्या आप इसके बारे में जानना चाहेंगे?",
+Marathi:"नमस्कार! मी आपल्याला "+product+" बद्दल माहिती देण्यासाठी फोन केला आहे. आपल्याला अधिक माहिती जाणून घ्यायला आवडेल का?"
+};
+
+document.getElementById("script").innerHTML="<div class='lead'>"+scripts[lang]+"</div>";
+}
+
+function exportCSV(){
+
+let csv="Business,Category,City,Status\n";
+
+leads.forEach(x=>{
+csv+=`"${x.name}","${x.category}","${x.city}","${x.status}"\n`;
+});
+
+let blob=new Blob([csv],{type:"text/csv"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="callgenius-leads.csv";
+a.click();
+}
+
+update();
+
+</script>
+
+</body>
+</html>
 <button onclick="alert('Lead Search Module Coming Soon!')">
 Search Leads
 </button>
