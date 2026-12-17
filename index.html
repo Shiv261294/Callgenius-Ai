@@ -723,6 +723,67 @@ async function searchLeads(){
 
             const phone = x.extratags?.phone ||
                           x.extratags?.["contact:phone"] || "";
+async function searchLeads(){
+
+    const city = document.getElementById("city").value.trim();
+    const area = document.getElementById("area").value.trim();
+    const pincode = document.getElementById("pincode").value.trim();
+    const category = document.getElementById("category").value;
+    const results = document.getElementById("results");
+
+    if(!city){
+        alert("Please enter city");
+        return;
+    }
+
+    if(pincode && !/^[0-9]{6}$/.test(pincode)){
+        alert("Please enter a valid 6 digit PIN Code");
+        return;
+    }
+
+    results.innerHTML = "Searching businesses...";
+
+    try{
+
+        let location = city;
+
+        if(pincode){
+            location = pincode + ", " + city;
+        }
+
+        if(area){
+            location = area + ", " + location;
+        }
+
+        const query = category
+            ? category + " in " + location
+            : "business in " + location;
+
+        const url =
+        "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=30&q="
+        + encodeURIComponent(query);
+
+        const response = await fetch(url);
+
+        if(!response.ok){
+            throw new Error("Search service unavailable");
+        }
+
+        const data = await response.json();
+
+        if(!data.length){
+            results.innerHTML = "No businesses found.";
+            return;
+        }
+
+        let html = "";
+
+        data.forEach((x,i)=>{
+
+            const name = x.name || x.display_name.split(",")[0];
+
+            const phone = x.extratags?.phone ||
+                          x.extratags?.["contact:phone"] || "";
 
             html += `
             <div class="lead-card">
@@ -768,7 +829,7 @@ async function searchLeads(){
 
     }
 
-    }
+}
 // ADD LEAD
 
 async function addLead(name,category,city){
