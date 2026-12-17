@@ -482,6 +482,17 @@ alert("Please login first");
 return;
 }
 
+let phone=prompt("Enter Business Phone Number:");
+
+if(phone===null) return;
+
+phone=phone.trim();
+
+if(!phone){
+alert("Phone number is required");
+return;
+}
+
 const {data:existing,error:checkError}=await supabaseClient
 .from("leads")
 .select("id")
@@ -506,6 +517,7 @@ user_id:currentUser.id,
 business_name:name,
 category:category,
 city:city,
+phone:phone,
 status:"New"
 }]);
 
@@ -519,7 +531,6 @@ alert("Lead added successfully");
 await loadLeads();
 
 }
-
 async function loadLeads(){
 
 if(!currentUser) return;
