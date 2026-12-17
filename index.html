@@ -874,6 +874,8 @@ name:x.business_name,
 category:x.category,
 city:x.city,
 phone:x.phone,
+website:x.website || "",
+email:x.email || "",
 status:x.status
 
 }));
@@ -934,6 +936,10 @@ html+=`
 <p>📍 ${escapeHTML(x.city || "Not Available")}</p>
 
 <p>📞 ${escapeHTML(x.phone || "No Number")}</p>
+
+<p>🌐 ${escapeHTML(x.website || "Website not available")}</p>
+
+<p>✉️ ${escapeHTML(x.email || "Email not available")}</p>
 
 <label>Lead Status</label>
 
@@ -1012,6 +1018,13 @@ let city=prompt("City:",lead.city);
 if(city===null) return;
 
 let phone=prompt("Phone Number:",lead.phone || "");
+    let website=prompt("Website:",lead.website || "");
+
+if(website===null) return;
+
+let email=prompt("Email:",lead.email || "");
+
+if(email===null) return;
 
 if(phone===null) return;
 
@@ -1037,7 +1050,11 @@ const {error}=await supabaseClient
 business_name:name,
 category:category,
 city:city,
-phone:phone
+phone:phone,
+website:website,
+email:email
+
+})
 
 })
 
