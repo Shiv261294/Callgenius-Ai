@@ -582,14 +582,22 @@ leads.forEach((x,i)=>{
 
 html+=`
 <div class="lead">
-<b>${escapeHTML(x.name)}</b><br>
 
-<span class="small">
-${escapeHTML(x.category || "")} |
-${escapeHTML(x.city || "")}
-</span><br>
+<h3>${escapeHTML(x.name)}</h3>
 
-<span>📞 ${escapeHTML(x.phone || "No Number")}</span><br>
+<p class="small">
+Category: ${escapeHTML(x.category || "")}
+</p>
+
+<p class="small">
+City: ${escapeHTML(x.city || "")}
+</p>
+
+<p>
+📞 ${escapeHTML(x.phone || "No Number")}
+</p>
+
+<label>Lead Status</label>
 
 <select class="status-select" data-index="${i}">
 <option ${x.status==="New"?"selected":""}>New</option>
@@ -600,15 +608,18 @@ ${escapeHTML(x.city || "")}
 
 <br>
 
-<button onclick="editLead(${i})" style="background:#198754">
+<button onclick="editLead(${i})"
+style="background:#198754">
 Edit Lead
 </button>
 
-<button onclick="deleteLead(${i})" style="background:#dc3545">
+<button onclick="deleteLead(${i})"
+style="background:#dc3545">
 Delete Lead
 </button>
 
-</div>`;
+</div>
+`;
 
 });
 
