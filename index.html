@@ -1020,61 +1020,67 @@ if(city===null) return;
 let phone=prompt("Phone Number:",lead.phone || "");
     let website=prompt("Website:",lead.website || "");
 
+// EDIT LEAD
+
+async function editLead(i){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+let name=prompt("Business Name:",lead.name);
+if(name===null) return;
+
+let category=prompt("Category:",lead.category);
+if(category===null) return;
+
+let city=prompt("City:",lead.city);
+if(city===null) return;
+
+let phone=prompt("Phone Number:",lead.phone || "");
+if(phone===null) return;
+
+let website=prompt("Website:",lead.website || "");
 if(website===null) return;
 
 let email=prompt("Email:",lead.email || "");
-
 if(email===null) return;
-
-if(phone===null) return;
 
 name=name.trim();
 category=category.trim();
 city=city.trim();
 phone=phone.trim();
+website=website.trim();
+email=email.trim();
 
 if(!name || !category || !city){
-
 alert("Name, Category and City are required");
-
 return;
-
 }
 
 const {error}=await supabaseClient
-
 .from("leads")
-
 .update({
-
 business_name:name,
 category:category,
 city:city,
 phone:phone,
 website:website,
 email:email
-
 })
-
-})
-
 .eq("id",lead.id)
-
 .eq("user_id",currentUser.id);
 
 if(error){
-
 alert(error.message);
 return;
-
 }
 
 alert("Lead updated successfully");
 
 await loadLeads();
 
-}
-
+   }
 
 // DELETE LEAD
 
