@@ -648,15 +648,17 @@ return {
 
 // REAL BUSINESS SEARCH
 
+// AREA-WISE BUSINESS SEARCH
+
 async function searchLeads(){
 
-    let city = document.getElementById("city").value.trim();
-    let area = document.getElementById("area").value.trim();
-    let category = document.getElementById("category").value;
-    let results = document.getElementById("results");
+    const city = document.getElementById("city").value.trim();
+    const area = document.getElementById("area").value.trim();
+    const category = document.getElementById("category").value;
+    const results = document.getElementById("results");
 
     if(!city){
-        alert("Please enter a city");
+        alert("Please enter city");
         return;
     }
 
@@ -664,47 +666,105 @@ async function searchLeads(){
 
     try{
 
-        let location = area ? area + ", " + city : city;
+        const location = area ? area + ", " + city : city;
 
-let query = category
-    ? category + " in " + location
-    : "business in " + location;
+        // Find location boundary
+        const geoURL = "https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&q="
+            + encodeURIComponent(location);
 
-        let url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=15&q=" + encodeURIComponent(query);
+        const geoResponse = await fetch(geoURL);
 
-        let response = await fetch(url);
-
-        if(!response.ok){
-            throw new Error("Search service unavailable");
+        if(!geoResponse.ok){
+            throw new Error("Location search failed");
         }
 
-        let data = await response.json();
+        const geoData = await geoResponse.json();
 
-        if(data.length === 0){
-            results.innerHTML = "No businesses found.";
+        if(!geoData.length){
+            results.innerHTML = "Location not found.";
+            return;
+        }
+
+        const place = geoData[0];
+
+        if(place.osm_type !== "relation" && place.osm_type !== "way"){
+            results.innerHTML = "Area boundary not available. Try another locality.";
+            return;
+        }
+
+        // Convert OSM ID into Overpass area ID
+        const areaID = place.osm_type === "relation"
+            ? 3600000000 + Number(place.osm_id)
+            : 2400000000 + Number(place.osm_id);
+
+        // Category filters
+        const filters = {
+            "Hotel": '[tourism=hotel]',
+            "Restaurant": '[amenity=restaurant]',
+            "Hospital": '[amenity=hospital]',
+            "Education": '[amenity=school]',
+            "Real Estate": '[office=estate_agent]'
+        };
+
+        const filter = filters[category] || "";
+
+        const query = `
+            [out:json][timeout:25];
+            area(${areaID})->.searchArea;
+            (
+                nwr(area.searchArea)${filter};
+            );
+            out center tags;
+        `;
+
+        const response = await fetch(
+            "https://overpass-api.de/api/interpreter",
+            {
+                method:"POST",
+                body:"data=" + encodeURIComponent(query)
+            }
+        );
+
+        if(!response.ok){
+            throw new Error("Business search service unavailable");
+        }
+
+        const data = await response.json();
+
+        if(!data.elements.length){
+            results.innerHTML = "No businesses found in this area.";
             return;
         }
 
         let html = "";
 
-        data.forEach((x,i)=>{
+        data.elements.forEach((x,i)=>{
 
-            let name = x.name || x.display_name.split(",")[0];
+            const tags = x.tags || {};
 
-            let phone = "";
+            const name = tags.name || "Unnamed Business";
 
-            if(x.extratags){
-                phone = x.extratags.phone || x.extratags["contact:phone"] || "";
-            }
+            const phone = tags.phone || tags["contact:phone"] || "";
+
+            const address = [
+                tags["addr:street"],
+                tags["addr:suburb"],
+                tags["addr:city"]
+            ].filter(Boolean).join(", ");
 
             html += `
                 <div class="lead-card">
+
                     <h3>${escapeHTML(name)}</h3>
-                    <p>📍 ${escapeHTML(x.display_name)}</p>
+
+                    <p>📍 ${escapeHTML(address || location)}</p>
+
                     <p>📞 ${escapeHTML(phone || "Phone not available")}</p>
+
                     <button class="add-lead" data-index="${i}">
                         Add Lead
                     </button>
+
                 </div>
             `;
 
@@ -716,10 +776,15 @@ let query = category
 
             button.addEventListener("click",()=>{
 
-                let x = data[Number(button.dataset.index)];
-                let name = x.name || x.display_name.split(",")[0];
+                const x = data.elements[Number(button.dataset.index)];
 
-                addLead(name,category || x.type,city);
+                const tags = x.tags || {};
+
+                const name = tags.name || "Unnamed Business";
+
+                const phone = tags.phone || tags["contact:phone"] || "";
+
+                addLead(name, category || "Other", location);
 
             });
 
@@ -727,12 +792,11 @@ let query = category
 
     }catch(error){
 
-        results.innerHTML = "Search Error: " + escapeHTML(error.message);
+        results.innerHTML = "Error: " + escapeHTML(error.message);
 
     }
 
-  }
-
+    }
 // ADD LEAD
 
 async function addLead(name,category,city){
