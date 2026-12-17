@@ -800,24 +800,97 @@ if (!data) {
         document.querySelectorAll(".add-lead").forEach(button=>{
 
             button.addEventListener("click",()=>{
+// REAL BUSINESS SEARCH WITH AREA FILTER
 
-                const x = data.elements[Number(button.dataset.index)];
+async function searchLeads(){
 
-                const tags = x.tags || {};
+    const city = document.getElementById("city").value.trim();
+    const area = document.getElementById("area").value.trim();
+    const category = document.getElementById("category").value;
+    const results = document.getElementById("results");
 
-                const name = tags.name || "Unnamed Business";
+    if(!city){
+        alert("Please enter city");
+        return;
+    }
 
-                const phone = tags.phone || tags["contact:phone"] || "";
+    results.innerHTML = "Searching businesses...";
 
-                addLead(name, category || "Other", location);
+    try{
+
+        const location = area ? area + ", " + city : city;
+
+        const query = category
+            ? category + " in " + location
+            : "business in " + location;
+
+        const url =
+        "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=30&q="
+        + encodeURIComponent(query);
+
+        const response = await fetch(url);
+
+        if(!response.ok){
+            throw new Error("Search service unavailable");
+        }
+
+        const data = await response.json();
+
+        if(!data.length){
+            results.innerHTML = "No businesses found.";
+            return;
+        }
+
+        let html = "";
+
+        data.forEach((x,i)=>{
+
+            const name = x.name || x.display_name.split(",")[0];
+
+            const phone = x.extratags?.phone ||
+                          x.extratags?.["contact:phone"] || "";
+
+            html += `
+            <div class="lead-card">
+
+                <h3>${escapeHTML(name)}</h3>
+
+                <p>🏢 ${escapeHTML(category || x.type)}</p>
+
+                <p>📍 ${escapeHTML(x.display_name)}</p>
+
+                <p>📞 ${escapeHTML(phone || "Phone not available")}</p>
+
+                <button class="add-lead" data-index="${i}">
+                    Add Lead
+                </button>
+
+            </div>
+            `;
+
+        });
+
+        results.innerHTML = html;
+
+        document.querySelectorAll(".add-lead").forEach(button=>{
+
+            button.addEventListener("click",()=>{
+
+                const x = data[Number(button.dataset.index)];
+
+                const name = x.name || x.display_name.split(",")[0];
+
+                addLead(name,category || x.type,location);
 
             });
 
         });
 
-    }catch(error){
+    }
+    catch(error){
 
-        results.innerHTML = "Error: " + escapeHTML(error.message);
+        results.innerHTML =
+        "Search Error: " + escapeHTML(error.message);
 
     }
 
