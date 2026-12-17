@@ -894,7 +894,10 @@ error.message;
 return;
 
 }
-
+    
+console.log("SUPABASE DATA:", data);
+console.log("TOTAL ROWS:", data ? data.length : 0);
+    
 leads=data.map(x=>({
 
 id:x.id,
