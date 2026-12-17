@@ -763,7 +763,7 @@ let csv="Business,Category,City,Status\n";
 leads.forEach(x=>{
 
 let row=[
-x.name,x.category,x.city,x.status
+x.name,x.category,x.city,phone:x.phone,x.status
 ].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"');
 
 csv+=row.join(",")+"\n";
