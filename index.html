@@ -784,22 +784,7 @@ if (!data) {
 
                     <p>📍 ${escapeHTML(address || location)}</p>
 
-                    <p>📞 ${escapeHTML(phone || "Phone not available")}</p>
 
-                    <button class="add-lead" data-index="${i}">
-                        Add Lead
-                    </button>
-
-                </div>
-            `;
-
-        });
-
-        results.innerHTML = html;
-
-        document.querySelectorAll(".add-lead").forEach(button=>{
-
-            button.addEventListener("click",()=>{
 // REAL BUSINESS SEARCH WITH AREA FILTER
 
 async function searchLeads(){
