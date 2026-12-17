@@ -271,21 +271,19 @@ class="active">📊 Dashboard</button>
 <label>City</label>
 
 <input id="city" placeholder="Example: Mumbai, Pune">
-<label>Area / Locality</label>
 
-<input id="area" placeholder="Example: Hinjewadi, Baner">
 <label>Business Category</label>
 
 <select id="category">
 
-<option value="">All Categories</option>  
-<option>Real Estate</option>  
-<option>Hospital</option>  
-<option>Hotel</option>  
-<option>Education</option>  
-<option>Insurance</option>  
-<option>Finance</option>  
-<option>Restaurant</option>  
+<option value="">All Categories</option>
+<option>Real Estate</option>
+<option>Hospital</option>
+<option>Hotel</option>
+<option>Education</option>
+<option>Insurance</option>
+<option>Finance</option>
+<option>Restaurant</option>
 <option>Other</option>
 
 </select>
@@ -644,87 +642,72 @@ return {
 }
 
 
-// REAL BUSINESS SEARCH
+// SEARCH DEMO LEADS
 
-async function searchLeads(){
+function searchLeads(){
 
-    let city = document.getElementById("city").value.trim();
-    let category = document.getElementById("category").value;
-    let results = document.getElementById("results");
+let city=document.getElementById("city").value.trim();
 
-    if(!city){
-        alert("Please enter a city");
-        return;
-    }
+let category=document.getElementById("category").value;
 
-    results.innerHTML = "Searching businesses...";
+if(!city){
 
-    try{
+alert("Please enter a city");
+return;
 
-        let query = category
-            ? category + " in " + city
-            : "business in " + city;
+}
 
-        let url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=15&q=" + encodeURIComponent(query);
+let samples=[
 
-        let response = await fetch(url);
+{name:"Sample Business 1",category:"Hotel"},
+{name:"Sample Business 2",category:"Real Estate"},
+{name:"Sample Business 3",category:"Hospital"},
+{name:"Sample Business 4",category:"Education"},
+{name:"Sample Business 5",category:"Restaurant"}
 
-        if(!response.ok){
-            throw new Error("Search service unavailable");
-        }
+];
 
-        let data = await response.json();
+let filtered=category ?
 
-        if(data.length === 0){
-            results.innerHTML = "No businesses found.";
-            return;
-        }
+samples.filter(x=>x.category===category) : samples;
 
-        let html = "";
+let html="";
 
-        data.forEach((x,i)=>{
+filtered.forEach((x,i)=>{
 
-            let name = x.name || x.display_name.split(",")[0];
+html+=`
 
-            let phone = "";
+<div class="lead-card">
 
-            if(x.extratags){
-                phone = x.extratags.phone || x.extratags["contact:phone"] || "";
-            }
+<h3>${escapeHTML(x.name)}</h3>
 
-            html += `
-                <div class="lead-card">
-                    <h3>${escapeHTML(name)}</h3>
-                    <p>📍 ${escapeHTML(x.display_name)}</p>
-                    <p>📞 ${escapeHTML(phone || "Phone not available")}</p>
-                    <button class="add-lead" data-index="${i}">
-                        Add Lead
-                    </button>
-                </div>
-            `;
+<p>${escapeHTML(x.category)} | ${escapeHTML(city)}</p>
 
-        });
+<button class="add-lead"
+data-index="${i}">
+Add Lead
+</button>
 
-        results.innerHTML = html;
+</div>
 
-        document.querySelectorAll(".add-lead").forEach(button=>{
+`;
 
-            button.addEventListener("click",()=>{
+});
 
-                let x = data[Number(button.dataset.index)];
-                let name = x.name || x.display_name.split(",")[0];
+document.getElementById("results").innerHTML=
+html || "No businesses found.";
 
-                addLead(name,category || x.type,city);
+document.querySelectorAll(".add-lead").forEach(button=>{
 
-            });
+button.addEventListener("click",()=>{
 
-        });
+let x=filtered[Number(button.dataset.index)];
 
-    }catch(error){
+addLead(x.name,x.category,city);
 
-        results.innerHTML = "Search Error: " + escapeHTML(error.message);
+});
 
-    }
+});
 
 }
 
