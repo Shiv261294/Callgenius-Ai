@@ -580,6 +580,12 @@ html+=`
 <option ${x.status==="Follow Up"?"selected":""}>Follow Up</option>
 </select>
 
+<br>
+<button onclick="deleteLead(${i})"
+style="background:#dc3545">
+Delete Lead
+</button>
+
 </div>`;
 
 });
@@ -599,6 +605,36 @@ changeStatus(Number(select.dataset.index),select.value);
 
 }
 
+async function deleteLead(i){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+let confirmDelete=confirm(
+"Are you sure you want to delete this lead?"
+);
+
+if(!confirmDelete) return;
+
+const {error}=await supabaseClient
+.from("leads")
+.delete()
+.eq("id",lead.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+alert("Lead deleted successfully");
+
+await loadLeads();
+
+}  
+
+  
 async function changeStatus(i,status){
 
 let lead=leads[i];
