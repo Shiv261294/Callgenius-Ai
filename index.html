@@ -200,8 +200,8 @@ Find New Leads →
 <div class="stats">
 
 <div class="card">
-<h3>Total Leads</h3>
-<div class="number" id="total">0</div>
+<h3>Pending Follow-ups</h3>
+<div class="number" id="follow">0</div>
 </div>
 
 <div class="card">
@@ -769,7 +769,11 @@ return;
 
 let phone=prompt("Enter Business Phone Number:");
 let website = prompt("Enter Business Website (Optional):") || "";
+let followUpDate = prompt("Follow-up Date (YYYY-MM-DD):") || "";
 
+let followUpTime = prompt("Follow-up Time (HH:MM):") || "";
+
+let followUpNote = prompt("Follow-up Note (Optional):") || "";
 let email = prompt("Enter Business Email (Optional):") || "";
 if(phone===null) return;
 
@@ -821,6 +825,10 @@ city:city,
 phone:phone,
 website:website,
 email:email,
+follow_up_date:followUpDate || null,
+follow_up_time:followUpTime || null,
+follow_up_note:followUpNote,
+follow_up_status:"Pending",
 status:"New"
 
 }]);
@@ -876,6 +884,10 @@ city:x.city,
 phone:x.phone,
 website:x.website || "",
 email:x.email || "",
+followUpDate:x.follow_up_date || "",
+followUpTime:x.follow_up_time || "",
+followUpNote:x.follow_up_note || "",
+followUpStatus:x.follow_up_status || "Pending",
 status:x.status
 
 }));
@@ -903,7 +915,7 @@ leads.filter(x=>x.status==="Interested").length;
 
 document.getElementById("follow").innerText=
 
-leads.filter(x=>x.status==="Follow Up").length;
+leads.filter(x=>x.followUpStatus==="Pending").length;
 
 let search=document.getElementById("leadSearch");
 
@@ -940,6 +952,17 @@ html+=`
 <p>🌐 ${escapeHTML(x.website || "Website not available")}</p>
 
 <p>✉️ ${escapeHTML(x.email || "Email not available")}</p>
+<p>📅 Follow-up Date: ${escapeHTML(x.followUpDate || "Not Set")}</p>
+
+<p>🕒 Follow-up Time: ${escapeHTML(x.followUpTime || "Not Set")}</p>
+
+<p>📝 Follow-up Note: ${escapeHTML(x.followUpNote || "No Note")}</p>
+
+<p>🔔 Follow-up Status: ${escapeHTML(x.followUpStatus || "Pending")}</p>
+<select onchange="changeFollowUpStatus(${i},this.value)">
+<option value="Pending" ${x.followUpStatus==="Pending"?"selected":""}>Pending</option>
+<option value="Completed" ${x.followUpStatus==="Completed"?"selected":""}>Completed</option>
+</select>
 
 <label>Lead Status</label>
 
@@ -1132,6 +1155,37 @@ update();
 
 }
 
+// CHANGE FOLLOW-UP STATUS
+
+async function changeFollowUpStatus(i,status){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+const {error}=await supabaseClient
+.from("leads")
+.update({
+follow_up_status:status
+})
+.eq("id",lead.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+
+alert(error.message);
+await loadLeads();
+return;
+
+}
+
+lead.followUpStatus=status;
+
+update();
+
+alert("Follow-up status updated successfully");
+
+    }    
 
 // CALL LEAD
 
