@@ -583,7 +583,13 @@ leads.forEach((x,i)=>{
 html+=`
 <div class="lead">
 <b>${escapeHTML(x.name)}</b><br>
-<span class="small">${escapeHTML(x.category)} | ${escapeHTML(x.city)}</span><br>
+
+<span class="small">
+${escapeHTML(x.category || "")} |
+${escapeHTML(x.city || "")}
+</span><br>
+
+<span>📞 ${escapeHTML(x.phone || "No Number")}</span><br>
 
 <select class="status-select" data-index="${i}">
 <option ${x.status==="New"?"selected":""}>New</option>
@@ -593,13 +599,12 @@ html+=`
 </select>
 
 <br>
-<button onclick="editLead(${i})"
-style="background:#198754">
+
+<button onclick="editLead(${i})" style="background:#198754">
 Edit Lead
 </button>
 
-<button onclick="deleteLead(${i})"
-style="background:#dc3545">
+<button onclick="deleteLead(${i})" style="background:#dc3545">
 Delete Lead
 </button>
 
