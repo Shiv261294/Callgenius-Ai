@@ -326,21 +326,42 @@ html+=`
 document.getElementById("results").innerHTML=html;
 }
 
-function addLead(name,category,city){
+ async function addLead(name,category,city){
 
-if(leads.some(x=>x.name===name && x.city===city)){
+const { data: { user } } = await supabaseClient.auth.getUser();
+
+if(!user){
+alert("Please login first");
+return;
+}
+
+const { data: existing } = await supabaseClient
+.from("leads")
+.select("id")
+.eq("user_id",user.id)
+.eq("business_name",name)
+.eq("city",city);
+
+if(existing && existing.length > 0){
 alert("Lead already added");
 return;
 }
 
-leads.push({
-name:name,
+const { error } = await supabaseClient
+.from("leads")
+.insert([{
+user_id:user.id,
+business_name:name,
 category:category,
 city:city,
 status:"New"
-});
+}]);
 
-save();
+if(error){
+alert(error.message);
+return;
+}
+
 alert("Lead added successfully");
 }
 
