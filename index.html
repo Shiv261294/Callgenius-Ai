@@ -1177,28 +1177,45 @@ changeStatus(Number(select.dataset.index),select.value);
 async function enableNotifications(){
 
 if(!("Notification" in window)){
-alert("Your browser does not support notifications.");
+alert("Notifications not supported");
+return;
+}
+
+if(!("serviceWorker" in navigator)){
+alert("Service Worker not supported");
 return;
 }
 
 let permission = await Notification.requestPermission();
 
-if(permission==="granted"){
+if(permission !== "granted"){
+alert("Please allow notifications");
+return;
+}
+
+try{
+
+let registration = await navigator.serviceWorker.register("./sw.js");
+
+await navigator.serviceWorker.ready;
+
+await registration.showNotification(
+"CallGenius AI",
+{
+body:"Service Worker Notification is working!",
+tag:"test-notification"
+}
+);
 
 alert("Notifications Enabled Successfully!");
 
-new Notification("CallGenius AI Test",{
-body:"Browser notification is working!",
-tag:"test-notification"
-});
+}catch(error){
 
-}else{
-
-alert("Please allow notifications in browser settings.");
+alert("Notification Error: "+error.message);
 
 }
 
-} 
+}
 
 function checkFollowUpReminders(){
 
