@@ -986,6 +986,8 @@ document.getElementById("lead-message").innerText=
 leads.length ? "Your saved Leads:" : "No leads added yet.";
 
 update();
+checkFollowUpReminders();
+ 
 
 }
 
@@ -1196,6 +1198,59 @@ alert("Please allow notifications in browser settings.");
 }
 
 } 
+
+function checkFollowUpReminders(){
+
+if(!("Notification" in window)) return;
+
+if(Notification.permission !== "granted") return;
+
+let now = new Date();
+
+let today =
+now.getFullYear() + "-" +
+String(now.getMonth()+1).padStart(2,"0") + "-" +
+String(now.getDate()).padStart(2,"0");
+
+let currentTime =
+String(now.getHours()).padStart(2,"0") + ":" +
+String(now.getMinutes()).padStart(2,"0");
+
+leads.forEach(x=>{
+
+if(
+x.followUpStatus==="Pending" &&
+x.followUpDate===today &&
+x.followUpTime &&
+x.followUpTime<=currentTime
+){
+
+let key="reminder_"+x.id+"_"+today;
+
+if(!localStorage.getItem(key)){
+
+new Notification("CallGenius AI - Follow-up",{
+body:
+"Customer: "+x.name+
+"\nPhone: "+x.phone+
+"\nTime: "+x.followUpTime
+});
+
+localStorage.setItem(key,"shown");
+
+}
+
+}
+
+});
+
+}
+
+setInterval(function(){
+
+checkFollowUpReminders();
+
+},30000);
  
 function showFollowUps(type){
 
