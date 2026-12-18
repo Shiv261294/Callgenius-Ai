@@ -297,6 +297,11 @@ class="active">📊 Dashboard</button>
 
 <p>Manage your business leads and customers.</p>
 
+ <button onclick="enableNotifications()"
+style="background:#198754;color:white;padding:12px;border:0;border-radius:8px;width:100%">
+🔔 Enable Notifications
+ </button>
+
 </div>
 </div>
 
@@ -1167,6 +1172,31 @@ changeStatus(Number(select.dataset.index),select.value);
 
 }
 
+async function enableNotifications(){
+
+if(!("Notification" in window)){
+alert("Your browser does not support notifications.");
+return;
+}
+
+let permission = await Notification.requestPermission();
+
+if(permission==="granted"){
+
+alert("Notifications Enabled Successfully!");
+
+new Notification("CallGenius AI",{
+body:"Follow-up reminders are now enabled."
+});
+
+}else{
+
+alert("Please allow notifications in browser settings.");
+
+}
+
+} 
+ 
 function showFollowUps(type){
 
 let now = new Date();
