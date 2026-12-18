@@ -351,6 +351,14 @@ oninput="update()">
 <option value="">All Categories</option>
 </select> 
 
+<select id="statusFilter" onchange="update()">
+<option value="">All Status</option>
+<option value="New">New</option>
+<option value="Interested">Interested</option>
+<option value="Not Interested">Not Interested</option>
+<option value="Follow Up">Follow Up</option>
+</select> 
+
 <p id="lead-message">Loading Leads...</p>
 
 <div id="leadList"></div>
@@ -974,7 +982,8 @@ let categoryFilter=document.getElementById("categoryFilter");
 
 let selectedCity=cityFilter ? cityFilter.value : "";
 let selectedCategory=categoryFilter ? categoryFilter.value : "";
-
+let statusFilter=document.getElementById("statusFilter");
+let selectedStatus=statusFilter ? statusFilter.value : "";
 if(cityFilter){
 let cities=[...new Set(leads.map(x=>x.city).filter(Boolean))].sort();
 let oldCity=cityFilter.value;
@@ -1008,8 +1017,8 @@ let filtered=leads.filter(x=>
 (x.phone || "").toLowerCase().includes(query)
 ) &&
 (!selectedCity || x.city===selectedCity) &&
-(!selectedCategory || x.category===selectedCategory)
-);
+(!selectedCategory || x.category===selectedCategory) &&
+(!selectedStatus || x.status===selectedStatus)
 
 let html="";
 
