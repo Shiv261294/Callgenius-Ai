@@ -691,36 +691,27 @@ document.getElementById("auth-box").style.display="block";
 
 // MENU
 
-function show(id,btn){
+function show(id,btn,skipLoad){
 
 document.querySelectorAll(".section").forEach(x=>{
-
 x.classList.remove("active");
-
 });
 
 document.getElementById(id).classList.add("active");
 
 document.querySelectorAll(".menu button").forEach(x=>{
-
 x.classList.remove("active");
-
 });
 
 if(btn){
-
 btn.classList.add("active");
-
 }
 
-if(id==="myLeads"){
-
+if(id==="myLeads" && !skipLoad){
 loadLeads();
-
 }
 
 }
-
 
 // ESCAPE HTML
 
