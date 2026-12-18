@@ -1183,9 +1183,7 @@ return false;
 }
 
 if(type==="today") return x.followUpDate===today;
-
 if(type==="overdue") return x.followUpDate<today;
-
 if(type==="upcoming") return x.followUpDate>today;
 
 return false;
@@ -1196,14 +1194,33 @@ let html="<h2>Follow-up Leads</h2>";
 
 filteredFollowUps.forEach(x=>{
 
+let i=leads.indexOf(x);
+
 html+=`
 <div class="lead-card">
+
 <h3>${escapeHTML(x.name)}</h3>
+
 <p>📍 ${escapeHTML(x.city)}</p>
 <p>📞 ${escapeHTML(x.phone)}</p>
 <p>📅 ${escapeHTML(x.followUpDate)}</p>
 <p>🕒 ${escapeHTML(x.followUpTime)}</p>
 <p>📝 ${escapeHTML(x.followUpNote)}</p>
+
+<div class="actions">
+
+<button onclick="callLead(${i})"
+style="background:#2865d8">
+📞 Call Now
+</button>
+
+<button onclick="changeFollowUpStatus(${i},'Completed')"
+style="background:#198754">
+✅ Mark Completed
+</button>
+
+</div>
+
 </div>
 `;
 
@@ -1214,7 +1231,7 @@ show("myLeads",null,true);
 document.getElementById("leadList").innerHTML=
 html || "No Follow-ups Found.";
 
- } 
+}
 
 // EDIT LEAD
 
