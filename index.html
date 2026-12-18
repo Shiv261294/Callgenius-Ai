@@ -1024,10 +1024,7 @@ style="background:#2865d8">
 });
 
 document.getElementById("leadList").innerHTML =
-"<h2 style='color:green'>TEST: LEADS VISIBLE</h2>" + html;
-
-alert("Cards Generated: " + filtered.length);
-alert("HTML Length: " + html.length);    
+html || "No leads found.";    
 
 document.querySelectorAll(".status-select").forEach(select=>{
 
