@@ -1034,10 +1034,13 @@ let upcomingCount = pendingFollowUps.filter(x =>
 x.followUpDate > today
 ).length;
 
+if(document.getElementById("todayFollow"))
 document.getElementById("todayFollow").innerText = todayCount;
 
+if(document.getElementById("overdueFollow"))
 document.getElementById("overdueFollow").innerText = overdueCount;
 
+if(document.getElementById("upcomingFollow"))
 document.getElementById("upcomingFollow").innerText = upcomingCount;
 let search=document.getElementById("leadSearch");
 
