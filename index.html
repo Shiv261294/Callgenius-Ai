@@ -969,6 +969,38 @@ let search=document.getElementById("leadSearch");
 
 let query=search ? search.value.trim().toLowerCase() : "";
 
+let cityFilter=document.getElementById("cityFilter");
+let categoryFilter=document.getElementById("categoryFilter");
+
+let selectedCity=cityFilter ? cityFilter.value : "";
+let selectedCategory=categoryFilter ? categoryFilter.value : "";
+
+if(cityFilter){
+let cities=[...new Set(leads.map(x=>x.city).filter(Boolean))].sort();
+let oldCity=cityFilter.value;
+
+cityFilter.innerHTML='<option value="">All Cities</option>';
+
+cities.forEach(city=>{
+cityFilter.innerHTML+=`<option value="${escapeHTML(city)}">${escapeHTML(city)}</option>`;
+});
+
+cityFilter.value=oldCity;
+}
+
+if(categoryFilter){
+let categories=[...new Set(leads.map(x=>x.category).filter(Boolean))].sort();
+let oldCategory=categoryFilter.value;
+
+categoryFilter.innerHTML='<option value="">All Categories</option>';
+
+categories.forEach(category=>{
+categoryFilter.innerHTML+=`<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`;
+});
+
+categoryFilter.value=oldCategory;
+} 
+
 let filtered=leads.filter(x=>
 
 (x.name || "").toLowerCase().includes(query) ||
