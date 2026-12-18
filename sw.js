@@ -22,3 +22,20 @@ self.addEventListener("message", event => {
     }
 
 });
+self.addEventListener("notificationclick", event => {
+
+    event.notification.close();
+
+    let leadId = event.notification.data?.leadId;
+
+    if(leadId){
+
+        event.waitUntil(
+            clients.openWindow(
+                "./?leadId=" + encodeURIComponent(leadId)
+            )
+        );
+
+    }
+
+});
