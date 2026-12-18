@@ -495,7 +495,9 @@ CallGenius AI © 2026
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-
+window.onerror = function(message, source, line, column){
+alert("JS ERROR: " + message + " Line: " + line);
+};
 // SUPABASE CONNECTION
 
 const SUPABASE_URL =
