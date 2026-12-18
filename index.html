@@ -895,11 +895,6 @@ return;
 
 }
     
-alert(
-"Rows: " + (data ? data.length : 0) +
-"\nError: " + (error ? error.message : "No Error")
-);
-    
 leads=data.map(x=>({
 
 id:x.id,
@@ -920,8 +915,7 @@ status:x.status
 document.getElementById("lead-message").innerText=
 
 leads.length ? "Your saved Leads:" : "No leads added yet.";
-alert("TEST 2: Leads Loaded = " + leads.length);
-    alert("First Lead Name: " + leads[0].name);
+
 update();
 
 }
