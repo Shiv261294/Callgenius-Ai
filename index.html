@@ -343,6 +343,14 @@ Demo data only. Live business search will be added later.
 placeholder="Search business or city"
 oninput="update()">
 
+<select id="cityFilter" onchange="update()">
+<option value="">All Cities</option>
+</select>
+
+<select id="categoryFilter" onchange="update()">
+<option value="">All Categories</option>
+</select> 
+
 <p id="lead-message">Loading Leads...</p>
 
 <div id="leadList"></div>
