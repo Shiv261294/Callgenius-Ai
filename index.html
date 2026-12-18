@@ -229,12 +229,16 @@ Today's Follow-ups
 </div>
 
 <div class="card">
-<h3>Overdue Follow-ups</h3>
+<h3 onclick="showFollowUps('overdue')" style="cursor:pointer">
+Overdue Follow-ups
+</h3>
 <div class="number" id="overdueFollow">0</div>
 </div>
 
 <div class="card">
-<h3>Upcoming Follow-ups</h3>
+<h3 onclick="showFollowUps('upcoming')" style="cursor:pointer">
+Upcoming Follow-ups
+</h3>
 <div class="number" id="upcomingFollow">0</div>
 </div>
 
@@ -1177,6 +1181,53 @@ changeStatus(Number(select.dataset.index),select.value);
 });
 
 }
+
+function showFollowUps(type){
+
+let now = new Date();
+
+let today =
+now.getFullYear() + "-" +
+String(now.getMonth()+1).padStart(2,"0") + "-" +
+String(now.getDate()).padStart(2,"0");
+
+let filteredFollowUps = leads.filter(x=>{
+
+if(x.followUpStatus !== "Pending" || !x.followUpDate){
+return false;
+}
+
+if(type==="today") return x.followUpDate===today;
+
+if(type==="overdue") return x.followUpDate<today;
+
+if(type==="upcoming") return x.followUpDate>today;
+
+return false;
+
+});
+
+let html="<h2>Follow-up Leads</h2>";
+
+filteredFollowUps.forEach(x=>{
+
+html+=`
+<div class="lead-card">
+<h3>${escapeHTML(x.name)}</h3>
+<p>📍 ${escapeHTML(x.city)}</p>
+<p>📞 ${escapeHTML(x.phone)}</p>
+<p>📅 ${escapeHTML(x.followUpDate)}</p>
+<p>🕒 ${escapeHTML(x.followUpTime)}</p>
+<p>📝 ${escapeHTML(x.followUpNote)}</p>
+</div>
+`;
+
+});
+
+document.getElementById("leadList").innerHTML=
+html || "No Follow-ups Found.";
+
+ } 
 
 // EDIT LEAD
 
