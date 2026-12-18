@@ -986,6 +986,7 @@ document.getElementById("lead-message").innerText=
 leads.length ? "Your saved Leads:" : "No leads added yet.";
 
 update();
+openLeadFromNotification(); 
 checkFollowUpReminders();
  
 
@@ -1173,7 +1174,39 @@ changeStatus(Number(select.dataset.index),select.value);
 });
 
 }
+function openLeadFromNotification(){
 
+const params = new URLSearchParams(window.location.search);
+
+const leadId = params.get("leadId");
+
+if(!leadId || !leads.length) return;
+
+const lead = leads.find(x =>
+String(x.id) === String(leadId)
+);
+
+if(!lead) return;
+
+show("myLeads",null,true);
+
+document.getElementById("leadSearch").value = lead.name;
+
+document.getElementById("cityFilter").value = "";
+
+document.getElementById("categoryFilter").value = "";
+
+document.getElementById("statusFilter").value = "";
+
+update();
+
+document.getElementById("leadList").scrollIntoView({
+behavior:"smooth"
+});
+
+history.replaceState({},document.title,window.location.pathname);
+
+ }
 async function enableNotifications(){
 
 if(!("Notification" in window)){
@@ -1259,6 +1292,9 @@ body:
 "\nPhone: "+x.phone+
 "\nTime: "+x.followUpTime,
 tag:key
+data:{
+leadId:x.id
+} 
 }
 );
 
