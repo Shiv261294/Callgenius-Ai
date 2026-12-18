@@ -1217,14 +1217,15 @@ alert("Notification Error: "+error.message);
 
 }
 
-function checkFollowUpReminders(){
-
-if(!("Notification" in window)) return;
+async function checkFollowUpReminders(){
 
 if(Notification.permission !== "granted") return;
 
+if(!("serviceWorker" in navigator)) return;
+
+let registration = await navigator.serviceWorker.ready;
+
 let now = new Date();
-console.log("Reminder Checking:", new Date()); 
 
 let today =
 now.getFullYear() + "-" +
@@ -1235,33 +1236,45 @@ let currentTime =
 String(now.getHours()).padStart(2,"0") + ":" +
 String(now.getMinutes()).padStart(2,"0");
 
-leads.forEach(x=>{
+for(let x of leads){
 
 if(
 x.followUpStatus==="Pending" &&
 x.followUpDate===today &&
 x.followUpTime &&
-(x.followUpTime || "").slice(0,5)<=currentTime
+x.followUpTime.slice(0,5)<=currentTime
 ){
 
-let key="reminder_v2_"+x.id+"_"+today;
+let key="reminder_v3_"+x.id+"_"+today;
 
 if(!localStorage.getItem(key)){
 
-new Notification("CallGenius AI - Follow-up",{
+try{
+
+await registration.showNotification(
+"CallGenius AI - Follow-up",
+{
 body:
 "Customer: "+x.name+
 "\nPhone: "+x.phone+
-"\nTime: "+x.followUpTime
-});
+"\nTime: "+x.followUpTime,
+tag:key
+}
+);
 
 localStorage.setItem(key,"shown");
 
+}catch(error){
+
+console.log("Reminder Error:",error);
+
+}
+
 }
 
 }
 
-});
+}
 
 }
 
