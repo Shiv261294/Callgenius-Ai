@@ -170,7 +170,7 @@ placeholder="Enter Password">
 
 <button onclick="signupUser()">Sign Up</button>
 
-<button onclick="alert(typeof loginUser); loginUser()">Login</button>
+<button onclick="loginUser()">Login</button>
 
  <button onclick="resetPassword()">Forgot Password?</button>   
 
@@ -569,9 +569,9 @@ error ? error.message :
 // LOGIN
 
 async function loginUser(){
-alert("Inside loginUser");
+
 let email=document.getElementById("email").value.trim();
-alert("Login Button Working");
+
 let password=document.getElementById("password").value;
 
 if(!email || !password){
@@ -1293,7 +1293,7 @@ body:
 "Customer: "+x.name+
 "\nPhone: "+x.phone+
 "\nTime: "+x.followUpTime,
-tag:key
+tag:key,
 data:{
 leadId:x.id
 } 
@@ -1694,7 +1694,7 @@ window.loginUser = loginUser;
 // START APP
 console.log("CallGenius AI Loaded Successfully");
 checkSession();
-alert("MAIN SCRIPT LOADED");
+
 </script>
 
 </body>
