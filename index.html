@@ -1223,7 +1223,7 @@ if(
 x.followUpStatus==="Pending" &&
 x.followUpDate===today &&
 x.followUpTime &&
-x.followUpTime<=currentTime
+(x.followUpTime || "").slice(0,5)<=currentTime
 ){
 
 let key="reminder_"+x.id+"_"+today;
