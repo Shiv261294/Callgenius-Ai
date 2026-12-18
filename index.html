@@ -172,6 +172,8 @@ placeholder="Enter Password">
 
 <button onclick="loginUser()">Login</button>
 
+ <button onclick="resetPassword()">Forgot Password?</button>   
+
 <p id="auth-message"></p>
 
 </div>
@@ -485,6 +487,24 @@ error ? error.message :
 
 }
 
+async function resetPassword(){
+
+let email=document.getElementById("email").value.trim();
+
+if(!email){
+document.getElementById("auth-message").innerText=
+"Please enter your registered email.";
+return;
+}
+
+const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+
+document.getElementById("auth-message").innerText=
+
+error ? error.message :
+"Password reset link sent. Please check your email.";
+
+}    
 
 // LOGIN
 
