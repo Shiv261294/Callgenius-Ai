@@ -221,6 +221,43 @@ Find New Leads →
 <div class="number" id="follow">0</div>
 </div>
 
+<div class="card">
+<h3>Today's Follow-ups</h3>
+<div class="number" id="todayFollow">0</div>
+</div>
+
+<div class="card">
+<h3>Overdue Follow-ups</h3>
+<div class="number" id="overdueFollow">0</div>
+</div>
+
+<div class="card">
+<h3>Upcoming Follow-ups</h3>
+<div class="number" id="upcomingFollow">0</div>
+</div>
+
+</div>
+
+<div class="card">
+<h3>Total Leads</h3>
+<div class="number" id="total">0</div>
+</div>
+
+<div class="card">
+<h3>Total Calls</h3>
+<div class="number" id="calls">0</div>
+</div>
+
+<div class="card">
+<h3>Interested</h3>
+<div class="number" id="interested">0</div>
+</div>
+
+<div class="card">
+<h3>Pending Follow-ups</h3>
+<div class="number" id="follow">0</div>
+</div>
+
 </div>
 
 <!-- MENU -->
@@ -972,7 +1009,36 @@ leads.filter(x=>x.status==="Interested").length;
 document.getElementById("follow").innerText=
 
 leads.filter(x=>x.followUpStatus==="Pending").length;
+// FOLLOW-UP REMINDER COUNTS
 
+let now = new Date();
+
+let today =
+now.getFullYear() + "-" +
+String(now.getMonth()+1).padStart(2,"0") + "-" +
+String(now.getDate()).padStart(2,"0");
+
+let pendingFollowUps = leads.filter(x =>
+x.followUpStatus === "Pending" && x.followUpDate
+);
+
+let todayCount = pendingFollowUps.filter(x =>
+x.followUpDate === today
+).length;
+
+let overdueCount = pendingFollowUps.filter(x =>
+x.followUpDate < today
+).length;
+
+let upcomingCount = pendingFollowUps.filter(x =>
+x.followUpDate > today
+).length;
+
+document.getElementById("todayFollow").innerText = todayCount;
+
+document.getElementById("overdueFollow").innerText = overdueCount;
+
+document.getElementById("upcomingFollow").innerText = upcomingCount;
 let search=document.getElementById("leadSearch");
 
 let query=search ? search.value.trim().toLowerCase() : "";
