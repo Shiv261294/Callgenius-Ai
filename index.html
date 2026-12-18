@@ -1206,6 +1206,7 @@ if(!("Notification" in window)) return;
 if(Notification.permission !== "granted") return;
 
 let now = new Date();
+console.log("Reminder Checking:", new Date()); 
 
 let today =
 now.getFullYear() + "-" +
