@@ -273,6 +273,9 @@ class="active">📊 Dashboard</button>
 <button onclick="show('myLeads',this)">
 👥 My Leads</button>
 
+<button onclick="show('whatsappHistory',this)">
+💬 WhatsApp History</button>
+ 
 <button onclick="show('calling',this)">
 📞 Smart Calling</button>
 
@@ -465,7 +468,17 @@ Generate Script
 
 </div>
 </div>
-
+ 
+<!-- WHATSAPP HISTORY --><div id="whatsappHistory" class="section"><div class="card"><h3>💬 WhatsApp History</h3><div class="stats"><div class="card">
+<h3>Total Messages</h3>
+<div class="number" id="wa-total">0</div>
+</div><div class="card">
+<h3>Today's Messages</h3>
+<div class="number" id="wa-today">0</div>
+</div></div><div id="wa-history-list">
+Loading History...
+</div></div></div>
+ 
 <!-- SETTINGS -->
 
 <div id="settings" class="section">
@@ -717,7 +730,9 @@ btn.classList.add("active");
 if(id==="myLeads" && !skipLoad){
 loadLeads();
 }
-
+if(id==="whatsappHistory"){
+loadWhatsAppHistory();
+}
  }
 
 // ESCAPE HTML
@@ -939,7 +954,69 @@ location.reload();
 }
     
 // LOAD LEADS
+async function loadWhatsAppHistory(){
 
+if(!currentUser) return;
+
+let list=document.getElementById("wa-history-list");
+
+list.innerText="Loading History...";
+
+const {data,error}=await supabaseClient
+.from("whatsapp_history")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false});
+
+if(error){
+list.innerText="Error: "+error.message;
+return;
+}
+
+let today=new Date().toLocaleDateString("en-CA");
+
+let todayMessages=data.filter(x=>
+new Date(x.created_at).toLocaleDateString("en-CA")===today
+);
+
+document.getElementById("wa-total").innerText=data.length;
+
+document.getElementById("wa-today").innerText=todayMessages.length;
+
+list.innerHTML="";
+
+if(data.length===0){
+list.innerText="No WhatsApp History Found";
+return;
+}
+
+data.forEach(x=>{
+
+let card=document.createElement("div");
+card.className="card";
+
+let title=document.createElement("h3");
+title.textContent="👤 "+x.business_name;
+
+let phone=document.createElement("p");
+phone.textContent="Phone: "+x.phone;
+
+let lang=document.createElement("p");
+lang.textContent="Language: "+x.language;
+
+let date=document.createElement("p");
+date.textContent="Date: "+new Date(x.created_at).toLocaleString();
+
+let msg=document.createElement("p");
+msg.textContent=x.message;
+
+card.append(title,phone,lang,date,msg);
+
+list.appendChild(card);
+
+});
+
+}
 async function loadLeads(){
 
 if(!currentUser) return;
