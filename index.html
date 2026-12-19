@@ -1692,6 +1692,22 @@ alert("Message cannot be empty");
 return;
 }
 
+const {error:historyError}=await supabaseClient
+.from("whatsapp_history")
+.insert({
+user_id:currentUser.id,
+lead_id:String(lead.id),
+business_name:lead.name,
+phone:phone,
+message:editedMessage,
+language:lang
+});
+
+if(historyError){
+alert("History Save Error: "+historyError.message);
+return;
+}
+
 let url="https://wa.me/"+phone+
 "?text="+encodeURIComponent(editedMessage);
 
