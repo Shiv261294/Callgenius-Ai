@@ -1592,41 +1592,67 @@ update();
 window.location.href="tel:"+phone;
 
 }
-function whatsappLead(i){
+async function whatsappLead(i){
 
 let lead=leads[i];
 
 if(!lead || !lead.phone){
-
 alert("Phone number not available");
-
 return;
-
 }
 
 let phone=lead.phone.replace(/[^0-9]/g,"");
 
 if(phone.length===10){
-
 phone="91"+phone;
-
 }
 
 if(phone.length<10){
-
 alert("Invalid phone number");
-
 return;
-
 }
 
-let message="Hello "+lead.name+
-", we are contacting you regarding our services.";
+let win=window.open("about:blank","_blank");
+
+if(!win){
+alert("Please allow popups");
+return;
+}
+
+win.document.write("Generating AI Message...");
+
+try{
+
+const {data,error}=await supabaseClient.functions.invoke(
+"ai-whatsapp-message",
+{
+body:{
+business:lead.name,
+category:lead.category,
+status:lead.status,
+language:"Hindi"
+}
+}
+);
+
+if(error) throw error;
+
+if(!data || !data.message){
+throw new Error("AI message not generated");
+}
 
 let url="https://wa.me/"+phone+
-"?text="+encodeURIComponent(message);
+"?text="+encodeURIComponent(data.message);
 
-window.open(url,"_blank");
+win.location.href=url;
+
+}catch(error){
+
+win.close();
+
+alert("AI Error: "+error.message);
+
+}
 
 }
 
