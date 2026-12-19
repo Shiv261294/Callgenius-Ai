@@ -1614,7 +1614,7 @@ return;
 }
 
 let win=window.open("about:blank","_blank");
-
+alert("Popup Window: "+(win ? "Opened" : "Blocked"));
 if(!win){
 alert("Please allow popups");
 return;
