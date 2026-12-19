@@ -1041,7 +1041,33 @@ date.textContent="Date: "+new Date(x.created_at).toLocaleString();
 let msg=document.createElement("p");
 msg.textContent=x.message || "";
 
-card.append(title,phone,lang,date,msg);
+let resend=document.createElement("button");
+
+resend.textContent="📩 Resend WhatsApp";
+
+resend.style.background="#198754";
+resend.style.color="white";
+resend.style.padding="10px";
+resend.style.border="none";
+resend.style.borderRadius="8px";
+
+resend.onclick=function(){
+
+let phone=(x.phone || "").replace(/[^0-9]/g,"");
+
+if(!phone){
+alert("Phone number not available");
+return;
+}
+
+let url="https://wa.me/"+phone+
+"?text="+encodeURIComponent(x.message || "");
+
+window.location.href=url;
+
+};
+
+card.append(title,phone,lang,date,msg,resend);
 
 list.appendChild(card);
 
