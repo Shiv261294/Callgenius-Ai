@@ -473,6 +473,16 @@ Generate Script
  <div id="whatsappHistory" class="section">
   <div class="card">
    <h3>💬 WhatsApp History</h3>
+   <select id="wa-date-filter"
+onchange="filterWhatsAppHistory()"
+style="width:100%;padding:12px;margin:10px 0;border-radius:8px;">
+
+<option value="all">All History</option>
+<option value="today">Today</option>
+<option value="7">Last 7 Days</option>
+<option value="30">Last 30 Days</option>
+
+   </select>
    <input
 type="text"
 id="wa-search"
@@ -1041,13 +1051,52 @@ list.appendChild(card);
 
 
 function searchWhatsAppHistory(){
+applyWhatsAppHistoryFilters();
+}
+
+function filterWhatsAppHistory(){
+applyWhatsAppHistoryFilters();
+}
+
+function applyWhatsAppHistoryFilters(){
 
 let search=document.getElementById("wa-search").value.toLowerCase();
 
-let filtered=(window.whatsappHistoryData || []).filter(x=>
-(x.business_name || "").toLowerCase().includes(search) ||
-(x.phone || "").toLowerCase().includes(search)
-);
+let filter=document.getElementById("wa-date-filter").value;
+
+let data=window.whatsappHistoryData || [];
+
+let now=new Date();
+
+let filtered=data.filter(x=>{
+
+let name=(x.business_name || "").toLowerCase();
+let phone=(x.phone || "").toLowerCase();
+
+let searchMatch=
+name.includes(search) || phone.includes(search);
+
+let date=new Date(x.created_at);
+
+let dateMatch=true;
+
+if(filter==="today"){
+dateMatch=date.toDateString()===now.toDateString();
+}
+
+else if(filter!=="all"){
+
+let days=parseInt(filter);
+
+let diff=(now-date)/(1000*60*60*24);
+
+dateMatch=diff>=0 && diff<days;
+
+}
+
+return searchMatch && dateMatch;
+
+});
 
 renderWhatsAppHistory(filtered);
 
