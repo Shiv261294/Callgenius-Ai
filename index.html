@@ -1678,8 +1678,22 @@ message="नमस्कार "+lead.name+" जी,\n\nआम्हाला "+
 
 }
 
+let editedMessage=prompt(
+"Preview / Edit WhatsApp Message:",
+message
+);
+
+if(editedMessage===null){
+return;
+}
+
+if(editedMessage.trim()===""){
+alert("Message cannot be empty");
+return;
+}
+
 let url="https://wa.me/"+phone+
-"?text="+encodeURIComponent(message);
+"?text="+encodeURIComponent(editedMessage);
 
 window.location.href=url;
 
