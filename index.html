@@ -1592,11 +1592,10 @@ update();
 window.location.href="tel:"+phone;
 
 }
-async function whatsappLead(i){
-alert("WhatsApp Function Started");
-alert("Index: "+i+" | Leads: "+leads.length); 
+function whatsappLead(i){
+
 let lead=leads[i];
-alert("Phone Number: "+lead.phone);
+
 if(!lead || !lead.phone){
 alert("Phone number not available");
 return;
@@ -1608,48 +1607,50 @@ if(phone.length===10){
 phone="91"+phone;
 }
 
-if(phone.length<10){
+if(phone.length<12){
 alert("Invalid phone number");
 return;
 }
- alert("AI Request Starting");
 
-try{
+let message="";
 
-const {data,error}=await supabaseClient.functions.invoke(
-"ai-whatsapp-message",
- 
-{
-body:{
-business:lead.name,
-category:lead.category,
-status:lead.status,
-language:"Hindi"
+let status=(lead.status || "").toLowerCase();
+
+if(status.includes("interested")){
+
+message="नमस्ते "+lead.name+
+" जी,\n\nआपने हमारी "+lead.category+
+" सेवाओं में रुचि दिखाई थी। क्या हम आपसे इस बारे में आगे बात कर सकते हैं?\n\nधन्यवाद।";
+
 }
-}
-);
-alert("AI Response: "+JSON.stringify(data)+" Error: "+JSON.stringify(error));
-if(error) throw error;
+else if(status.includes("follow")){
 
-if(!data || !data.message){
-throw new Error("AI message not generated");
+message="नमस्ते "+lead.name+
+" जी,\n\nहमारी पिछली बातचीत के अनुसार "+lead.category+
+" के संबंध में आपसे दोबारा संपर्क कर रहे हैं। कृपया बताएं कि बात करने के लिए कौन सा समय सुविधाजनक रहेगा।\n\nधन्यवाद।";
+
+}
+else if(status.includes("customer")){
+
+message="नमस्ते "+lead.name+
+" जी,\n\nहमारे साथ जुड़ने के लिए आपका धन्यवाद। "+lead.category+
+" से संबंधित किसी भी सहायता के लिए हमसे संपर्क कर सकते हैं।\n\nधन्यवाद।";
+
+}
+else{
+
+message="नमस्ते "+lead.name+
+" जी,\n\nहम "+lead.category+
+" से संबंधित सेवाओं के बारे में आपसे बात करना चाहते हैं। क्या आप बातचीत के लिए कुछ समय दे सकते हैं?\n\nधन्यवाद।";
+
 }
 
 let url="https://wa.me/"+phone+
-"?text="+encodeURIComponent(data.message);
+"?text="+encodeURIComponent(message);
 
 window.location.href=url;
 
-}catch(error){
-
-win.close();
-
-alert("AI Error: "+error.message);
-
 }
-
-}
-
 // MANUAL CALL
 
 function makeCall(){
