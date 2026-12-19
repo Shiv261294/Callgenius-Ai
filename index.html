@@ -526,6 +526,12 @@ style="width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius
 </div>
 
 </div>
+ <button onclick="exportWhatsAppHistory()"
+style="background:#198754;color:white;padding:12px;border:none;border-radius:8px;width:100%;margin:10px 0;">
+
+📥 Export WhatsApp History
+
+ </button>
 </div></div><div id="wa-history-list">
 Loading History...
 </div></div></div>
@@ -1145,7 +1151,54 @@ applyWhatsAppHistoryFilters();
 function filterWhatsAppHistory(){
 applyWhatsAppHistoryFilters();
 }
+function exportWhatsAppHistory(){
 
+let data=window.whatsappHistoryData || [];
+
+if(data.length===0){
+alert("No WhatsApp History Found");
+return;
+}
+
+let csv="Date,Business Name,Phone,Language,Message\n";
+
+data.forEach(x=>{
+
+let row=[
+new Date(x.created_at).toLocaleString(),
+x.business_name,
+x.phone,
+x.language,
+x.message
+].map(v=>
+'"'+String(v ?? "").replace(/"/g,'""')+'"'
+);
+
+csv+=row.join(",")+"\n";
+
+});
+
+let blob=new Blob(
+["\uFEFF"+csv],
+{type:"text/csv;charset=utf-8;"}
+);
+
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+
+a.href=url;
+a.download="WhatsApp_History.csv";
+
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+
+URL.revokeObjectURL(url);
+
+alert("WhatsApp History Exported Successfully!");
+
+}
 function applyWhatsAppHistoryFilters(){
 
 let search=document.getElementById("wa-search").value.toLowerCase();
