@@ -1615,10 +1615,7 @@ return;
 alert("Before Window Open");
 let win=window.open("about:blank","_blank");
 
-alert("Window Open Command Completed"); 
-alert("Popup Window: "+(win ? "Opened" : "Blocked"));
-alert("Popup Check Complete"); 
-alert("AI Request Starting");
+
 if(!win){
 alert("Please allow popups");
 return;
