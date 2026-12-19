@@ -1617,9 +1617,10 @@ return;
 try{
 alert("Supabase AI Function Called");
 const {data,error}=await supabaseClient.functions.invoke(
-"ai-whatsapp-message",
  alert("AI Function Response Received");
-
+ 
+"ai-whatsapp-message",
+ 
 {
 body:{
 business:lead.name,
