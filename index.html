@@ -1611,37 +1611,70 @@ if(phone.length<12){
 alert("Invalid phone number");
 return;
 }
+let language=prompt(
+"Select Message Language:\n1. Hindi\n2. English\n3. Marathi",
+"1"
+);
 
+if(!["1","2","3"].includes(language)){
+alert("Invalid language selection");
+return;
+}
 let message="";
-
+let lang = language === "1" ? "Hindi" :
+           language === "2" ? "English" : "Marathi";
 let status=(lead.status || "").toLowerCase();
 
 if(status.includes("interested")){
 
-message="नमस्ते "+lead.name+
-" जी,\n\nआपने हमारी "+lead.category+
-" सेवाओं में रुचि दिखाई थी। क्या हम आपसे इस बारे में आगे बात कर सकते हैं?\n\nधन्यवाद।";
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nआपने हमारी "+lead.category+" सेवाओं में रुचि दिखाई थी। क्या हम आपसे आगे बात कर सकते हैं?\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nThank you for showing interest in our "+lead.category+" services. May we discuss this further with you?\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआपण आमच्या "+lead.category+" सेवांमध्ये रस दाखवला होता. याबद्दल आम्ही आपल्याशी पुढे चर्चा करू शकतो का?\n\nधन्यवाद.";
+}
 
 }
 else if(status.includes("follow")){
 
-message="नमस्ते "+lead.name+
-" जी,\n\nहमारी पिछली बातचीत के अनुसार "+lead.category+
-" के संबंध में आपसे दोबारा संपर्क कर रहे हैं। कृपया बताएं कि बात करने के लिए कौन सा समय सुविधाजनक रहेगा।\n\nधन्यवाद।";
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nहमारी पिछली बातचीत के अनुसार "+lead.category+" के संबंध में आपसे दोबारा संपर्क कर रहे हैं। कृपया बातचीत के लिए सुविधाजनक समय बताएं।\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nWe are following up regarding our previous conversation about "+lead.category+". Please let us know a convenient time to connect.\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआपल्या मागील चर्चेनुसार "+lead.category+" संदर्भात पुन्हा संपर्क करत आहोत. कृपया बोलण्यासाठी सोयीची वेळ कळवा.\n\nधन्यवाद.";
+}
 
 }
 else if(status.includes("customer")){
 
-message="नमस्ते "+lead.name+
-" जी,\n\nहमारे साथ जुड़ने के लिए आपका धन्यवाद। "+lead.category+
-" से संबंधित किसी भी सहायता के लिए हमसे संपर्क कर सकते हैं।\n\nधन्यवाद।";
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nहमारे साथ जुड़ने के लिए आपका धन्यवाद। "+lead.category+" से संबंधित किसी भी सहायता के लिए हमसे संपर्क कर सकते हैं।\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nThank you for being our customer. Please contact us anytime if you need assistance regarding "+lead.category+".\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआमच्याशी जोडल्याबद्दल धन्यवाद. "+lead.category+" संबंधित कोणत्याही मदतीसाठी आमच्याशी संपर्क साधा.\n\nधन्यवाद.";
+}
 
 }
 else{
 
-message="नमस्ते "+lead.name+
-" जी,\n\nहम "+lead.category+
-" से संबंधित सेवाओं के बारे में आपसे बात करना चाहते हैं। क्या आप बातचीत के लिए कुछ समय दे सकते हैं?\n\nधन्यवाद।";
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nहम "+lead.category+" से संबंधित सेवाओं के बारे में आपसे बात करना चाहते हैं। क्या आप बातचीत के लिए समय दे सकते हैं?\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nWe would like to discuss our "+lead.category+" services with you. Please let us know a convenient time to connect.\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआम्हाला "+lead.category+" संबंधित सेवांबद्दल आपल्याशी चर्चा करायची आहे. कृपया बोलण्यासाठी सोयीची वेळ कळवा.\n\nधन्यवाद.";
+}
 
 }
 
