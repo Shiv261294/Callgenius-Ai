@@ -469,7 +469,18 @@ Generate Script
 </div>
 </div>
  
-<!-- WHATSAPP HISTORY --><div id="whatsappHistory" class="section"><div class="card"><h3>💬 WhatsApp History</h3><div class="stats"><div class="card">
+<!-- WHATSAPP HISTORY -->
+ <div id="whatsappHistory" class="section">
+  <div class="card">
+   <h3>💬 WhatsApp History</h3>
+   <input
+type="text"
+id="wa-search"
+placeholder="🔍 Search Business Name or Phone..."
+oninput="searchWhatsAppHistory()"
+style="width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px;"
+>
+   <div class="stats"><div class="card">
 <h3>Total Messages</h3>
 <div class="number" id="wa-total">0</div>
 </div><div class="card">
@@ -973,6 +984,8 @@ list.innerText="Error: "+error.message;
 return;
 }
 
+window.whatsappHistoryData=data;
+
 let today=new Date().toLocaleDateString("en-CA");
 
 let todayMessages=data.filter(x=>
@@ -980,8 +993,16 @@ new Date(x.created_at).toLocaleDateString("en-CA")===today
 );
 
 document.getElementById("wa-total").innerText=data.length;
-
 document.getElementById("wa-today").innerText=todayMessages.length;
+
+renderWhatsAppHistory(data);
+
+}
+
+
+function renderWhatsAppHistory(data){
+
+let list=document.getElementById("wa-history-list");
 
 list.innerHTML="";
 
@@ -996,25 +1017,39 @@ let card=document.createElement("div");
 card.className="card";
 
 let title=document.createElement("h3");
-title.textContent="👤 "+x.business_name;
+title.textContent="👤 "+(x.business_name || "");
 
 let phone=document.createElement("p");
-phone.textContent="Phone: "+x.phone;
+phone.textContent="Phone: "+(x.phone || "");
 
 let lang=document.createElement("p");
-lang.textContent="Language: "+x.language;
+lang.textContent="Language: "+(x.language || "");
 
 let date=document.createElement("p");
 date.textContent="Date: "+new Date(x.created_at).toLocaleString();
 
 let msg=document.createElement("p");
-msg.textContent=x.message;
+msg.textContent=x.message || "";
 
 card.append(title,phone,lang,date,msg);
 
 list.appendChild(card);
 
 });
+
+}
+
+
+function searchWhatsAppHistory(){
+
+let search=document.getElementById("wa-search").value.toLowerCase();
+
+let filtered=(window.whatsappHistoryData || []).filter(x=>
+(x.business_name || "").toLowerCase().includes(search) ||
+(x.phone || "").toLowerCase().includes(search)
+);
+
+renderWhatsAppHistory(filtered);
 
 }
 async function loadLeads(){
