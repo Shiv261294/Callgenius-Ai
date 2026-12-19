@@ -1615,8 +1615,9 @@ return;
  alert("AI Request Starting");
 
 try{
-alert("Supabase AI Function Called");
+
 const {data,error}=await supabaseClient.functions.invoke(
+ alert("Supabase AI Function Called");
  alert("AI Function Response Received");
  
 "ai-whatsapp-message",
