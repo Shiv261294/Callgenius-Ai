@@ -1621,7 +1621,6 @@ alert("Please allow popups");
 return;
 }
 
-win.document.write("Generating AI Message...");
 
 try{
 
@@ -1646,7 +1645,7 @@ throw new Error("AI message not generated");
 let url="https://wa.me/"+phone+
 "?text="+encodeURIComponent(data.message);
 
-win.location.href=url;
+window.location.href=url;
 
 }catch(error){
 
