@@ -496,6 +496,36 @@ style="width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius
 </div><div class="card">
 <h3>Today's Messages</h3>
 <div class="number" id="wa-today">0</div>
+ <h3>📊 WhatsApp Analytics</h3>
+
+<div class="stats">
+
+<div class="card">
+<h3>This Week</h3>
+<div class="number" id="wa-week">0</div>
+</div>
+
+<div class="card">
+<h3>This Month</h3>
+<div class="number" id="wa-month">0</div>
+</div>
+
+<div class="card">
+<h3>Hindi Messages</h3>
+<div class="number" id="wa-hindi">0</div>
+</div>
+
+<div class="card">
+<h3>English Messages</h3>
+<div class="number" id="wa-english">0</div>
+</div>
+
+<div class="card">
+<h3>Marathi Messages</h3>
+<div class="number" id="wa-marathi">0</div>
+</div>
+
+</div>
 </div></div><div id="wa-history-list">
 Loading History...
 </div></div></div>
@@ -1004,7 +1034,39 @@ new Date(x.created_at).toLocaleDateString("en-CA")===today
 
 document.getElementById("wa-total").innerText=data.length;
 document.getElementById("wa-today").innerText=todayMessages.length;
+let weekStart=new Date();
+weekStart.setHours(0,0,0,0);
+weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
 
+let monthStart=new Date(
+now.getFullYear(),
+now.getMonth(),
+1
+);
+
+let weekMessages=data.filter(x=>
+new Date(x.created_at)>=weekStart
+);
+
+let monthMessages=data.filter(x=>
+new Date(x.created_at)>=monthStart
+);
+
+document.getElementById("wa-week").innerText=
+weekMessages.length;
+
+document.getElementById("wa-month").innerText=
+monthMessages.length;
+
+document.getElementById("wa-hindi").innerText=
+data.filter(x=>x.language==="Hindi").length;
+
+document.getElementById("wa-english").innerText=
+data.filter(x=>x.language==="English").length;
+
+document.getElementById("wa-marathi").innerText=
+data.filter(x=>x.language==="Marathi").length;
+ 
 renderWhatsAppHistory(data);
 
 }
