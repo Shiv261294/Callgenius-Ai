@@ -650,6 +650,11 @@ style="display:none;background:#dc3545;color:white;padding:12px;width:100%;borde
 </div>
 
 <div class="card">
+<h3>Paused</h3>
+<div class="number" id="ch-paused">0</div>
+</div>
+ 
+<div class="card">
 <h3>Total Processed</h3>
 <div class="number" id="ch-processed">0</div>
 </div>
@@ -2448,8 +2453,11 @@ document.getElementById("ch-completed").innerText=
 data.filter(x=>x.status==="Completed").length;
 
 document.getElementById("ch-running").innerText=
-data.filter(x=>x.status!=="Completed").length;
+data.filter(x=>x.status==="In Progress" || x.status==="Started").length;
 
+document.getElementById("ch-paused").innerText=
+data.filter(x=>x.status==="Paused").length;
+ 
 let totalProcessed=data.reduce((sum,x)=>
 sum+(Number(x.processed)||0),0);
 
