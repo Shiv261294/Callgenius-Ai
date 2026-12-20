@@ -2195,7 +2195,7 @@ window.campaignName="";
 window.campaignMessage="";
 
 
-function startWhatsAppCampaign(){
+async function startWhatsAppCampaign(){
 
 let name=document.getElementById("campaign-name").value.trim();
 
@@ -2238,7 +2238,24 @@ document.getElementById("campaign-progress").innerText=
 "\nReady to Start";
 
 document.getElementById("campaign-next").style.display="block";
+const {data:campaignData,error:campaignError}=await supabaseClient
+.from("whatsapp_campaigns")
+.insert({
+user_id:currentUser.id,
+campaign_name:window.campaignName,
+total_leads:window.campaignLeads.length,
+processed:0,
+status:"Started"
+})
+.select()
+.single();
 
+if(campaignError){
+alert("Campaign Save Error: "+campaignError.message);
+return;
+}
+
+window.campaignRecordId=campaignData.id;
 alert("Campaign Started Successfully!");
 
 }
@@ -2299,7 +2316,25 @@ return;
 }
 
 window.campaignIndex++;
+if(window.campaignRecordId){
 
+const {error}=await supabaseClient
+.from("whatsapp_campaigns")
+.update({
+processed:window.campaignIndex,
+status:window.campaignIndex>=list.length
+? "Completed"
+: "In Progress"
+})
+.eq("id",window.campaignRecordId)
+.eq("user_id",currentUser.id);
+
+if(error){
+alert("Campaign Progress Error: "+error.message);
+return;
+}
+
+}
 document.getElementById("campaign-progress").innerText=
 "Campaign: "+window.campaignName+
 "\nProcessed: "+window.campaignIndex+
