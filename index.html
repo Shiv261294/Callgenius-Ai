@@ -671,23 +671,26 @@ Loading Campaign History...
  
 <!-- SETTINGS -->
 
-<div id="settings" class="section">
+<div id="settings" class="section"><div class="card"><h3>⚙️ Settings</h3><p>CallGenius AI Version 3.0</p><p id="user-email"></p></div><div class="card" id="admin-settings" style="display:none;"><h3>👑 Admin Settings</h3><label>Free Trial</label>
 
-<div class="card">
+<select id="trial-enabled">
+<option value="true">ON</option>
+<option value="false">OFF</option>
+</select><br><br>
 
-<h3>⚙️ Settings</h3>
+<label>Trial Duration</label>
 
-<p>CallGenius AI Version 3.0</p>
+<select id="trial-days">
+<option value="7">7 Days</option>
+<option value="14">14 Days</option>
+<option value="30">30 Days</option>
+</select><br><br>
 
-<p id="user-email"></p>
-
-<button onclick="logoutUser()">
+<button onclick="saveTrialSettings()">
+Save Settings
+</button><p id="admin-message"></p></div><div class="card"><button onclick="logoutUser()">
 Logout
-</button>
-
-</div>
-</div>
-
+</button></div></div>
 </div>
 </div>
 
