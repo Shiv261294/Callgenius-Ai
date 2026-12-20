@@ -701,7 +701,7 @@ CallGenius AI © 2026
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
- alert("SCRIPT STARTED");
+ 
 window.onerror = function(message, source, line, column){
 alert("JS ERROR: " + message + " Line: " + line);
 };
@@ -722,7 +722,7 @@ SUPABASE_KEY
 // ADMIN SETTINGS
 
 async function loadAdminSettings(){
-alert("Admin Settings Function Started");
+
 const {data:userData} =
 await supabaseClient.auth.getUser();
 
@@ -739,13 +739,13 @@ if(adminError){
 alert("Admin Query Error: "+adminError.message);
 return;
 }
-alert("Logged In User ID: "+userData.user.id);
+
 if(!admin){
 alert("Admin Record Not Found");
 return;
 }
 
-alert("Admin Verified Successfully");
+
 
 document.getElementById("admin-settings").style.display="block";
 
@@ -2750,7 +2750,7 @@ console.log("APP STARTING");
 
 window.loginUser = loginUser;
 
-alert("JavaScript Loaded Successfully");
+
 
 // checkSession();
 
