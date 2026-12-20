@@ -2530,14 +2530,13 @@ list.appendChild(card);
 
 window.campaignPaused = false;
 
-function pauseWhatsAppCampaign(){
+async function pauseWhatsAppCampaign(){
 
 window.campaignPaused=true;
 
 let btn=document.getElementById("campaign-pause");
 
 btn.innerText="▶️ Resume Campaign";
-
 btn.onclick=resumeWhatsAppCampaign;
 
 document.getElementById("campaign-next").style.display="none";
@@ -2545,17 +2544,31 @@ document.getElementById("campaign-next").style.display="none";
 document.getElementById("campaign-progress").innerText+=
 "\nCampaign Paused";
 
+if(window.campaignRecordId){
+
+const {error}=await supabaseClient
+.from("whatsapp_campaigns")
+.update({
+is_paused:true,
+status:"Paused"
+})
+.eq("id",window.campaignRecordId)
+.eq("user_id",currentUser.id);
+
+if(error) alert("Pause Save Error: "+error.message);
+
+}
+
 }
 
 
-function resumeWhatsAppCampaign(){
+async function resumeWhatsAppCampaign(){
 
 window.campaignPaused=false;
 
 let btn=document.getElementById("campaign-pause");
 
 btn.innerText="⏸️ Pause Campaign";
-
 btn.onclick=pauseWhatsAppCampaign;
 
 document.getElementById("campaign-next").style.display="block";
@@ -2563,8 +2576,23 @@ document.getElementById("campaign-next").style.display="block";
 document.getElementById("campaign-progress").innerText=
 "Campaign Resumed";
 
+if(window.campaignRecordId){
+
+const {error}=await supabaseClient
+.from("whatsapp_campaigns")
+.update({
+is_paused:false,
+status:"In Progress"
+})
+.eq("id",window.campaignRecordId)
+.eq("user_id",currentUser.id);
+
+if(error) alert("Resume Save Error: "+error.message);
+
 }
- 
+
+}
+
 window.loginUser = loginUser;
 // START APP
 console.log("CallGenius AI Loaded Successfully");
