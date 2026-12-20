@@ -794,6 +794,8 @@ String(settings.free_trial_enabled);
 
 document.getElementById("trial-days").value =
 String(settings.trial_days);
+await loadPlans();
+ 
 
 }
 
@@ -828,6 +830,115 @@ document.getElementById("admin-message").innerText =
 
 } 
 
+// LOAD PAID PLANS
+
+async function loadPlans(){
+
+const {data:plans,error} = await supabaseClient
+.from("subscription_plans")
+.select("*")
+.order("sort_order");
+
+if(error){
+document.getElementById("plans-management").innerText =
+"Error: "+error.message;
+return;
+}
+
+let html = "";
+
+plans.forEach(plan=>{
+
+html += `
+<div class="card">
+
+<h4>${plan.plan_name}</h4>
+
+<label>Plan Name</label>
+
+<input type="text"
+id="name-${plan.plan_code}"
+value="${plan.plan_name}">
+
+<br><br>
+
+<label>Monthly Price (₹)</label>
+
+<input type="number"
+id="price-${plan.plan_code}"
+value="${plan.price}">
+
+<br><br>
+
+<label>Plan Status</label>
+
+<select id="active-${plan.plan_code}">
+<option value="true" ${plan.is_active ? "selected":""}>ON</option>
+<option value="false" ${!plan.is_active ? "selected":""}>OFF</option>
+</select>
+
+</div>
+`;
+
+});
+
+document.getElementById("plans-management").innerHTML = html;
+
+}
+
+
+// SAVE PAID PLANS
+
+async function savePlans(){
+
+const {data:plans,error:loadError} = await supabaseClient
+.from("subscription_plans")
+.select("*");
+
+if(loadError){
+document.getElementById("plans-message").innerText =
+loadError.message;
+return;
+}
+
+for(const plan of plans){
+
+const name = document.getElementById("name-"+plan.plan_code).value.trim();
+
+const price = Number(document.getElementById("price-"+plan.plan_code).value);
+
+const active = document.getElementById("active-"+plan.plan_code).value === "true";
+
+if(!name || !Number.isFinite(price) || price < 0){
+document.getElementById("plans-message").innerText =
+"Please enter valid Plan Name and Price.";
+return;
+}
+
+const {error} = await supabaseClient
+.from("subscription_plans")
+.update({
+plan_name:name,
+price:price,
+is_active:active
+})
+.eq("plan_code",plan.plan_code);
+
+if(error){
+document.getElementById("plans-message").innerText =
+"Error: "+error.message;
+return;
+}
+
+}
+
+document.getElementById("plans-message").innerText =
+"Plans Saved Successfully!";
+
+await loadPlans();
+
+}
+ 
 // GLOBAL VARIABLES
 
 let leads=[];
