@@ -287,7 +287,7 @@ class="active">📊 Dashboard</button>
 
 <button onclick="show('ai',this)">
 🤖 AI Assistant</button>
-
+ 
 <button onclick="show('settings',this)">
 ⚙️ Settings</button>
 <button onclick="logout()">
@@ -2286,6 +2286,7 @@ window.campaignLeads=selected.filter(x=>x.phone);
 window.campaignIndex=0;
 window.campaignPaused=false;
 
+
 let pauseBtn=document.getElementById("campaign-pause");
 
 pauseBtn.innerText="⏸️ Pause Campaign";
@@ -2323,7 +2324,8 @@ if(campaignError){
 alert("Campaign Save Error: "+campaignError.message);
 return;
 }
-
+console.log("Campaign ID:",window.campaignRecordId);
+console.log("Saved Campaign ID:",campaignData.id);
 window.campaignRecordId=campaignData.id;
 alert("Campaign Started Successfully!");
 
