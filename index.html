@@ -1054,9 +1054,22 @@ async function upgradePlan(planCode) {
           );
 
         if (verifyError) {
-          alert("Payment verification failed. Please contact support.");
-          return;
-        }
+
+  let details = verifyError.message;
+
+  try {
+    const response = verifyError.context;
+
+    if (response && response.json) {
+      const body = await response.clone().json();
+      details = body.error || JSON.stringify(body);
+    }
+
+  } catch (e) {}
+
+  alert("Verification Error: " + details);
+  return;
+}
 
         alert("Payment successful! Subscription activated.");
         location.reload();
