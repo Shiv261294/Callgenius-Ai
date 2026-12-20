@@ -719,6 +719,77 @@ SUPABASE_URL,
 SUPABASE_KEY
 );
 
+// ADMIN SETTINGS
+
+async function loadAdminSettings(){
+
+const {data:userData} =
+await supabaseClient.auth.getUser();
+
+if(!userData.user) return;
+
+const {data:admin} =
+await supabaseClient
+.from("admin_users")
+.select("user_id")
+.eq("user_id",userData.user.id)
+.maybeSingle();
+
+if(!admin) return;
+
+document.getElementById("admin-settings").style.display="block";
+
+const {data:settings,error} =
+await supabaseClient
+.from("app_settings")
+.select("*")
+.eq("id",1)
+.single();
+
+if(error){
+alert("Settings Load Error: "+error.message);
+return;
+}
+
+document.getElementById("trial-enabled").value =
+String(settings.free_trial_enabled);
+
+document.getElementById("trial-days").value =
+String(settings.trial_days);
+
+}
+
+
+// SAVE ADMIN SETTINGS
+
+async function saveTrialSettings(){
+
+const enabled =
+document.getElementById("trial-enabled").value==="true";
+
+const days =
+parseInt(document.getElementById("trial-days").value);
+
+const {error} =
+await supabaseClient
+.from("app_settings")
+.update({
+free_trial_enabled:enabled,
+trial_days:days
+})
+.eq("id",1);
+
+if(error){
+document.getElementById("admin-message").innerText =
+"Error: "+error.message;
+return;
+}
+
+document.getElementById("admin-message").innerText =
+"Settings Saved Successfully!";
+
+} 
+
 // GLOBAL VARIABLES
 
 let leads=[];
@@ -971,6 +1042,7 @@ btn.classList.add("active");
 if(id==="myLeads" && !skipLoad){
 loadLeads();
 }
+
 if(id==="whatsappHistory"){
 loadWhatsAppHistory();
 }
@@ -978,8 +1050,12 @@ loadWhatsAppHistory();
 if(id==="campaignHistory"){
 loadCampaignHistory();
 }
- 
- }
+
+if(id==="settings"){
+loadAdminSettings();
+}
+
+}
 
 // ESCAPE HTML
 
