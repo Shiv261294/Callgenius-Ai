@@ -608,6 +608,16 @@ style="display:none;background:#198754;color:white;padding:12px;width:100%;borde
 📩 Send Next Lead
 
 </button>
+
+<button
+id="campaign-pause"
+onclick="pauseWhatsAppCampaign()"
+style="display:none;background:#dc3545;color:white;padding:12px;width:100%;border:none;border-radius:8px;margin-top:10px;">
+
+⏸️ Pause Campaign
+
+</button>
+ 
 </div>
 
 </div> 
@@ -2274,6 +2284,14 @@ return;
 window.campaignLeads=selected.filter(x=>x.phone);
 
 window.campaignIndex=0;
+window.campaignPaused=false;
+
+let pauseBtn=document.getElementById("campaign-pause");
+
+pauseBtn.innerText="⏸️ Pause Campaign";
+
+pauseBtn.onclick=pauseWhatsAppCampaign;
+ 
 window.campaignName=name;
 window.campaignMessage=message;
 
@@ -2288,6 +2306,7 @@ document.getElementById("campaign-progress").innerText=
 "\nReady to Start";
 
 document.getElementById("campaign-next").style.display="block";
+ document.getElementById("campaign-pause").style.display="block";
 const {data:campaignData,error:campaignError}=await supabaseClient
 .from("whatsapp_campaigns")
 .insert({
@@ -2313,6 +2332,11 @@ alert("Campaign Started Successfully!");
 
 async function sendNextCampaignMessage(){
 
+if(window.campaignPaused){
+alert("Campaign is Paused. Please Resume.");
+return;
+}
+ 
 let list=window.campaignLeads;
 
 let i=window.campaignIndex;
@@ -2501,6 +2525,43 @@ percentText
 list.appendChild(card);
 
 });
+
+}
+
+window.campaignPaused = false;
+
+function pauseWhatsAppCampaign(){
+
+window.campaignPaused=true;
+
+let btn=document.getElementById("campaign-pause");
+
+btn.innerText="▶️ Resume Campaign";
+
+btn.onclick=resumeWhatsAppCampaign;
+
+document.getElementById("campaign-next").style.display="none";
+
+document.getElementById("campaign-progress").innerText+=
+"\nCampaign Paused";
+
+}
+
+
+function resumeWhatsAppCampaign(){
+
+window.campaignPaused=false;
+
+let btn=document.getElementById("campaign-pause");
+
+btn.innerText="⏸️ Pause Campaign";
+
+btn.onclick=pauseWhatsAppCampaign;
+
+document.getElementById("campaign-next").style.display="block";
+
+document.getElementById("campaign-progress").innerText=
+"Campaign Resumed";
 
 }
  
