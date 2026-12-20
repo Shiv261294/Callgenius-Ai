@@ -539,128 +539,7 @@ style="background:#198754;color:white;padding:12px;border:none;border-radius:8px
 Loading History...
 </div></div></div>
 
-window.campaignLeads=[];
-window.campaignIndex=0;
-window.campaignName="";
-window.campaignMessage="";
 
-
-function startWhatsAppCampaign(){
-
-let name=document.getElementById("campaign-name").value.trim();
-
-let status=document.getElementById("campaign-status").value;
-
-let message=document.getElementById("campaign-message").value.trim();
-
-if(!name || !message){
-alert("Campaign Name and Message Required");
-return;
-}
-
-let selected=leads.filter(x=>{
-
-if(status==="all") return true;
-
-return (x.status || "").toLowerCase()===status;
-
-});
-
-if(selected.length===0){
-alert("No Leads Found");
-return;
-}
-
-window.campaignLeads=selected.filter(x=>x.phone);
-
-window.campaignIndex=0;
-window.campaignName=name;
-window.campaignMessage=message;
-
-if(window.campaignLeads.length===0){
-alert("No Leads with Phone Number");
-return;
-}
-
-document.getElementById("campaign-progress").innerText=
-"Campaign: "+name+
-"\nTotal Leads: "+window.campaignLeads.length+
-"\nReady to Start";
-
-document.getElementById("campaign-next").style.display="block";
-
-alert("Campaign Started Successfully!");
-
-}
-
-
-async function sendNextCampaignMessage(){
-
-let list=window.campaignLeads;
-
-let i=window.campaignIndex;
-
-if(i>=list.length){
-
-document.getElementById("campaign-progress").innerText=
-"Campaign Completed!";
-
-document.getElementById("campaign-next").style.display="none";
-
-return;
-}
-
-let lead=list[i];
-
-let phone=(lead.phone || "").replace(/[^0-9]/g,"");
-
-if(phone.length===10){
-phone="91"+phone;
-}
-
-if(phone.length<12){
-alert("Invalid Phone Number. Skipping Lead.");
-
-window.campaignIndex++;
-return;
-}
-
-let message=window.campaignMessage.replace(
-/{name}/gi,
-lead.name || "Customer"
-);
-
-const {error}=await supabaseClient
-.from("whatsapp_history")
-.insert({
-
-user_id:currentUser.id,
-lead_id:String(lead.id),
-business_name:lead.name,
-phone:phone,
-message:message,
-language:"Campaign"
-
-});
-
-if(error){
-alert("History Save Error: "+error.message);
-return;
-}
-
-window.campaignIndex++;
-
-document.getElementById("campaign-progress").innerText=
-"Campaign: "+window.campaignName+
-"\nProcessed: "+window.campaignIndex+
-"\nTotal Leads: "+list.length;
-
-let url="https://wa.me/"+phone+
-"?text="+encodeURIComponent(message);
-
-window.location.href=url;
-
-}
  
 <!-- WHATSAPP CAMPAIGN -->
 
@@ -2310,7 +2189,128 @@ a.click();
 URL.revokeObjectURL(a.href);
 
 }
+window.campaignLeads=[];
+window.campaignIndex=0;
+window.campaignName="";
+window.campaignMessage="";
 
+
+function startWhatsAppCampaign(){
+
+let name=document.getElementById("campaign-name").value.trim();
+
+let status=document.getElementById("campaign-status").value;
+
+let message=document.getElementById("campaign-message").value.trim();
+
+if(!name || !message){
+alert("Campaign Name and Message Required");
+return;
+}
+
+let selected=leads.filter(x=>{
+
+if(status==="all") return true;
+
+return (x.status || "").toLowerCase()===status;
+
+});
+
+if(selected.length===0){
+alert("No Leads Found");
+return;
+}
+
+window.campaignLeads=selected.filter(x=>x.phone);
+
+window.campaignIndex=0;
+window.campaignName=name;
+window.campaignMessage=message;
+
+if(window.campaignLeads.length===0){
+alert("No Leads with Phone Number");
+return;
+}
+
+document.getElementById("campaign-progress").innerText=
+"Campaign: "+name+
+"\nTotal Leads: "+window.campaignLeads.length+
+"\nReady to Start";
+
+document.getElementById("campaign-next").style.display="block";
+
+alert("Campaign Started Successfully!");
+
+}
+
+
+async function sendNextCampaignMessage(){
+
+let list=window.campaignLeads;
+
+let i=window.campaignIndex;
+
+if(i>=list.length){
+
+document.getElementById("campaign-progress").innerText=
+"Campaign Completed!";
+
+document.getElementById("campaign-next").style.display="none";
+
+return;
+}
+
+let lead=list[i];
+
+let phone=(lead.phone || "").replace(/[^0-9]/g,"");
+
+if(phone.length===10){
+phone="91"+phone;
+}
+
+if(phone.length<12){
+alert("Invalid Phone Number. Skipping Lead.");
+
+window.campaignIndex++;
+return;
+}
+
+let message=window.campaignMessage.replace(
+/{name}/gi,
+lead.name || "Customer"
+);
+
+const {error}=await supabaseClient
+.from("whatsapp_history")
+.insert({
+
+user_id:currentUser.id,
+lead_id:String(lead.id),
+business_name:lead.name,
+phone:phone,
+message:message,
+language:"Campaign"
+
+});
+
+if(error){
+alert("History Save Error: "+error.message);
+return;
+}
+
+window.campaignIndex++;
+
+document.getElementById("campaign-progress").innerText=
+"Campaign: "+window.campaignName+
+"\nProcessed: "+window.campaignIndex+
+"\nTotal Leads: "+list.length;
+
+let url="https://wa.me/"+phone+
+"?text="+encodeURIComponent(message);
+
+window.location.href=url;
+
+}
 window.loginUser = loginUser;
 // START APP
 console.log("CallGenius AI Loaded Successfully");
