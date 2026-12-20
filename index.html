@@ -1019,9 +1019,27 @@ async function upgradePlan(planCode) {
 
     alert("Creating Payment Order...");
 
-    const { data, error } =
-      await supabaseClient.functions.invoke(
-        "create-razorpay-order-v2",
+    const { data: sessionData, error: sessionError } =
+  await supabaseClient.auth.getSession();
+
+if (sessionError) throw sessionError;
+
+if (!sessionData.session) {
+  throw new Error("Login session not found. Please login again.");
+}
+
+const { data, error } =
+  await supabaseClient.functions.invoke(
+    "create-razorpay-order-v2",
+    {
+      body: { plan_code: planCode },
+      headers: {
+        Authorization: `Bearer ${sessionData.session.access_token}`
+      }
+    }
+  );
+
+if (error) throw error;
         {
           body: { plan_code: planCode }
         }
