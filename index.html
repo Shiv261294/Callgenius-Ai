@@ -1039,7 +1039,7 @@ async function upgradePlan(planCode) {
       order_id: data.order_id,
 
       handler: async function (response) {
-
+alert("Razorpay payment completed. Starting verification...");
         const { data: result, error: verifyError } =
           await supabaseClient.functions.invoke(
             'verify-razorpay-payment',
