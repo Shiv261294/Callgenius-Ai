@@ -275,6 +275,9 @@ class="active">📊 Dashboard</button>
 
 <button onclick="show('whatsappHistory',this)">
 💬 WhatsApp History</button>
+
+<button onclick="show('whatsappCampaign',this)">
+📢 WhatsApp Campaign</button>
  
 <button onclick="show('calling',this)">
 📞 Smart Calling</button>
@@ -535,6 +538,197 @@ style="background:#198754;color:white;padding:12px;border:none;border-radius:8px
 </div></div><div id="wa-history-list">
 Loading History...
 </div></div></div>
+
+window.campaignLeads=[];
+window.campaignIndex=0;
+window.campaignName="";
+window.campaignMessage="";
+
+
+function startWhatsAppCampaign(){
+
+let name=document.getElementById("campaign-name").value.trim();
+
+let status=document.getElementById("campaign-status").value;
+
+let message=document.getElementById("campaign-message").value.trim();
+
+if(!name || !message){
+alert("Campaign Name and Message Required");
+return;
+}
+
+let selected=leads.filter(x=>{
+
+if(status==="all") return true;
+
+return (x.status || "").toLowerCase()===status;
+
+});
+
+if(selected.length===0){
+alert("No Leads Found");
+return;
+}
+
+window.campaignLeads=selected.filter(x=>x.phone);
+
+window.campaignIndex=0;
+window.campaignName=name;
+window.campaignMessage=message;
+
+if(window.campaignLeads.length===0){
+alert("No Leads with Phone Number");
+return;
+}
+
+document.getElementById("campaign-progress").innerText=
+"Campaign: "+name+
+"\nTotal Leads: "+window.campaignLeads.length+
+"\nReady to Start";
+
+document.getElementById("campaign-next").style.display="block";
+
+alert("Campaign Started Successfully!");
+
+}
+
+
+async function sendNextCampaignMessage(){
+
+let list=window.campaignLeads;
+
+let i=window.campaignIndex;
+
+if(i>=list.length){
+
+document.getElementById("campaign-progress").innerText=
+"Campaign Completed!";
+
+document.getElementById("campaign-next").style.display="none";
+
+return;
+}
+
+let lead=list[i];
+
+let phone=(lead.phone || "").replace(/[^0-9]/g,"");
+
+if(phone.length===10){
+phone="91"+phone;
+}
+
+if(phone.length<12){
+alert("Invalid Phone Number. Skipping Lead.");
+
+window.campaignIndex++;
+return;
+}
+
+let message=window.campaignMessage.replace(
+/{name}/gi,
+lead.name || "Customer"
+);
+
+const {error}=await supabaseClient
+.from("whatsapp_history")
+.insert({
+
+user_id:currentUser.id,
+lead_id:String(lead.id),
+business_name:lead.name,
+phone:phone,
+message:message,
+language:"Campaign"
+
+});
+
+if(error){
+alert("History Save Error: "+error.message);
+return;
+}
+
+window.campaignIndex++;
+
+document.getElementById("campaign-progress").innerText=
+"Campaign: "+window.campaignName+
+"\nProcessed: "+window.campaignIndex+
+"\nTotal Leads: "+list.length;
+
+let url="https://wa.me/"+phone+
+"?text="+encodeURIComponent(message);
+
+window.location.href=url;
+
+}
+ 
+<!-- WHATSAPP CAMPAIGN -->
+
+<div id="whatsappCampaign" class="section">
+
+<div class="card">
+
+<h3>📢 WhatsApp Campaign Manager</h3>
+
+<p>Create and Manage WhatsApp Campaigns</p>
+
+<label>Campaign Name</label>
+
+<input
+type="text"
+id="campaign-name"
+placeholder="Enter Campaign Name"
+style="width:100%;padding:12px;margin:8px 0;"
+>
+
+<label>Select Lead Category</label>
+
+<select
+id="campaign-status"
+style="width:100%;padding:12px;margin:8px 0;">
+
+<option value="all">All Leads</option>
+<option value="interested">Interested</option>
+<option value="follow">Follow Up</option>
+<option value="customer">Customer</option>
+
+</select>
+
+<label>Message</label>
+
+<textarea
+id="campaign-message"
+placeholder="Write WhatsApp Campaign Message..."
+style="width:100%;height:120px;padding:12px;margin:8px 0;">
+</textarea>
+
+<button onclick="startWhatsAppCampaign()"
+style="background:#198754;color:white;padding:12px;width:100%;border:none;border-radius:8px;">
+
+🚀 Start Campaign
+
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>📊 Campaign Progress</h3>
+
+<div id="campaign-progress">
+No Campaign Started
+</div>
+<button
+id="campaign-next"
+onclick="sendNextCampaignMessage()"
+style="display:none;background:#198754;color:white;padding:12px;width:100%;border:none;border-radius:8px;margin-top:10px;">
+
+📩 Send Next Lead
+
+</button>
+</div>
+
+</div> 
  
 <!-- SETTINGS -->
 
