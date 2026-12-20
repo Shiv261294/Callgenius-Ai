@@ -1176,50 +1176,59 @@ error ? error.message :
 
 // LOGIN
 
-async function loginUser(){
-alert("Login Function Started"); 
+async function loginUser() {
 
-let email=document.getElementById("email").value.trim();
+  let email = document.getElementById("email").value.trim();
+  let password = document.getElementById("password").value;
 
-let password=document.getElementById("password").value;
+  if (!email || !password) {
+    alert("Enter email and password");
+    return;
+  }
 
-if(!email || !password){
+  const button = document.querySelector(
+    "#auth-box button[onclick*='loginUser']"
+  );
 
-alert("Enter email and password");
+  try {
 
-return;
+    if (button) {
+      button.disabled = true;
+      button.innerText = "Logging in...";
+    }
 
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data.user) {
+      throw new Error("Login failed. User not found.");
+    }
+
+    currentUser = data.user;
+
+    await openApp();
+
+  } catch (error) {
+
+    alert("Login Error: " + error.message);
+
+  } finally {
+
+    if (button) {
+      button.disabled = false;
+      button.innerText = "Login";
+    }
+
+  }
 }
 
-const button=document.querySelector(
-"#auth-box button[onclick='loginUser()']"
-);
-
-button.disabled=true;
-button.innerText="Logging in...";
-
-const {data,error}=await supabaseClient.auth.signInWithPassword({
-
-email:email,
-password:password
-
-});
-
-button.disabled=false;
-button.innerText="Login";
-
-if(error){
-
-alert(error.message);
-return;
-
-}
-
-currentUser=data.user;
-
-await openApp();
-
-}
 window.loginUser = loginUser;
 
 // LOGOUT
