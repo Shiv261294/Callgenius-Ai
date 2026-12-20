@@ -728,12 +728,17 @@ await supabaseClient.auth.getUser();
 
 if(!userData.user) return;
 
-const {data:admin} =
+const {data:admin,error:adminError} =
 await supabaseClient
 .from("admin_users")
 .select("user_id")
 .eq("user_id",userData.user.id)
 .maybeSingle();
+
+if(adminError){
+alert("Admin Query Error: "+adminError.message);
+return;
+}
 
 if(!admin){
 alert("Admin Record Not Found");
