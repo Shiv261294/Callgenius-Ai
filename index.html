@@ -620,6 +620,32 @@ style="display:none;background:#198754;color:white;padding:12px;width:100%;borde
 
 <h3>📋 WhatsApp Campaign History</h3>
 
+<h3>📊 Campaign Dashboard</h3>
+
+<div class="stats">
+
+<div class="card">
+<h3>Total Campaigns</h3>
+<div class="number" id="ch-total">0</div>
+</div>
+
+<div class="card">
+<h3>Completed</h3>
+<div class="number" id="ch-completed">0</div>
+</div>
+
+<div class="card">
+<h3>Running</h3>
+<div class="number" id="ch-running">0</div>
+</div>
+
+<div class="card">
+<h3>Total Processed</h3>
+<div class="number" id="ch-processed">0</div>
+</div>
+
+</div> 
+
 <div id="campaign-history-list">
 Loading Campaign History...
 </div>
@@ -2389,6 +2415,21 @@ list.innerText="Error: "+error.message;
 return;
 }
 
+document.getElementById("ch-total").innerText=
+data.length;
+
+document.getElementById("ch-completed").innerText=
+data.filter(x=>x.status==="Completed").length;
+
+document.getElementById("ch-running").innerText=
+data.filter(x=>x.status!=="Completed").length;
+
+let totalProcessed=data.reduce((sum,x)=>
+sum+(Number(x.processed)||0),0);
+
+document.getElementById("ch-processed").innerText=
+totalProcessed; 
+ 
 list.innerHTML="";
 
 if(data.length===0){
