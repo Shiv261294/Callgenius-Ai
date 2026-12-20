@@ -170,7 +170,7 @@ placeholder="Enter Password">
 
 <button onclick="signupUser()">Sign Up</button>
 
-<button onclick="alert('Button Working'); loginUser()">Login</button>
+<button onclick="loginUser()">Login</button>
 
  <button onclick="resetPassword()">Forgot Password?</button>   
 
@@ -815,7 +815,7 @@ currentUser=data.user;
 await openApp();
 
 }
-
+window.loginUser = loginUser;
 
 // LOGOUT
 
