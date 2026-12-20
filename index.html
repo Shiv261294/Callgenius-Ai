@@ -840,7 +840,53 @@ document.getElementById("auth-box").style.display="block";
 
 
 // OPEN APP
+async function recoverCampaign(){
 
+const {data,error}=await supabaseClient
+.from("whatsapp_campaigns")
+.select("*")
+.eq("user_id",currentUser.id)
+.in("status",["Started","In Progress","Paused"])
+.order("created_at",{ascending:false})
+.limit(1);
+
+if(error){
+console.log("Campaign Recovery Error:",error.message);
+return;
+}
+
+if(!data || data.length===0) return;
+
+let campaign=data[0];
+
+window.campaignRecordId=campaign.id;
+window.campaignName=campaign.campaign_name;
+window.campaignMessage=campaign.campaign_message;
+window.campaignLeads=campaign.leads_data || [];
+window.campaignIndex=campaign.processed || 0;
+window.campaignPaused=campaign.is_paused || false;
+
+document.getElementById("campaign-progress").innerText=
+"Campaign: "+window.campaignName+
+"\nProcessed: "+window.campaignIndex+
+"\nTotal Leads: "+window.campaignLeads.length;
+
+document.getElementById("campaign-next").style.display=
+window.campaignPaused ? "none" : "block";
+
+document.getElementById("campaign-pause").style.display="block";
+
+let btn=document.getElementById("campaign-pause");
+
+if(window.campaignPaused){
+btn.innerText="▶️ Resume Campaign";
+btn.onclick=resumeWhatsAppCampaign;
+}else{
+btn.innerText="⏸️ Pause Campaign";
+btn.onclick=pauseWhatsAppCampaign;
+}
+
+                        }
 async function openApp(){
 
 if(!currentUser) return;
@@ -853,7 +899,7 @@ document.getElementById("user-email").innerText=
 currentUser.email;
 
 await loadLeads();
-
+await recoverCampaign();
 }
 
 
@@ -2320,7 +2366,9 @@ user_id:currentUser.id,
 campaign_name:window.campaignName,
 total_leads:window.campaignLeads.length,
 processed:0,
-status:"Started"
+status:"Started",
+campaign_message:window.campaignMessage,
+leads_data:window.campaignLeads
 })
 .select()
 .single();
@@ -2401,11 +2449,13 @@ if(window.campaignRecordId){
 
 const {error}=await supabaseClient
 .from("whatsapp_campaigns")
-.update({
+ .update({
 processed:window.campaignIndex,
 status:window.campaignIndex>=list.length
 ? "Completed"
-: "In Progress"
+: "In Progress",
+is_paused:false
+})
 })
 .eq("id",window.campaignRecordId)
 .eq("user_id",currentUser.id);
