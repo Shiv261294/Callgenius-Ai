@@ -1017,22 +1017,21 @@ async function upgradePlan(planCode) {
 
   try {
 
-    alert("Step 1: Creating Razorpay Order...");
+    alert("Creating Payment Order...");
 
-    const { data, error } = await supabaseClient.functions.invoke(
-      "create-razorpay-order",
-      {
-        body: { plan_code: planCode }
-      }
-    );
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "create-razorpay-order-v2",
+        {
+          body: { plan_code: planCode }
+        }
+      );
 
     if (error) throw error;
 
     if (!data || !data.order_id) {
-      throw new Error("Order creation failed");
+      throw new Error(data?.error || "Order creation failed");
     }
-
-    alert("Step 1 Success: Razorpay Order Created");
 
     const options = {
 
@@ -1044,17 +1043,14 @@ async function upgradePlan(planCode) {
       order_id: data.order_id,
 
       handler: async function (response) {
-console.log("RAZORPAY RESPONSE:", response);
-alert("PAYMENT HANDLER STARTED");
-        alert("Step 2: Payment Handler Started");
+
+        alert("Payment received. Verifying...");
 
         try {
 
-          alert("Step 3: Calling Supabase Verification...");
-
           const { data: result, error: verifyError } =
             await supabaseClient.functions.invoke(
-              "verify-razorpay-payment",
+              "verify-razorpay-payment-v2",
               {
                 body: {
                   razorpay_order_id: response.razorpay_order_id,
@@ -1065,52 +1061,43 @@ alert("PAYMENT HANDLER STARTED");
               }
             );
 
-          alert("Step 4: Verification Response Received");
-
-          if (verifyError) {
-            console.error("Verification Error:", verifyError);
-            throw verifyError;
-          }
+          if (verifyError) throw verifyError;
 
           if (!result || !result.success) {
             throw new Error(
-              result?.error || "Payment verification failed"
+              result?.error || "Verification failed"
             );
           }
 
-          alert("Payment Successful! Subscription Activated.");
+          alert("Payment Successful! Plan Activated.");
 
           location.reload();
 
-        } catch (verifyError) {
+        } catch (err) {
 
-          console.error("Verification Failed:", verifyError);
+          console.error("Verification Error:", err);
 
-          alert(
-            "Verification Error: " +
-            (verifyError.message || "Unknown Error")
-          );
+          alert("Verification Error: " + err.message);
 
         }
       },
 
       modal: {
         ondismiss: function () {
-          alert("Payment Checkout Closed");
+          console.log("Checkout closed");
         }
       }
 
     };
 
     const razorpay = new Razorpay(options);
-
     razorpay.open();
 
-  } catch (error) {
+  } catch (err) {
 
-    console.error("Payment Error:", error);
+    console.error("Payment Error:", err);
 
-    alert("Payment Error: " + error.message);
+    alert("Payment Error: " + err.message);
 
   }
 }
