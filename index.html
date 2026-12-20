@@ -2416,7 +2416,46 @@ status.textContent="Status: "+x.status;
 let date=document.createElement("p");
 date.textContent="Date: "+new Date(x.created_at).toLocaleString();
 
-card.append(title,total,processed,status,date);
+let remaining=document.createElement("p");
+
+remaining.textContent=
+"Remaining Leads: "+
+Math.max(0,(x.total_leads || 0)-(x.processed || 0));
+
+let progress=document.createElement("div");
+
+progress.style.background="#e5e7eb";
+progress.style.height="12px";
+progress.style.borderRadius="10px";
+progress.style.overflow="hidden";
+
+let bar=document.createElement("div");
+
+let percent=x.total_leads>0
+? Math.min(100,(x.processed/x.total_leads)*100)
+: 0;
+
+bar.style.width=percent+"%";
+bar.style.height="12px";
+bar.style.background="#198754";
+
+progress.appendChild(bar);
+
+let percentText=document.createElement("p");
+
+percentText.textContent=
+"Campaign Progress: "+Math.round(percent)+"%";
+
+card.append(
+title,
+total,
+processed,
+remaining,
+status,
+date,
+progress,
+percentText
+);
 
 list.appendChild(card);
 
