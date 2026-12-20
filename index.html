@@ -1044,7 +1044,8 @@ async function upgradePlan(planCode) {
       order_id: data.order_id,
 
       handler: async function (response) {
-
+console.log("RAZORPAY RESPONSE:", response);
+alert("PAYMENT HANDLER STARTED");
         alert("Step 2: Payment Handler Started");
 
         try {
