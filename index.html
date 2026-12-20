@@ -1,5 +1,6 @@
 i<!DOCTYPE html>
 <html lang="en">
+ <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -909,6 +910,7 @@ document.getElementById("plans-management").innerHTML = html;
 }
 
 
+ 
 // SAVE PAID PLANS
 
 async function savePlans(){
@@ -989,7 +991,7 @@ html += `
 
 <h2>₹${plan.price}/month</h2>
 
-<button onclick="alert('Payment system coming soon!')">
+<button onclick="upgradePlan('${plan.plan_code}')">
 Upgrade Now
 </button>
 
@@ -1002,6 +1004,73 @@ Upgrade Now
 document.getElementById("user-plans").innerHTML =
 html || "No active plans available.";
 
+}
+
+// RAZORPAY PAYMENT
+
+async function upgradePlan(planCode) {
+
+  if (!currentUser) {
+    alert("Please login first");
+    return;
+  }
+
+  try {
+
+    const { data, error } = await supabaseClient.functions.invoke(
+      'create-razorpay-order',
+      {
+        body: { plan_code: planCode }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.order_id) {
+      throw new Error("Order creation failed");
+    }
+
+    const options = {
+      key: data.key_id,
+      amount: data.amount,
+      currency: data.currency,
+      name: "CallGenius AI",
+      description: data.plan_name,
+      order_id: data.order_id,
+
+      handler: async function (response) {
+
+        const { data: result, error: verifyError } =
+          await supabaseClient.functions.invoke(
+            'verify-razorpay-payment',
+            {
+              body: {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                plan_code: planCode
+              }
+            }
+          );
+
+        if (verifyError) {
+          alert("Payment verification failed. Please contact support.");
+          return;
+        }
+
+        alert("Payment successful! Subscription activated.");
+        location.reload();
+      }
+    };
+
+    const razorpay = new Razorpay(options);
+    razorpay.open();
+
+  } catch (error) {
+
+    alert("Payment Error: " + error.message);
+
+  }
 }
  
 // GLOBAL VARIABLES
