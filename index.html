@@ -278,6 +278,9 @@ class="active">📊 Dashboard</button>
 
 <button onclick="show('whatsappCampaign',this)">
 📢 WhatsApp Campaign</button>
+
+<button onclick="show('campaignHistory',this)">
+📋 Campaign History</button>
  
 <button onclick="show('calling',this)">
 📞 Smart Calling</button>
@@ -608,6 +611,22 @@ style="display:none;background:#198754;color:white;padding:12px;width:100%;borde
 </div>
 
 </div> 
+
+<!-- CAMPAIGN HISTORY -->
+
+<div id="campaignHistory" class="section">
+
+<div class="card">
+
+<h3>📋 WhatsApp Campaign History</h3>
+
+<div id="campaign-history-list">
+Loading Campaign History...
+</div>
+
+</div>
+
+</div>
  
 <!-- SETTINGS -->
 
@@ -863,6 +882,11 @@ loadLeads();
 if(id==="whatsappHistory"){
 loadWhatsAppHistory();
 }
+
+if(id==="campaignHistory"){
+loadCampaignHistory();
+}
+ 
  }
 
 // ESCAPE HTML
@@ -2346,6 +2370,60 @@ let url="https://wa.me/"+phone+
 window.location.href=url;
 
 }
+async function loadCampaignHistory(){
+
+if(!currentUser) return;
+
+let list=document.getElementById("campaign-history-list");
+
+list.innerText="Loading Campaign History...";
+
+const {data,error}=await supabaseClient
+.from("whatsapp_campaigns")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false});
+
+if(error){
+list.innerText="Error: "+error.message;
+return;
+}
+
+list.innerHTML="";
+
+if(data.length===0){
+list.innerText="No Campaign History Found";
+return;
+}
+
+data.forEach(x=>{
+
+let card=document.createElement("div");
+card.className="card";
+
+let title=document.createElement("h3");
+title.textContent="📢 "+x.campaign_name;
+
+let total=document.createElement("p");
+total.textContent="Total Leads: "+x.total_leads;
+
+let processed=document.createElement("p");
+processed.textContent="Processed: "+x.processed;
+
+let status=document.createElement("p");
+status.textContent="Status: "+x.status;
+
+let date=document.createElement("p");
+date.textContent="Date: "+new Date(x.created_at).toLocaleString();
+
+card.append(title,total,processed,status,date);
+
+list.appendChild(card);
+
+});
+
+}
+ 
 window.loginUser = loginUser;
 // START APP
 console.log("CallGenius AI Loaded Successfully");
