@@ -287,6 +287,10 @@ class="active">📊 Dashboard</button>
 
 <button onclick="show('ai',this)">
 🤖 AI Assistant</button>
+
+<button onclick="show('myPlans',this)">
+💳 My Plans
+</button>
  
 <button onclick="show('settings',this)">
 ⚙️ Settings</button>
@@ -668,6 +672,24 @@ Loading Campaign History...
 </div>
 
 </div>
+
+<!-- MY PLANS -->
+
+<div id="myPlans" class="section">
+
+<div class="card">
+
+<h3>💳 My Subscription Plans</h3>
+
+<p>Choose your best plan.</p>
+
+<div id="user-plans">
+Loading Plans...
+</div>
+
+</div>
+
+</div>
  
 <!-- SETTINGS -->
 
@@ -938,6 +960,49 @@ document.getElementById("plans-message").innerText =
 await loadPlans();
 
 }
+
+// LOAD USER PLANS
+
+async function loadUserPlans(){
+
+const {data:plans,error} = await supabaseClient
+.from("subscription_plans")
+.select("*")
+.eq("is_active",true)
+.order("sort_order");
+
+if(error){
+document.getElementById("user-plans").innerText =
+"Error: "+error.message;
+return;
+}
+
+let html = "";
+
+plans.forEach(plan=>{
+
+html += `
+
+<div class="card">
+
+<h3>${plan.plan_name}</h3>
+
+<h2>₹${plan.price}/month</h2>
+
+<button onclick="alert('Payment system coming soon!')">
+Upgrade Now
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("user-plans").innerHTML =
+html || "No active plans available.";
+
+}
  
 // GLOBAL VARIABLES
 
@@ -1203,7 +1268,9 @@ loadCampaignHistory();
 if(id==="settings"){
 loadAdminSettings();
 }
-
+if(id==="myPlans"){
+loadUserPlans();
+}
 }
 
 // ESCAPE HTML
