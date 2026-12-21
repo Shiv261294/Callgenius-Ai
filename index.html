@@ -3133,6 +3133,84 @@ window.loginUser = loginUser;
 
  checkSession();
 
+ function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+async function loadAdminCustomers() {
+
+  const box = document.getElementById("admin-customer-list");
+  const message = document.getElementById("admin-customer-message");
+
+  box.innerHTML = "Loading Customers...";
+  message.innerText = "";
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "admin-customers",
+    { body: {} }
+  );
+
+  if (error) {
+    box.innerText = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || !data.success) {
+    box.innerText = "Error: " + (data?.error || "Unable to load customers");
+    return;
+  }
+
+  message.innerText = "Total Customers: " + data.total_customers;
+
+  if (!data.customers.length) {
+    box.innerText = "No customers found.";
+    return;
+  }
+
+  let html = `
+    <div style="overflow-x:auto">
+    <table border="1" cellpadding="8" cellspacing="0"
+    style="width:100%;border-collapse:collapse;font-size:13px">
+    <tr>
+      <th>Email</th>
+      <th>Plan</th>
+      <th>Status</th>
+      <th>Expiry</th>
+      <th>Last Payment</th>
+    </tr>
+  `;
+
+  data.customers.forEach(c => {
+
+    html += `
+      <tr>
+        <td>${escapeHTML(c.email)}</td>
+        <td>${escapeHTML(c.plan_name)}</td>
+        <td>${escapeHTML(c.subscription_status)}</td>
+        <td>${c.expiry_date
+          ? escapeHTML(new Date(c.expiry_date).toLocaleDateString("en-IN"))
+          : "-"}</td>
+        <td>${c.last_payment_amount != null
+          ? "₹" + escapeHTML(c.last_payment_amount) + " (" +
+            escapeHTML(c.last_payment_status) + ")"
+          : "-"}</td>
+      </tr>
+    `;
+  });
+
+  html += "</table></div>";
+
+  box.innerHTML = html;
+}
+ 
 </script>
 
 </body>
