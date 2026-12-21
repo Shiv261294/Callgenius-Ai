@@ -1090,7 +1090,18 @@ async function upgradePlan(planCode) {
 
   } catch (err) {
 
-    alert("Payment Error: " + err.message);
+    console.error("Payment Error:", err);
+
+    let message = err.message;
+
+    if (err.context) {
+      try {
+        const details = await err.context.json();
+        message = JSON.stringify(details);
+      } catch (e) {}
+    }
+
+    alert("Payment Error: " + message);
 
   }
 }
