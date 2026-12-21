@@ -3072,43 +3072,6 @@ window.loginUser = loginUser;
  checkSession();
 
 </script>
-<button onclick="checkOldPayment()" style="padding:12px;">
-Check Old Payment
-</button>
 
-<script>
-async function checkOldPayment() {
-  try {
-    const { data: sessionData } =
-      await supabaseClient.auth.getSession();
-
-    if (!sessionData.session) {
-      alert("Please login first");
-      return;
-    }
-
-    const { data, error } =
-      await supabaseClient.functions.invoke(
-        "check-old-razorpay-payment",
-        {
-          body: {
-            payment_id: "pay_UEPhzOxOupLS4t"
-          },
-          headers: {
-            Authorization:
-              "Bearer " + sessionData.session.access_token
-          }
-        }
-      );
-
-    if (error) throw error;
-
-    alert(JSON.stringify(data));
-
-  } catch (error) {
-    alert("Error: " + error.message);
-  }
-}
-</script>
 </body>
     </html>
