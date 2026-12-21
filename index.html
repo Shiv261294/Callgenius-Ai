@@ -992,6 +992,87 @@ await loadPlans();
 
 async function loadUserPlans(){
 
+const box = document.getElementById("user-plans");
+
+box.innerHTML = "Loading Subscription...";
+
+// Current Customer Subscription
+const {data:sub,error:subError} = await supabaseClient
+.from("subscriptions")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("expiry_date",{ascending:false})
+.limit(1)
+.maybeSingle();
+
+if(subError){
+box.innerHTML = "Error: "+subError.message;
+return;
+}
+
+let html = "";
+
+if(sub){
+
+const expiry = new Date(sub.expiry_date);
+const start = new Date(sub.start_date);
+const today = new Date();
+
+const active =
+expiry > today &&
+["Trial","Success","Admin"].includes(sub.payment_status);
+
+const remaining = active
+? Math.ceil((expiry-today)/(1000*60*60*24))
+: 0;
+
+let paymentType = "Paid";
+
+if(sub.payment_status === "Trial"){
+paymentType = "Free Trial";
+}
+else if(sub.payment_status === "Admin"){
+paymentType = "Admin Granted";
+}
+
+html += `
+<div class="card" style="border:2px solid #28a745;padding:15px;margin-bottom:15px">
+
+<h2>📋 Your Current Subscription</h2>
+
+<h3>${escapeHTML(sub.plan_name)}</h3>
+
+<p><b>Status:</b>
+${active ? "🟢 Active" : "🔴 Expired / Cancelled"}
+</p>
+
+<p><b>Activation Date:</b>
+${start.toLocaleDateString("en-IN")}
+</p>
+
+<p><b>Expiry Date:</b>
+${expiry.toLocaleDateString("en-IN")}
+</p>
+
+<p><b>Remaining Days:</b> ${remaining}</p>
+
+<p><b>Payment Type:</b> ${paymentType}</p>
+
+</div>
+`;
+
+}else{
+
+html += `
+<div class="card">
+<h3>No Active Subscription</h3>
+<p>Please choose a plan below.</p>
+</div>
+`;
+
+}
+
+// Available Plans
 const {data:plans,error} = await supabaseClient
 .from("subscription_plans")
 .select("*")
@@ -999,12 +1080,11 @@ const {data:plans,error} = await supabaseClient
 .order("sort_order");
 
 if(error){
-document.getElementById("user-plans").innerText =
-"Error: "+error.message;
+box.innerHTML = html + "Error: "+error.message;
 return;
 }
 
-let html = "";
+html += "<h2>🚀 Available Plans</h2>";
 
 plans.forEach(plan=>{
 
@@ -1012,11 +1092,11 @@ html += `
 
 <div class="card">
 
-<h3>${plan.plan_name}</h3>
+<h3>${escapeHTML(plan.plan_name)}</h3>
 
 <h2>₹${plan.price}/month</h2>
 
-<button onclick="upgradePlan('${plan.plan_code}')">
+<button onclick="upgradePlan('${escapeHTML(plan.plan_code)}')">
 Upgrade Now
 </button>
 
@@ -1026,8 +1106,7 @@ Upgrade Now
 
 });
 
-document.getElementById("user-plans").innerHTML =
-html || "No active plans available.";
+box.innerHTML = html;
 
 }
 
