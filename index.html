@@ -3203,6 +3203,7 @@ async function loadAdminCustomers() {
       <th>Status</th>
       <th>Expiry</th>
       <th>Last Payment</th>
+      <th>Admin Actions</th>
     </tr>
   `;
 
@@ -3289,6 +3290,47 @@ document.addEventListener("DOMContentLoaded", function(){
     }
 
 }); 
+
+async function adminSubscriptionAction(userId, action) {
+
+  const durationBox = document.getElementById("duration-" + userId);
+  const days = durationBox ? Number(durationBox.value) : 30;
+
+  if (action === "cancel") {
+    if (!confirm("Kya aap is customer ki subscription cancel karna chahte hain?")) {
+      return;
+    }
+  } else {
+    if (!confirm(action.toUpperCase() + " subscription for " + days + " days?")) {
+      return;
+    }
+  }
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "admin-manage-subscription",
+    {
+      body: {
+        user_id: userId,
+        action: action,
+        days: days
+      }
+    }
+  );
+
+  if (error) {
+    alert("Error: " + error.message);
+    return;
+  }
+
+  if (!data || !data.success) {
+    alert("Failed: " + (data?.error || "Unknown error"));
+    return;
+  }
+
+  alert(data.message);
+
+  await loadAdminCustomers();
+}
  
 </script>
 
