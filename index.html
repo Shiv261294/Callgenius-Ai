@@ -296,6 +296,7 @@ class="active">📊 Dashboard</button>
 <button onclick="show('settings',this)">
 ⚙️ Settings</button>
 <button onclick="logout()">
+ 
 🚪 Logout</button>
 </div>
 
@@ -3231,12 +3232,13 @@ async function loadAdminCustomers() {
 function searchAdminCustomers(){
 
     const input = document.getElementById("customer-search");
-
     const filter = input.value.toLowerCase().trim();
 
     const rows = document.querySelectorAll(
         "#admin-customer-list table tr"
     );
+
+    let matched = 0;
 
     rows.forEach((row, index) => {
 
@@ -3244,9 +3246,16 @@ function searchAdminCustomers(){
 
         const email = row.cells[0]?.textContent.toLowerCase() || "";
 
-        row.style.display = email.includes(filter) ? "" : "none";
+        const showRow = email.includes(filter);
+
+        row.style.display = showRow ? "" : "none";
+
+        if(showRow) matched++;
 
     });
+
+    document.getElementById("admin-customer-message").innerText =
+        "Search Results: " + matched;
 
 }
  
