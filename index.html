@@ -3159,8 +3159,17 @@ async function loadAdminCustomers() {
   );
 
   if (error) {
-    box.innerText = "Error: " + error.message;
-    return;
+  let details = error.message;
+
+  try {
+    if (error.context) {
+      const response = await error.context.clone().json();
+      details += " | " + JSON.stringify(response);
+    }
+  } catch (e) {}
+
+  box.innerText = "Error: " + details;
+  return;
   }
 
   if (!data || !data.success) {
