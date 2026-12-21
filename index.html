@@ -753,6 +753,22 @@ Customer list not loaded.
 </div>
 
 <hr>
+
+<h3>📊 Admin Activity Log</h3>
+
+<button onclick="loadAdminActivityLogs()">
+Load Activity History
+</button>
+
+<div id="admin-activity-message"></div>
+
+<div id="admin-activity-list">
+Activity History not loaded.
+</div>
+
+<hr>
+  
+<hr>
   
 <h3>💳 Manage Paid Plans</h3>
 
@@ -3544,6 +3560,91 @@ html += "</table></div>";
 box.innerHTML = html;
 
 } 
+
+async function loadAdminActivityLogs(){
+
+const box = document.getElementById("admin-activity-list");
+const message = document.getElementById("admin-activity-message");
+
+box.innerHTML = "Loading Activity History...";
+message.innerText = "";
+
+const {data:customerData,error:customerError} =
+await supabaseClient.functions.invoke("admin-customers",{
+body:{}
+});
+
+if(customerError || !customerData?.success){
+box.innerHTML = "Admin verification failed.";
+return;
+}
+
+const {data:logs,error} = await supabaseClient
+.from("subscription_activity_logs")
+.select("*")
+.order("created_at",{ascending:false})
+.limit(200);
+
+if(error){
+box.innerHTML = "Error: "+escapeHTML(error.message);
+return;
+}
+
+if(!logs || logs.length===0){
+box.innerHTML = "No Activity Found.";
+return;
+}
+
+const customers = customerData.customers || [];
+
+function getEmail(id){
+const user = customers.find(c=>c.user_id===id);
+return user?.email || id || "-";
+}
+
+let html = `
+<div style="overflow-x:auto">
+<table border="1" cellpadding="8" cellspacing="0"
+style="width:100%;border-collapse:collapse;font-size:13px">
+<tr>
+<th>Admin</th>
+<th>Customer</th>
+<th>Action</th>
+<th>Plan</th>
+<th>Duration</th>
+<th>Previous Expiry</th>
+<th>New Expiry</th>
+<th>Date</th>
+</tr>
+`;
+
+logs.forEach(log=>{
+
+html += `
+<tr>
+<td>${escapeHTML(getEmail(log.admin_user_id))}</td>
+<td>${escapeHTML(getEmail(log.customer_user_id))}</td>
+<td>${escapeHTML(log.action)}</td>
+<td>${escapeHTML(log.plan_name || "-")}</td>
+<td>${log.duration_days ?? "-"}</td>
+<td>${log.previous_expiry
+? escapeHTML(new Date(log.previous_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${log.new_expiry
+? escapeHTML(new Date(log.new_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${escapeHTML(new Date(log.created_at).toLocaleString("en-IN"))}</td>
+</tr>
+`;
+
+});
+
+html += "</table></div>";
+
+box.innerHTML = html;
+message.innerText = "Total Activities: "+logs.length;
+
+}
  
 </script>
 
