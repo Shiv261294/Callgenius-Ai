@@ -1334,7 +1334,7 @@ return;
 const active =
 sub &&
 new Date(sub.expiry_date) > new Date() &&
-["Trial","Success"].includes(sub.payment_status);
+["Trial","Success","Admin"].includes(sub.payment_status);
 
 window.subscriptionActive = !!active;
 
