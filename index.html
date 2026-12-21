@@ -197,7 +197,9 @@ Find New Leads →
 </button>
 
 </div>
+<div id="dashboard-subscription-card"></div>
 
+ 
 <!-- STATS -->
 
 <div class="stats">
@@ -1433,7 +1435,7 @@ return;
 }
 
 await loadLeads();
-
+await loadDashboardSubscription();
 }
 
 
@@ -3409,6 +3411,65 @@ async function adminSubscriptionAction(userId, action) {
   alert(data.message);
 
   await loadAdminCustomers();
+}
+
+async function loadDashboardSubscription(){
+
+const box = document.getElementById("dashboard-subscription-card");
+
+if(!box || !currentUser) return;
+
+const {data:sub,error} = await supabaseClient
+.from("subscriptions")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("expiry_date",{ascending:false})
+.limit(1)
+.maybeSingle();
+
+if(error){
+box.innerHTML = "Subscription information unavailable.";
+return;
+}
+
+if(!sub){
+box.innerHTML = `
+<div class="card">
+<h3>📋 No Active Plan</h3>
+<p>Please choose a subscription plan.</p>
+<button onclick="show('myPlans')">View Plans</button>
+</div>`;
+return;
+}
+
+const expiry = new Date(sub.expiry_date);
+const active = expiry > new Date() &&
+["Trial","Success","Admin"].includes(sub.payment_status);
+
+const days = active
+? Math.ceil((expiry - new Date()) / 86400000)
+: 0;
+
+box.innerHTML = `
+<div class="card" style="border:2px solid #28a745;padding:15px;margin:15px 0">
+
+<h3>📋 My Subscription</h3>
+
+<h2>${escapeHTML(sub.plan_name)}</h2>
+
+<p><b>Status:</b> ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}</p>
+
+<p><b>Expiry Date:</b>
+${expiry.toLocaleDateString("en-IN")}</p>
+
+<p><b>Remaining Days:</b> ${days}</p>
+
+<button onclick="show('myPlans')">
+View / Upgrade Plan →
+</button>
+
+</div>
+`;
 }
  
 </script>
