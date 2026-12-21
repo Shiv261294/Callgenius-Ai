@@ -2656,13 +2656,17 @@ window.location.href=url;
 
 function makeCall(){
 
+if(window.subscriptionActive !== true){
+alert("Your Subscription has expired. Please upgrade your plan.");
+show("myPlans");
+return;
+}
+
 let phone=document.getElementById("phone").value.trim();
 
 if(!/^[0-9+ ]{10,15}$/.test(phone)){
-
 alert("Enter a valid phone number");
 return;
-
 }
 
 calls++;
@@ -2678,31 +2682,32 @@ window.location.href="tel:"+phone.replace(/ /g,"");
 
 function makeScript(){
 
+if(window.subscriptionActive !== true){
+alert("Your Subscription has expired. Please upgrade your plan.");
+show("myPlans");
+return;
+}
+
 let lang=document.getElementById("language").value;
 
 let product=document.getElementById("product").value.trim();
 
 if(!product){
-
 alert("Enter your product or service");
 return;
-
 }
 
 let scripts={
 
 English:
-
 "Hello! I am calling to introduce our "+product+
 ". Would you be interested in learning more?",
 
 Hindi:
-
 "नमस्ते! मैं आपको "+product+
 " के बारे में जानकारी देने के लिए कॉल कर रहा हूँ। क्या आप इसके बारे में जानना चाहेंगे?",
 
 Marathi:
-
 "नमस्कार! मी आपल्याला "+product+
 " बद्दल माहिती देण्यासाठी फोन केला आहे. आपल्याला अधिक माहिती जाणून घ्यायला आवडेल का?"
 
@@ -2711,8 +2716,6 @@ Marathi:
 document.getElementById("script").innerText=scripts[lang];
 
 }
-
-
 // CSV EXPORT
 
 function exportCSV(){
