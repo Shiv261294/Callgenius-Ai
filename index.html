@@ -1293,12 +1293,40 @@ async function openApp(){
 
 if(!currentUser) return;
 
-document.getElementById("auth-box").style.display="none";
+const {data:sub,error} = await supabaseClient
+.from("subscriptions")
+.select("plan_name,expiry_date,payment_status")
+.eq("user_id",currentUser.id)
+.order("expiry_date",{ascending:false})
+.limit(1)
+.maybeSingle();
 
+if(error){
+alert("Subscription Check Error: "+error.message);
+return;
+}
+
+const active =
+sub &&
+new Date(sub.expiry_date) > new Date() &&
+["Trial","Success"].includes(sub.payment_status);
+
+window.subscriptionActive = !!active;
+
+document.getElementById("auth-box").style.display="none";
 document.getElementById("app").style.display="block";
 
-document.getElementById("user-email").innerText=
+document.getElementById("user-email").innerText =
 currentUser.email;
+
+if(!active){
+
+alert("Your Subscription has expired. Please upgrade your plan.");
+
+show("myPlans");
+
+return;
+}
 
 await loadLeads();
 
