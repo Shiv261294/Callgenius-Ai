@@ -1379,11 +1379,24 @@ document.getElementById("auth-box").style.display="block";
 
 function show(id,btn,skipLoad){
 
+if(window.subscriptionActive === false && id !== "myPlans"){
+
+alert("Your Subscription has expired. Please upgrade your plan.");
+
+id = "myPlans";
+btn = null;
+
+}
+
 document.querySelectorAll(".section").forEach(x=>{
 x.classList.remove("active");
 });
 
-document.getElementById(id).classList.add("active");
+const target = document.getElementById(id);
+
+if(!target) return;
+
+target.classList.add("active");
 
 document.querySelectorAll(".menu button").forEach(x=>{
 x.classList.remove("active");
@@ -1408,9 +1421,11 @@ loadCampaignHistory();
 if(id==="settings"){
 loadAdminSettings();
 }
+
 if(id==="myPlans"){
 loadUserPlans();
 }
+
 }
 
 // ESCAPE HTML
