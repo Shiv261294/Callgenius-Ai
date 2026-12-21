@@ -3258,6 +3258,16 @@ function searchAdminCustomers(){
         "Search Results: " + matched;
 
 }
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    const searchBox = document.getElementById("customer-search");
+
+    if(searchBox){
+        searchBox.addEventListener("input", searchAdminCustomers);
+    }
+
+}); 
  
 </script>
 
