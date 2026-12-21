@@ -3207,6 +3207,7 @@ async function loadAdminCustomers() {
   `;
 
   data.customers.forEach(c => {
+    const uid = escapeHTML(c.user_id);
 
     html += `
       <tr>
@@ -3220,9 +3221,29 @@ async function loadAdminCustomers() {
           ? "₹" + escapeHTML(c.last_payment_amount) + " (" +
             escapeHTML(c.last_payment_status) + ")"
           : "-"}</td>
+        <td>
+          <select id="duration-${uid}">
+            <option value="7">7 Days</option>
+            <option value="30" selected>30 Days</option>
+            <option value="90">90 Days</option>
+            <option value="365">365 Days</option>
+          </select>
+
+          <button onclick="adminSubscriptionAction('${uid}','activate')">
+            Activate
+          </button>
+
+          <button onclick="adminSubscriptionAction('${uid}','extend')">
+            Extend
+          </button>
+
+          <button onclick="adminSubscriptionAction('${uid}','cancel')">
+            Cancel
+          </button>
+        </td>
       </tr>
     `;
-  });
+});
 
   html += "</table></div>";
 
