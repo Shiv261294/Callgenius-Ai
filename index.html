@@ -690,7 +690,13 @@ Loading Campaign History...
 <div id="user-plans">
 Loading Plans...
 </div>
+<hr>
 
+<h3>📜 Subscription History</h3>
+
+<div id="customer-subscription-history">
+Loading History...
+</div>
 </div>
 
 </div>
@@ -1528,6 +1534,9 @@ if(id==="settings"){
 loadAdminSettings();
 }
 
+if(id==="myPlans"){ loadUserPlans(); }
+if(id==="myPlans"){ loadCustomerSubscriptionHistory(); }
+ 
 if(id==="myPlans"){
 loadUserPlans();
 }
@@ -3471,6 +3480,70 @@ View / Upgrade Plan →
 </div>
 `;
 }
+
+async function loadCustomerSubscriptionHistory(){
+
+const box = document.getElementById("customer-subscription-history");
+
+if(!box || !currentUser) return;
+
+box.innerHTML = "Loading History...";
+
+const {data:logs,error} = await supabaseClient
+.from("subscription_activity_logs")
+.select("*")
+.eq("customer_user_id",currentUser.id)
+.order("created_at",{ascending:false})
+.limit(50);
+
+if(error){
+box.innerHTML = "History Error: " + escapeHTML(error.message);
+return;
+}
+
+if(!logs || logs.length === 0){
+box.innerHTML = "No Subscription History Available.";
+return;
+}
+
+let html = `
+<div style="overflow-x:auto">
+<table border="1" cellpadding="8" cellspacing="0"
+style="width:100%;border-collapse:collapse;font-size:13px">
+<tr>
+<th>Action</th>
+<th>Plan</th>
+<th>Duration</th>
+<th>Previous Expiry</th>
+<th>New Expiry</th>
+<th>Date</th>
+</tr>
+`;
+
+logs.forEach(log=>{
+
+html += `
+<tr>
+<td>${escapeHTML(log.action.toUpperCase())}</td>
+<td>${escapeHTML(log.plan_name || "-")}</td>
+<td>${log.duration_days ?? "-"}</td>
+<td>${log.previous_expiry
+? escapeHTML(new Date(log.previous_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${log.new_expiry
+? escapeHTML(new Date(log.new_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${escapeHTML(new Date(log.created_at).toLocaleString("en-IN"))}</td>
+</tr>
+`;
+
+});
+
+html += "</table></div>";
+
+box.innerHTML = html;
+
+} 
  
 </script>
 
