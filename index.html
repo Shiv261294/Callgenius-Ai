@@ -725,6 +725,14 @@ Save Settings
 
 <h3>👥 Customer Management</h3>
 
+<input
+type="text"
+id="customer-search"
+placeholder="🔍 Search customer by email..."
+style="width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box"
+oninput="searchAdminCustomers()"
+>  
+
 <button onclick="loadAdminCustomers()">
 Load Customers
 </button>
@@ -3218,6 +3226,31 @@ async function loadAdminCustomers() {
   html += "</table></div>";
 
   box.innerHTML = html;
+}
+
+function searchAdminCustomers(){
+
+const input =
+document.getElementById("customer-search");
+
+const filter =
+input.value.toLowerCase().trim();
+
+const rows =
+document.querySelectorAll("#admin-customer-list table tr");
+
+rows.forEach((row,index)=>{
+
+if(index===0) return;
+
+const email =
+row.cells[0]?.innerText.toLowerCase() || "";
+
+row.style.display =
+email.includes(filter) ? "" : "none";
+
+});
+
 }
  
 </script>
