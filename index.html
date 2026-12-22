@@ -3699,63 +3699,124 @@ function resetAdminSubscriptionFilters() {
     loadAdminSubscriptions();
 } 
 
-async function loadDashboardSubscription(){
+async function loadDashboardSubscription() {
 
-const box = document.getElementById("dashboard-subscription-card");
+    const box = document.getElementById("dashboard-subscription-card");
 
-if(!box || !currentUser) return;
+    if (!box || !currentUser) return;
 
-const {data:sub,error} = await supabaseClient
-.from("subscriptions")
-.select("*")
-.eq("user_id",currentUser.id)
-.order("expiry_date",{ascending:false})
-.limit(1)
-.maybeSingle();
+    let subscriptionHTML = "";
 
-if(error){
-box.innerHTML = "Subscription information unavailable.";
-return;
-}
+    // Load Subscription
+    const { data: sub, error } = await supabaseClient
+        .from("subscriptions")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("expiry_date", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-if(!sub){
-box.innerHTML = `
-<div class="card">
-<h3>📋 No Active Plan</h3>
-<p>Please choose a subscription plan.</p>
-<button onclick="show('myPlans')">View Plans</button>
-</div>`;
-return;
-}
+    if (error) {
+        subscriptionHTML = `
+        <div class="card">
+            Subscription information unavailable.
+        </div>`;
+    }
+    else if (!sub) {
+        subscriptionHTML = `
+        <div class="card">
+            <h3>📋 No Active Plan</h3>
+            <p>Please choose a subscription plan.</p>
+            <button onclick="show('myPlans')">View Plans</button>
+        </div>`;
+    }
+    else {
 
-const expiry = new Date(sub.expiry_date);
-const active = expiry > new Date() &&
-["Trial","Success","Admin"].includes(sub.payment_status);
+        const expiry = new Date(sub.expiry_date);
 
-const days = active
-? Math.ceil((expiry - new Date()) / 86400000)
-: 0;
+        const active = expiry > new Date() &&
+            ["Trial", "Success", "Admin"].includes(sub.payment_status);
 
-box.innerHTML = `
-<div class="card" style="border:2px solid #28a745;padding:15px;margin:15px 0">
+        const days = active
+            ? Math.ceil((expiry - new Date()) / 86400000)
+            : 0;
 
-<h3>📋 My Subscription</h3>
+        subscriptionHTML = `
+        <div class="card" style="border:2px solid #28a745;padding:15px;margin:15px 0">
 
-<h2>${escapeHTML(sub.plan_name)}</h2>
+            <h3>📋 My Subscription</h3>
 
-<p><b>Status:</b> ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}</p>
+            <h2>${escapeHTML(sub.plan_name)}</h2>
 
-<p><b>Expiry Date:</b>
-${expiry.toLocaleDateString("en-IN")}</p>
+            <p><b>Status:</b>
+            ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}</p>
 
-<p><b>Remaining Days:</b> ${days}</p>
+            <p><b>Expiry Date:</b>
+            ${expiry.toLocaleDateString("en-IN")}</p>
 
-<button onclick="show('myPlans')">
-View / Upgrade Plan →
-</button>
+            <p><b>Remaining Days:</b> ${days}</p>
 
-</div>
-`;
+            <button onclick="show('myPlans')">
+                View / Upgrade Plan →
+            </button>
+
+        </div>`;
+    }
+
+    // Load In-App Notifications
+    const { data: notifications, error: notificationError } =
+        await supabaseClient
+            .from("subscription_notifications")
+            .select("id,title,message,created_at,read_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(10);
+
+    let notificationHTML = "";
+
+    if (notificationError) {
+        notificationHTML = `
+        <p>Notifications are temporarily unavailable.</p>`;
+    }
+    else if (!notifications || notifications.length === 0) {
+        notificationHTML = `
+        <p>No notifications yet.</p>`;
+    }
+    else {
+
+        const unreadCount = notifications.filter(n => !n.read_at).length;
+
+        notificationHTML = `
+        <p><b>Unread Notifications:</b> ${unreadCount}</p>
+        `;
+
+        notifications.forEach(n => {
+
+            notificationHTML += `
+            <div style="padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px;background:${n.read_at ? '#fff' : '#fff8e1'}">
+
+                <h4>${escapeHTML(n.title)}</h4>
+
+                <p>${escapeHTML(n.message)}</p>
+
+                <small>
+                    ${new Date(n.created_at).toLocaleString("en-IN")}
+                </small>
+
+                ${n.read_at ? "" : "<p>🔔 New Notification</p>"}
+
+            </div>`;
+        });
+    }
+
+    box.innerHTML = `
+        ${subscriptionHTML}
+
+        <div class="card" style="padding:15px;margin:15px 0">
+            <h3>🔔 Subscription Notifications</h3>
+            ${notificationHTML}
+        </div>
+    `;
 }
 
 async function loadCustomerSubscriptionHistory(){
