@@ -3915,7 +3915,7 @@ inrPayments.forEach(p => {
 
 const maxRevenue = Math.max(...Object.values(dailyRevenue), 1);
 
-const monthlyRevenue = {};
+const monthlyRevenueByMonth = {};
 
 inrPayments.forEach(p => {
     const d = new Date(p.created_at);
@@ -3925,12 +3925,12 @@ inrPayments.forEach(p => {
         year: "numeric"
     });
 
-    monthlyRevenue[monthKey] =
+    monthlyRevenueByMonth[monthKey] =
         (monthlyRevenue[monthKey] || 0) + Number(p.amount || 0);
 });
 
 const monthlyMax = Math.max(
-    ...Object.values(monthlyRevenue),
+    ...Object.values(monthlyRevenueByMonth),
     1
 );     
      
@@ -3956,7 +3956,7 @@ chart.innerHTML += `
     <hr>
     <h3>📅 Monthly Revenue Comparison</h3>
 
-    ${Object.entries(monthlyRevenue).map(([month, amount]) => `
+    ${Object.entries(monthlyRevenueByMonth).map(([month, amount]) =>
         <div style="margin:12px 0;">
             <div>${month} — ₹${amount.toLocaleString("en-IN")}</div>
 
