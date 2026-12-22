@@ -3893,7 +3893,7 @@ async function loadRevenueAnalytics() {
 
        const dailyRevenue = {};
 
-for (let i = 6; i >= 0; i--) {
+for (let i = 29; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
 
@@ -3914,7 +3914,7 @@ inrPayments.forEach(p => {
 const maxRevenue = Math.max(...Object.values(dailyRevenue), 1);
 
 chart.innerHTML = `
-    <h3>📊 Last 7 Days Revenue</h3>
+    <h3>📊 Last 30 Days Revenue</h3>
 
     ${Object.entries(dailyRevenue).map(([date, amount]) => `
         <div style="margin:12px 0;">
