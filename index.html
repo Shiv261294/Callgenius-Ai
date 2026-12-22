@@ -941,6 +941,37 @@ Save Plan Changes
 <h3>👥 Admin Subscription Management</h3>
 
 <button onclick="loadAdminSubscriptions()">
+ <br><br>
+
+<input
+    type="text"
+    id="subscription-email-search"
+    placeholder="Search Customer Email"
+>
+
+<select id="subscription-plan-filter">
+    <option value="all">All Plans</option>
+    <option value="free">Free</option>
+    <option value="professional">Professional</option>
+    <option value="premium">Premium</option>
+</select>
+
+<select id="subscription-status-filter">
+    <option value="all">All Status</option>
+    <option value="active">Active</option>
+    <option value="expired">Expired</option>
+    <option value="pending">Pending</option>
+</select>
+
+<button onclick="filterAdminSubscriptions()">
+    🔍 Search & Filter
+</button>
+
+<button onclick="resetAdminSubscriptionFilters()">
+    Reset
+</button>
+
+<br><br>
     🔄 Load All Subscriptions
 </button>
 
@@ -3621,6 +3652,18 @@ async function adminSubscriptionAction(userId, action) {
   await loadAdminCustomers();
 }
 
+function filterAdminSubscriptions() {
+    loadAdminSubscriptions();
+}
+
+function resetAdminSubscriptionFilters() {
+    document.getElementById("subscription-email-search").value = "";
+    document.getElementById("subscription-plan-filter").value = "all";
+    document.getElementById("subscription-status-filter").value = "all";
+
+    loadAdminSubscriptions();
+} 
+
 async function loadDashboardSubscription(){
 
 const box = document.getElementById("dashboard-subscription-card");
@@ -4104,23 +4147,97 @@ function exportAdminPayments() {
 
         if (error) throw error;
 
-        const records = subscriptions || [];
+        const allRecords = subscriptions || [];
 
-        const active = records.filter(s =>
-            s.payment_status?.toLowerCase() === "active" &&
-            s.expiry_date &&
-            new Date(s.expiry_date) > new Date()
+        // Search and filter values
+        const emailSearch =
+            document.getElementById("subscription-email-search")
+            ?.value.trim().toLowerCase() || "";
+
+        const planFilter =
+            document.getElementById("subscription-plan-filter")
+            ?.value || "all";
+
+        const statusFilter =
+            document.getElementById("subscription-status-filter")
+            ?.value || "all";
+
+        const now = new Date();
+
+        // Subscription status check
+        function getSubscriptionStatus(s) {
+
+            const status = String(s.payment_status || "").toLowerCase();
+
+            if (status === "pending") return "pending";
+
+            if (
+                status === "expired" ||
+                status === "cancelled" ||
+                (s.expiry_date && new Date(s.expiry_date) <= now)
+            ) {
+                return "expired";
+            }
+
+            if (
+                s.expiry_date &&
+                new Date(s.expiry_date) > now &&
+                ["active", "success", "trial", "admin"].includes(status)
+            ) {
+                return "active";
+            }
+
+            return status;
+        }
+
+        // Summary counts
+        const active = allRecords.filter(s =>
+            getSubscriptionStatus(s) === "active"
         );
 
-        const expired = records.filter(s =>
-            s.expiry_date &&
-            new Date(s.expiry_date) <= new Date()
+        const expired = allRecords.filter(s =>
+            getSubscriptionStatus(s) === "expired"
         );
 
+        // Apply filters
+        const records = allRecords.filter(s => {
+
+            const email = String(
+                customerMap.get(s.user_id) || ""
+            ).toLowerCase();
+
+            const plan = String(
+                s.plan_name || ""
+            ).toLowerCase();
+
+            const status = getSubscriptionStatus(s);
+
+            if (emailSearch && !email.includes(emailSearch)) {
+                return false;
+            }
+
+            if (
+                planFilter !== "all" &&
+                !plan.includes(planFilter)
+            ) {
+                return false;
+            }
+
+            if (
+                statusFilter !== "all" &&
+                status !== statusFilter
+            ) {
+                return false;
+            }
+
+            return true;
+        });
+
+        // Summary
         summary.innerHTML = `
             <div class="card">
                 <h4>📋 Total Subscriptions</h4>
-                <h2>${records.length}</h2>
+                <h2>${allRecords.length}</h2>
             </div>
 
             <div class="card">
@@ -4135,12 +4252,16 @@ function exportAdminPayments() {
         `;
 
         if (records.length === 0) {
-            box.innerHTML = "No subscriptions available.";
+            box.innerHTML = "No matching subscriptions found.";
             return;
         }
 
+        // Display filtered records
         box.innerHTML = `
+            <p><b>Showing ${records.length} of ${allRecords.length} subscriptions</b></p>
+
             <div style="overflow-x:auto;">
+
                 <table border="1" cellpadding="8"
                     style="width:100%; border-collapse:collapse;">
 
@@ -4158,9 +4279,21 @@ function exportAdminPayments() {
                         ${records.map(s => `
                             <tr>
                                 <td>${escapeHTML(customerMap.get(s.user_id) || "-")}</td>
+
                                 <td>${escapeHTML(s.plan_name || "-")}</td>
-                                <td>${s.start_date ? new Date(s.start_date).toLocaleDateString("en-IN") : "-"}</td>
-                                <td>${s.expiry_date ? new Date(s.expiry_date).toLocaleDateString("en-IN") : "-"}</td>
+
+                                <td>
+                                    ${s.start_date
+                                        ? new Date(s.start_date).toLocaleDateString("en-IN")
+                                        : "-"}
+                                </td>
+
+                                <td>
+                                    ${s.expiry_date
+                                        ? new Date(s.expiry_date).toLocaleDateString("en-IN")
+                                        : "-"}
+                                </td>
+
                                 <td>${escapeHTML(s.payment_status || "-")}</td>
                             </tr>
                         `).join("")}
@@ -4179,7 +4312,7 @@ function exportAdminPayments() {
         box.innerHTML = "Error: " +
             escapeHTML(err.message || "Unknown error");
     }
-     }
+}
 async function loadRevenueAnalytics() {
 
     const summary = document.getElementById("revenue-analytics-summary");
