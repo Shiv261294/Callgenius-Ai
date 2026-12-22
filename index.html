@@ -299,7 +299,7 @@ class="active">📊 Dashboard</button>
 ⚙️ Settings</button>
 
 <button id="adminSettingsBtn"
-onclick="show('admin-settings',this); loadAdminSettings();"
+onclick="show('settings',this); loadAdminSettings(); document.getElementById('admin-settings').scrollIntoView({behavior:'smooth'});"
 style="display:none;">
 🛠️ Admin Settings
 </button>
