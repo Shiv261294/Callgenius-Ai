@@ -792,6 +792,22 @@ Payment History not loaded.
 </div>
 
 <hr>
+
+<hr>
+
+<h3>📈 Revenue Analytics</h3>
+
+<button onclick="loadRevenueAnalytics()">
+Load Revenue Analytics
+</button>
+
+<div id="revenue-analytics-summary">
+Revenue Analytics not loaded.
+</div>
+
+<div id="revenue-analytics-chart"></div>
+
+<hr>
   
 <h3>💳 Manage Paid Plans</h3>
 
@@ -3806,6 +3822,82 @@ async function loadAdminPaymentDashboard() {
         box.innerHTML = "Error: " + escapeHTML(err.message || "Unknown error");
     }
 }
+
+async function loadRevenueAnalytics() {
+
+    const summary = document.getElementById("revenue-analytics-summary");
+    const chart = document.getElementById("revenue-analytics-chart");
+
+    summary.innerHTML = "Loading Revenue Analytics...";
+    chart.innerHTML = "";
+
+    try {
+        const { data: payments, error } = await supabaseClient
+            .from("payment_records")
+            .select("amount,currency,payment_status,plan_code,created_at")
+            .order("created_at", { ascending: false })
+            .limit(5000);
+
+        if (error) throw error;
+
+        const successful = (payments || []).filter(p =>
+            String(p.payment_status || "").toLowerCase() === "success"
+        );
+
+        const inrPayments = successful.filter(p =>
+            String(p.currency || "").toUpperCase() === "INR"
+        );
+
+        const today = new Date();
+        const month = today.getMonth();
+        const year = today.getFullYear();
+
+        const todayRevenue = inrPayments
+            .filter(p => {
+                const d = new Date(p.created_at);
+                return d.toDateString() === today.toDateString();
+            })
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+        const monthlyRevenue = inrPayments
+            .filter(p => {
+                const d = new Date(p.created_at);
+                return d.getMonth() === month && d.getFullYear() === year;
+            })
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+        const totalRevenue = inrPayments.reduce(
+            (sum, p) => sum + Number(p.amount || 0), 0
+        );
+
+        const planRevenue = {};
+
+        inrPayments.forEach(p => {
+            const plan = p.plan_code || "Other";
+            planRevenue[plan] = (planRevenue[plan] || 0) + Number(p.amount || 0);
+        });
+
+        summary.innerHTML = `
+            <h3>💰 Total Revenue: ₹${totalRevenue.toLocaleString("en-IN")}</h3>
+            <h3>📅 Today's Revenue: ₹${todayRevenue.toLocaleString("en-IN")}</h3>
+            <h3>📆 This Month: ₹${monthlyRevenue.toLocaleString("en-IN")}</h3>
+            <h3>✅ Successful Payments: ${successful.length}</h3>
+
+            <hr>
+            <h3>📦 Plan-wise Revenue</h3>
+            ${Object.entries(planRevenue).map(([plan, amount]) => `
+                <p><b>${escapeHTML(plan)}</b>:
+                ₹${amount.toLocaleString("en-IN")}</p>
+            `).join("")}
+        `;
+
+        chart.innerHTML = "<p>Revenue Analytics Loaded Successfully.</p>";
+
+    } catch (err) {
+        console.error(err);
+        summary.innerHTML = "Error: " + escapeHTML(err.message);
+    }
+                 }
  
 </script>
 
