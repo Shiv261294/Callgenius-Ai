@@ -873,6 +873,26 @@ Load Payment Dashboard
         🔍 Apply Status Filter
     </button>
   </div>
+  <div style="margin:15px 0; padding:12px; background:#f5f5f5; border-radius:10px;">
+
+    <h4>🔍 Search Customer Payments</h4>
+
+    <input
+        type="text"
+        id="payment-email-search"
+        placeholder="Enter Customer Email"
+        style="padding:10px; width:100%; max-width:350px; border:1px solid #ccc; border-radius:6px;"
+    >
+
+    <button onclick="filterAdminPayments()">
+        🔍 Search
+    </button>
+
+    <button onclick="resetPaymentEmailSearch()">
+        ✖ Clear Search
+    </button>
+
+  </div>
 <div id="admin-payment-list">
 Payment History not loaded.
 </div>
@@ -3825,7 +3845,8 @@ async function loadAdminPaymentDashboard() {
 const fromDate = document.getElementById("payment-from-date")?.value;
 const toDate = document.getElementById("payment-to-date")?.value;
     const statusFilter = document.getElementById("payment-status-filter")?.value || "all";
-
+const emailSearch = document.getElementById("payment-email-search")?.value.trim().toLowerCase() || "";
+     
 const records = allRecords.filter(p => {
     if (!p.created_at) return false;
 
@@ -3848,7 +3869,11 @@ if (statusFilter === "failed" && !["failed", "failure"].includes(status)) {
 if (statusFilter !== "all" && statusFilter !== "failed" && status !== statusFilter) {
     return false;
 }
+const customerEmail = String(customerMap.get(p.user_id) || "").toLowerCase();
 
+if (emailSearch && !customerEmail.includes(emailSearch)) {
+    return false;
+}
 return true;
 });
 
@@ -3952,7 +3977,11 @@ function resetAdminPaymentFilters() {
 
     loadAdminPaymentDashboard();
 }
+function resetPaymentEmailSearch() {
+    document.getElementById("payment-email-search").value = "";
 
+    loadAdminPaymentDashboard();
+}
 async function loadRevenueAnalytics() {
 
     const summary = document.getElementById("revenue-analytics-summary");
