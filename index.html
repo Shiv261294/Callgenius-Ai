@@ -971,6 +971,41 @@ Save Plan Changes
     Reset
 </button>
 
+<hr>
+
+<h3>🛠️ Manual Subscription Management</h3>
+
+<input
+    type="email"
+    id="manual-sub-email"
+    placeholder="Customer Email"
+>
+
+<select id="manual-sub-action">
+    <option value="activate">Activate Subscription</option>
+    <option value="extend">Extend Subscription</option>
+    <option value="cancel">Cancel Subscription</option>
+</select>
+
+<select id="manual-sub-plan">
+    <option value="Free">Free</option>
+    <option value="Professional">Professional</option>
+    <option value="Premium">Premium</option>
+</select>
+
+<label>Expiry Date:</label>
+
+<input
+    type="date"
+    id="manual-sub-expiry"
+>
+
+<button onclick="submitManualSubscription()">
+    ✅ Apply Subscription Change
+</button>
+
+<div id="manual-sub-message"></div>
+ 
 <br><br>
     🔄 Load All Subscriptions
 </button>
@@ -4313,6 +4348,90 @@ function exportAdminPayments() {
             escapeHTML(err.message || "Unknown error");
     }
 }
+
+async function submitManualSubscription() {
+
+    const message = document.getElementById("manual-sub-message");
+
+    const email = document.getElementById("manual-sub-email")
+        .value.trim().toLowerCase();
+
+    const action = document.getElementById("manual-sub-action").value;
+
+    const plan = document.getElementById("manual-sub-plan").value;
+
+    const expiry = document.getElementById("manual-sub-expiry").value;
+
+    if (!email) {
+        message.innerHTML = "Please enter customer email.";
+        return;
+    }
+
+    if (action !== "cancel" && !expiry) {
+        message.innerHTML = "Please select expiry date.";
+        return;
+    }
+
+    if (!confirm("Are you sure you want to apply this subscription change?")) {
+        return;
+    }
+
+    message.innerHTML = "Processing subscription...";
+
+    try {
+
+        // Find customer User ID
+        const { data: customerData, error: customerError } =
+            await supabaseClient.functions.invoke("admin-customers", {
+                body: {}
+            });
+
+        if (customerError || !customerData?.success) {
+            throw new Error("Customer details load nahi ho sake.");
+        }
+
+        const customer = (customerData.customers || []).find(c =>
+            String(c.email || "").toLowerCase() === email
+        );
+
+        if (!customer) {
+            throw new Error("Customer email not found.");
+        }
+
+        // Call Admin Subscription Function
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "admin-manage-subscription",
+                {
+                    body: {
+                        action: action,
+                        user_id: customer.user_id,
+                        plan_name: plan,
+                        expiry_date: expiry || null
+                    }
+                }
+            );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(data?.error || "Subscription update failed.");
+        }
+
+        message.innerHTML =
+            "✅ " + escapeHTML(data.message);
+
+        await loadAdminSubscriptions();
+
+    } catch (err) {
+
+        console.error("Manual Subscription Error:", err);
+
+        message.innerHTML =
+            "❌ " + escapeHTML(err.message || "Unknown error");
+    }
+}
+ 
 async function loadRevenueAnalytics() {
 
     const summary = document.getElementById("revenue-analytics-summary");
