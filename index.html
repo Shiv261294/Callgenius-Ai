@@ -3756,27 +3756,30 @@ async function loadAdminPaymentDashboard() {
             .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
         summary.innerHTML = `
-            <div>
-                <h4>💰 Successful INR Revenue</h4>
-                <h2>₹${inrRevenue.toLocaleString("en-IN")}</h2>
-            </div>
-            <div>
-                <h4>✅ Successful Payments</h4>
-                <h2>${successful.length}</h2>
-            </div>
-            <div>
-                <h4>⏳ Pending Payments</h4>
-                <h2>${pending.length}</h2>
-            </div>
-            <div>
-                <h4>❌ Failed Payments</h4>
-                <h2>${failed.length}</h2>
-            </div>
-            <div>
-                <h4>📋 Total Payment Records</h4>
-                <h2>${records.length}</h2>
-            </div>
-        `;
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;">
+
+        <div class="card">
+            <h4>📋 Total Payments</h4>
+            <h2>${records.length}</h2>
+        </div>
+
+        <div class="card">
+            <h4>✅ Successful Payments</h4>
+            <h2>${successful.length}</h2>
+        </div>
+
+        <div class="card">
+            <h4>❌ Failed Payments</h4>
+            <h2>${failed.length}</h2>
+        </div>
+
+        <div class="card">
+            <h4>💰 Total Revenue</h4>
+            <h2>₹${inrRevenue.toLocaleString("en-IN")}</h2>
+        </div>
+
+    </div>
+`;
 
         if (records.length === 0) {
             box.innerHTML = "Abhi koi payment record nahi hai.";
