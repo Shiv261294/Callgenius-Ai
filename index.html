@@ -837,7 +837,25 @@ Load Payment Dashboard
 </button>
 
 <div id="admin-payment-summary"></div>
+<div id="admin-payment-filters" style="margin:15px 0; padding:15px; background:#f5f5f5; border-radius:10px;">
 
+    <h4>📅 Filter Payments by Date</h4>
+
+    <label>From Date:</label>
+    <input type="date" id="payment-from-date">
+
+    <label>To Date:</label>
+    <input type="date" id="payment-to-date">
+
+    <button onclick="filterAdminPayments()">
+        🔍 Apply Filter
+    </button>
+
+    <button onclick="resetAdminPaymentFilters()">
+    🔄 Reset
+</button>
+
+</div>
 <div id="admin-payment-list">
 Payment History not loaded.
 </div>
@@ -3785,7 +3803,26 @@ async function loadAdminPaymentDashboard() {
 
         if (error) throw error;
 
-        const records = payments || [];
+        const allRecords = payments || [];
+
+const fromDate = document.getElementById("payment-from-date")?.value;
+const toDate = document.getElementById("payment-to-date")?.value;
+
+const records = allRecords.filter(p => {
+    if (!p.created_at) return false;
+
+    const paymentDate = new Date(p.created_at);
+    const date = [
+        paymentDate.getFullYear(),
+        String(paymentDate.getMonth() + 1).padStart(2, "0"),
+        String(paymentDate.getDate()).padStart(2, "0")
+    ].join("-");
+
+    if (fromDate && date < fromDate) return false;
+    if (toDate && date > toDate) return false;
+
+    return true;
+});
 
         const successful = records.filter(
             p => String(p.payment_status || "").toLowerCase() === "success"
@@ -3877,7 +3914,18 @@ async function loadAdminPaymentDashboard() {
         box.innerHTML = "Error: " + escapeHTML(err.message || "Unknown error");
     }
 }
+function filterAdminPayments() {
+    loadAdminPaymentDashboard();
+}
 
+function resetAdminPaymentFilters() {
+    document.getElementById("payment-from-date").value = "";
+    document.getElementById("payment-to-date").value = "";
+
+    loadAdminPaymentDashboard();
+}
+
+async function loadRevenueAnalytics() {
 async function loadRevenueAnalytics() {
 
     const summary = document.getElementById("revenue-analytics-summary");
