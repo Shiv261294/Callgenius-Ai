@@ -893,6 +893,16 @@ Load Payment Dashboard
     </button>
 
   </div>
+<div style="margin:15px 0;">
+
+    <button onclick="exportAdminPayments()"
+        style="background:#198754; color:white; padding:12px 18px; border:none; border-radius:8px;">
+
+        📥 Export Payments to CSV
+    </button>
+
+</div>
+  
 <div id="admin-payment-list">
 Payment History not loaded.
 </div>
@@ -3805,7 +3815,7 @@ box.innerHTML = html;
 message.innerText = "Total Activities: "+logs.length;
 
 }
-
+let adminPaymentExportRecords = [];
 async function loadAdminPaymentDashboard() {
     const summary = document.getElementById("admin-payment-summary");
     const box = document.getElementById("admin-payment-list");
@@ -3876,6 +3886,10 @@ if (emailSearch && !customerEmail.includes(emailSearch)) {
 }
 return true;
 });
+     adminPaymentExportRecords = records.map(p => ({
+    ...p,
+    customer_email: customerMap.get(p.user_id) || "-"
+}));
 
         const successful = records.filter(
             p => String(p.payment_status || "").toLowerCase() === "success"
@@ -3982,6 +3996,67 @@ function resetPaymentEmailSearch() {
 
     loadAdminPaymentDashboard();
 }
+
+function exportAdminPayments() {
+
+    const records = adminPaymentExportRecords || [];
+
+    if (records.length === 0) {
+        alert("Export karne ke liye koi payment record nahi hai.");
+        return;
+    }
+
+    const headers = [
+        "Customer Email",
+        "Plan",
+        "Amount",
+        "Currency",
+        "Payment Status",
+        "Razorpay Order ID",
+        "Razorpay Payment ID",
+        "Date"
+    ];
+
+    const rows = records.map(p => [
+        p.customer_email || "-",
+        p.plan_code || "-",
+        p.amount || 0,
+        p.currency || "",
+        p.payment_status || "-",
+        p.razorpay_order_id || "-",
+        p.razorpay_payment_id || "-",
+        p.created_at || "-"
+    ]);
+
+    const csvContent = [
+        headers,
+        ...rows
+    ].map(row =>
+        row.map(value =>
+            `"${String(value).replace(/"/g, '""')}"`
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csvContent],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "CallGenius_Payment_Records.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+
+    alert("Payment CSV Export Successful!");
+}
+ 
 async function loadRevenueAnalytics() {
 
     const summary = document.getElementById("revenue-analytics-summary");
