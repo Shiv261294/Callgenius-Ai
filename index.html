@@ -3891,7 +3891,46 @@ async function loadRevenueAnalytics() {
             `).join("")}
         `;
 
-        chart.innerHTML = "<p>Revenue Analytics Loaded Successfully.</p>";
+       const dailyRevenue = {};
+
+for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+
+    const key = d.toLocaleDateString("en-IN");
+
+    dailyRevenue[key] = 0;
+}
+
+inrPayments.forEach(p => {
+    const d = new Date(p.created_at);
+    const key = d.toLocaleDateString("en-IN");
+
+    if (dailyRevenue[key] !== undefined) {
+        dailyRevenue[key] += Number(p.amount || 0);
+    }
+});
+
+const maxRevenue = Math.max(...Object.values(dailyRevenue), 1);
+
+chart.innerHTML = `
+    <h3>📊 Last 7 Days Revenue</h3>
+
+    ${Object.entries(dailyRevenue).map(([date, amount]) => `
+        <div style="margin:12px 0;">
+            <div>${date} — ₹${amount.toLocaleString("en-IN")}</div>
+
+            <div style="background:#eee;height:22px;border-radius:6px;">
+                <div style="
+                    width:${(amount / maxRevenue) * 100}%;
+                    background:#2196F3;
+                    height:22px;
+                    border-radius:6px;">
+                </div>
+            </div>
+        </div>
+    `).join("")}
+`; 
 
     } catch (err) {
         console.error(err);
