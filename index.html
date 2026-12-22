@@ -4412,7 +4412,25 @@ async function submitManualSubscription() {
                 }
             );
 
-        if (error) throw error;
+        if (error) {
+
+    console.error("Edge Function Error:", error);
+
+    let errorMessage = error.message;
+
+    try {
+        const response = await error.context.json();
+
+        console.error("Server Response:", response);
+
+        errorMessage = response.error || errorMessage;
+
+    } catch (e) {
+        console.error("Could not read server response:", e);
+    }
+
+    throw new Error(errorMessage);
+        }
 
         if (!data?.success) {
             throw new Error(data?.error || "Subscription update failed.");
