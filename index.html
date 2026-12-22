@@ -3956,7 +3956,7 @@ chart.innerHTML += `
     <hr>
     <h3>📅 Monthly Revenue Comparison</h3>
 
-    ${Object.entries(monthlyRevenueByMonth).map(([month, amount]) =>
+    ${Object.entries(monthlyRevenueByMonth).map(([month, amount]) => `
         <div style="margin:12px 0;">
             <div>${month} — ₹${amount.toLocaleString("en-IN")}</div>
 
