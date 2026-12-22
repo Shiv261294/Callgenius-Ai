@@ -145,6 +145,56 @@ color:#788398;
 .container{padding:10px}
 .card{padding:13px}
 }
+
+/* Admin Payment Summary Cards */
+
+#admin-payment-summary .card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    border-left: 5px solid #2865d8;
+    text-align: center;
+}
+
+#admin-payment-summary .card h4 {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+#admin-payment-summary .card h2 {
+    font-size: 26px;
+    color: #222;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    #admin-payment-summary .card {
+        padding: 14px 8px;
+    }
+
+    #admin-payment-summary .card h2 {
+        font-size: 21px;
+    }
+}
+
+#admin-payment-summary .card:nth-child(1) {
+    border-left-color: #2865d8;
+}
+
+#admin-payment-summary .card:nth-child(2) {
+    border-left-color: #198754;
+}
+
+#admin-payment-summary .card:nth-child(3) {
+    border-left-color: #dc3545;
+}
+
+#admin-payment-summary .card:nth-child(4) {
+    border-left-color: #f0ad00;
+}
+ 
 </style>
 </head>
 
