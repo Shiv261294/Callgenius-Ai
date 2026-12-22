@@ -1832,7 +1832,16 @@ return {
 // REAL BUSINESS SEARCH
 
 async function searchLeads(){
+if(!currentUser){
+    alert("Please login first");
+    return;
+}
 
+if(!window.subscriptionActive){
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+}
     let city = document.getElementById("city").value.trim();
     let area = document.getElementById("area").value.trim();
     let category = document.getElementById("category").value;
@@ -1926,7 +1935,13 @@ alert("Please login first");
 return;
 
 }
+if(!window.subscriptionActive){
 
+alert("Your subscription has expired. Please upgrade your plan.");
+show("myPlans");
+return;
+
+}
 let phone=prompt("Enter Business Phone Number:");
 let website = prompt("Enter Business Website (Optional):") || "";
 let followUpDate = prompt("Follow-up Date (YYYY-MM-DD):") || "";
@@ -2030,6 +2045,12 @@ location.reload();
 async function loadWhatsAppHistory(){
 
 if(!currentUser) return;
+
+ if(!window.subscriptionActive){
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+ }
 
 let list=document.getElementById("wa-history-list");
 
@@ -2261,6 +2282,12 @@ renderWhatsAppHistory(filtered);
 async function loadLeads(){
 
 if(!currentUser) return;
+
+ if(!window.subscriptionActive){
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+ }
 
 document.getElementById("lead-message").innerText=
 "Loading Leads...";
@@ -2882,13 +2909,22 @@ alert("Follow-up status updated successfully");
 
 function callLead(i){
 
+if(!currentUser){
+    alert("Please login first");
+    return;
+}
+
+if(!window.subscriptionActive){
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+}
+
 let lead=leads[i];
- alert("Lead Phone: "+lead.phone);
 
 if(!lead || !lead.phone){
 
 alert("Phone number not available");
-
 return;
 
 }
@@ -2898,7 +2934,6 @@ let phone=lead.phone.replace(/[^0-9+]/g,"");
 if(phone.length<10){
 
 alert("Invalid phone number");
-
 return;
 
 }
@@ -2911,6 +2946,17 @@ window.location.href="tel:"+phone;
 
 }
 async function whatsappLead(i){
+
+if(!currentUser){
+    alert("Please login first");
+    return;
+}
+
+if(!window.subscriptionActive){
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+}
 
 let lead=leads[i];
 
