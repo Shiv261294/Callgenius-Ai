@@ -297,6 +297,13 @@ class="active">📊 Dashboard</button>
  
 <button onclick="show('settings',this)">
 ⚙️ Settings</button>
+
+<button id="adminSettingsBtn"
+onclick="show('adminSettings',this)"
+style="display:none;">
+🛠️ Admin Settings
+</button>
+ 
 <button onclick="logout()">
  
 🚪 Logout</button>
@@ -864,7 +871,8 @@ return;
 
 
 document.getElementById("admin-settings").style.display="block";
-
+document.getElementById("adminSettingsBtn").style.display="inline-block";
+ 
 const {data:settings,error} =
 await supabaseClient
 .from("app_settings")
