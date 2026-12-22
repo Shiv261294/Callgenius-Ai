@@ -856,6 +856,23 @@ Load Payment Dashboard
 </button>
 
 </div>
+  <div style="margin:15px 0;">
+    <label><b>Payment Status:</b></label>
+
+    <select id="payment-status-filter"
+        style="padding:10px; border-radius:6px;">
+
+        <option value="all">All Payments</option>
+        <option value="success">Successful Payments</option>
+        <option value="pending">Pending Payments</option>
+        <option value="failed">Failed Payments</option>
+
+    </select>
+
+    <button onclick="filterAdminPayments()">
+        🔍 Apply Status Filter
+    </button>
+  </div>
 <div id="admin-payment-list">
 Payment History not loaded.
 </div>
@@ -3807,6 +3824,7 @@ async function loadAdminPaymentDashboard() {
 
 const fromDate = document.getElementById("payment-from-date")?.value;
 const toDate = document.getElementById("payment-to-date")?.value;
+    const statusFilter = document.getElementById("payment-status-filter")?.value || "all";
 
 const records = allRecords.filter(p => {
     if (!p.created_at) return false;
@@ -3821,7 +3839,17 @@ const records = allRecords.filter(p => {
     if (fromDate && date < fromDate) return false;
     if (toDate && date > toDate) return false;
 
-    return true;
+const status = String(p.payment_status || "").toLowerCase();
+
+if (statusFilter === "failed" && !["failed", "failure"].includes(status)) {
+    return false;
+}
+
+if (statusFilter !== "all" && statusFilter !== "failed" && status !== statusFilter) {
+    return false;
+}
+
+return true;
 });
 
         const successful = records.filter(
