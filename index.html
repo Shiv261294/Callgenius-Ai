@@ -769,6 +769,22 @@ Activity History not loaded.
 <hr>
   
 <hr>
+
+<hr>
+
+<h3>💰 Payment & Revenue Dashboard</h3>
+
+<button onclick="loadAdminPaymentDashboard()">
+Load Payment Dashboard
+</button>
+
+<div id="admin-payment-summary"></div>
+
+<div id="admin-payment-list">
+Payment History not loaded.
+</div>
+
+<hr>
   
 <h3>💳 Manage Paid Plans</h3>
 
@@ -3644,6 +3660,130 @@ html += "</table></div>";
 box.innerHTML = html;
 message.innerText = "Total Activities: "+logs.length;
 
+}
+
+async function loadAdminPaymentDashboard() {
+    const summary = document.getElementById("admin-payment-summary");
+    const box = document.getElementById("admin-payment-list");
+
+    summary.innerHTML = "Loading payment summary...";
+    box.innerHTML = "Loading payment history...";
+
+    try {
+        // Customer email mapping
+        const { data: customerData, error: customerError } =
+            await supabaseClient.functions.invoke("admin-customers", {
+                body: {}
+            });
+
+        if (customerError || !customerData?.success) {
+            throw new Error("Customer details load nahi ho sake.");
+        }
+
+        const customerMap = new Map(
+            (customerData.customers || []).map(c => [
+                c.user_id,
+                c.email
+            ])
+        );
+
+        // Payment records
+        const { data: payments, error } = await supabaseClient
+            .from("payment_records")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(500);
+
+        if (error) throw error;
+
+        const records = payments || [];
+
+        const successful = records.filter(
+            p => String(p.payment_status || "").toLowerCase() === "success"
+        );
+
+        const pending = records.filter(
+            p => String(p.payment_status || "").toLowerCase() === "pending"
+        );
+
+        const failed = records.filter(
+            p => ["failed", "failure"].includes(
+                String(p.payment_status || "").toLowerCase()
+            )
+        );
+
+        const inrRevenue = successful
+            .filter(p => String(p.currency || "").toUpperCase() === "INR")
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+        summary.innerHTML = `
+            <div>
+                <h4>💰 Successful INR Revenue</h4>
+                <h2>₹${inrRevenue.toLocaleString("en-IN")}</h2>
+            </div>
+            <div>
+                <h4>✅ Successful Payments</h4>
+                <h2>${successful.length}</h2>
+            </div>
+            <div>
+                <h4>⏳ Pending Payments</h4>
+                <h2>${pending.length}</h2>
+            </div>
+            <div>
+                <h4>❌ Failed Payments</h4>
+                <h2>${failed.length}</h2>
+            </div>
+            <div>
+                <h4>📋 Total Payment Records</h4>
+                <h2>${records.length}</h2>
+            </div>
+        `;
+
+        if (records.length === 0) {
+            box.innerHTML = "Abhi koi payment record nahi hai.";
+            return;
+        }
+
+        box.innerHTML = `
+            <div style="overflow-x:auto;">
+                <table border="1" cellpadding="8" cellspacing="0"
+                    style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th>Customer Email</th>
+                            <th>Plan</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Razorpay Order ID</th>
+                            <th>Razorpay Payment ID</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${records.map(p => `
+                            <tr>
+                                <td>${escapeHTML(customerMap.get(p.user_id) || "-")}</td>
+                                <td>${escapeHTML(p.plan_code || "-")}</td>
+                                <td>${escapeHTML(String(p.amount ?? "-"))}
+                                    ${escapeHTML(p.currency || "")}</td>
+                                <td>${escapeHTML(p.payment_status || "-")}</td>
+                                <td>${escapeHTML(p.razorpay_order_id || "-")}</td>
+                                <td>${escapeHTML(p.razorpay_payment_id || "-")}</td>
+                                <td>${p.created_at
+                                    ? new Date(p.created_at).toLocaleString("en-IN")
+                                    : "-"}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+    } catch (err) {
+        console.error("Payment Dashboard Error:", err);
+        summary.innerHTML = "Payment summary load nahi hua.";
+        box.innerHTML = "Error: " + escapeHTML(err.message || "Unknown error");
+    }
 }
  
 </script>
