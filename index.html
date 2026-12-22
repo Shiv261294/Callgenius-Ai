@@ -936,6 +936,19 @@ Save Plan Changes
 </button>
 
 <p id="plans-message"></p>
+  <hr>
+
+<h3>👥 Admin Subscription Management</h3>
+
+<button onclick="loadAdminSubscriptions()">
+    🔄 Load All Subscriptions
+</button>
+
+<div id="admin-subscription-summary"></div>
+
+<div id="admin-subscription-list">
+    Subscription data not loaded.
+</div>
  </div><div class="card"><button onclick="logoutUser()">
 Logout
 </button></div></div>
@@ -4056,7 +4069,117 @@ function exportAdminPayments() {
 
     alert("Payment CSV Export Successful!");
 }
- 
+ async function loadAdminSubscriptions() {
+
+    const summary = document.getElementById("admin-subscription-summary");
+    const box = document.getElementById("admin-subscription-list");
+
+    summary.innerHTML = "Loading subscription summary...";
+    box.innerHTML = "Loading subscriptions...";
+
+    try {
+
+        // Load customer emails
+        const { data: customerData, error: customerError } =
+            await supabaseClient.functions.invoke("admin-customers", {
+                body: {}
+            });
+
+        if (customerError || !customerData?.success) {
+            throw new Error("Customer details load nahi ho sake.");
+        }
+
+        const customerMap = new Map(
+            (customerData.customers || []).map(c => [
+                c.user_id,
+                c.email
+            ])
+        );
+
+        // Load subscriptions
+        const { data: subscriptions, error } = await supabaseClient
+            .from("subscriptions")
+            .select("*")
+            .order("start_date", { ascending: false });
+
+        if (error) throw error;
+
+        const records = subscriptions || [];
+
+        const active = records.filter(s =>
+            s.payment_status?.toLowerCase() === "active" &&
+            s.expiry_date &&
+            new Date(s.expiry_date) > new Date()
+        );
+
+        const expired = records.filter(s =>
+            s.expiry_date &&
+            new Date(s.expiry_date) <= new Date()
+        );
+
+        summary.innerHTML = `
+            <div class="card">
+                <h4>📋 Total Subscriptions</h4>
+                <h2>${records.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>✅ Active Subscriptions</h4>
+                <h2>${active.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>⏰ Expired Subscriptions</h4>
+                <h2>${expired.length}</h2>
+            </div>
+        `;
+
+        if (records.length === 0) {
+            box.innerHTML = "No subscriptions available.";
+            return;
+        }
+
+        box.innerHTML = `
+            <div style="overflow-x:auto;">
+                <table border="1" cellpadding="8"
+                    style="width:100%; border-collapse:collapse;">
+
+                    <thead>
+                        <tr>
+                            <th>Customer Email</th>
+                            <th>Plan</th>
+                            <th>Start Date</th>
+                            <th>Expiry Date</th>
+                            <th>Payment Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${records.map(s => `
+                            <tr>
+                                <td>${escapeHTML(customerMap.get(s.user_id) || "-")}</td>
+                                <td>${escapeHTML(s.plan_name || "-")}</td>
+                                <td>${s.start_date ? new Date(s.start_date).toLocaleDateString("en-IN") : "-"}</td>
+                                <td>${s.expiry_date ? new Date(s.expiry_date).toLocaleDateString("en-IN") : "-"}</td>
+                                <td>${escapeHTML(s.payment_status || "-")}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+
+                </table>
+            </div>
+        `;
+
+    } catch (err) {
+
+        console.error("Admin Subscription Error:", err);
+
+        summary.innerHTML = "Subscription summary load nahi hua.";
+
+        box.innerHTML = "Error: " +
+            escapeHTML(err.message || "Unknown error");
+    }
+     }
 async function loadRevenueAnalytics() {
 
     const summary = document.getElementById("revenue-analytics-summary");
