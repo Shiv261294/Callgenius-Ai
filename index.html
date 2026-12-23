@@ -4479,8 +4479,13 @@ async function submitManualSubscription() {
         return;
     }
 
-    if (!confirm("Are you sure you want to apply this subscription change?")) {
-        return;
+    let confirmMessage = action === "cancel"
+    ? "चेतावनी! क्या आप इस ग्राहक की सदस्यता रद्द करना चाहते हैं?\n\nरद्द करने पर ग्राहक की Paid Access तुरंत बंद हो जाएगी।\n\nक्या आप निश्चित हैं?"
+    : "क्या आप इस सदस्यता में बदलाव करना चाहते हैं?";
+
+if (!confirm(confirmMessage)) {
+    return;
+}
     }
 
     message.innerHTML = "Processing subscription...";
