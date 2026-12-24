@@ -4418,7 +4418,61 @@ return true;
         const inrRevenue = successful
             .filter(p => String(p.currency || "").toUpperCase() === "INR")
             .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+     
+        // PAYTM QR PAYMENT REVENUE
 
+        const { data: qrPayments, error: qrError } = await supabaseClient
+            .from("qr_payment_requests")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (qrError) throw qrError;
+
+        const qrRecords = (qrPayments || []).filter(p => {
+
+            if (!p.created_at) return false;
+
+            const paymentDate = new Date(p.created_at);
+
+            const date = [
+                paymentDate.getFullYear(),
+                String(paymentDate.getMonth() + 1).padStart(2, "0"),
+                String(paymentDate.getDate()).padStart(2, "0")
+            ].join("-");
+
+            if (fromDate && date < fromDate) return false;
+            if (toDate && date > toDate) return false;
+
+            const email = String(
+                customerMap.get(p.user_id) || ""
+            ).toLowerCase();
+
+            if (emailSearch && !email.includes(emailSearch)) {
+                return false;
+            }
+
+            return true;
+        });
+
+        const qrApproved = qrRecords.filter(
+            p => p.status === "Approved"
+        );
+
+        const qrPending = qrRecords.filter(
+            p => p.status === "Pending"
+        );
+
+        const qrRejected = qrRecords.filter(
+            p => p.status === "Rejected"
+        );
+
+        const qrRevenue = qrApproved.reduce(
+            (sum, p) => sum + Number(p.amount || 0),
+            0
+        );
+
+        const combinedRevenue = inrRevenue + qrRevenue;
+     
         summary.innerHTML = `
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;">
 
@@ -4438,13 +4492,47 @@ return true;
         </div>
 
         <div class="card">
-            <h4>💰 Total Revenue</h4>
+            <h4>💰 Razorpay Revenue</h4>
             <h2>₹${inrRevenue.toLocaleString("en-IN")}</h2>
         </div>
 
     </div>
 `;
 
+     summary.innerHTML += `
+    <div style="margin-top:15px">
+        <h3>📲 Paytm QR Payment Summary</h3>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+
+            <div class="card">
+                <h4>💰 QR Revenue</h4>
+                <h2>₹${qrRevenue.toLocaleString("en-IN")}</h2>
+            </div>
+
+            <div class="card">
+                <h4>✅ Approved QR</h4>
+                <h2>${qrApproved.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>⏳ Pending QR</h4>
+                <h2>${qrPending.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>❌ Rejected QR</h4>
+                <h2>${qrRejected.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>🏦 Combined Revenue</h4>
+                <h2>₹${combinedRevenue.toLocaleString("en-IN")}</h2>
+            </div>
+
+        </div>
+    </div>
+`;
         if (records.length === 0) {
             box.innerHTML = "Abhi koi payment record nahi hai.";
             return;
