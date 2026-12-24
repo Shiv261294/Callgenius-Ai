@@ -3673,41 +3673,136 @@ async function makeCall() {
 
 // AI SALES SCRIPT
 
-function makeScript(){
+// AI ASSISTANT WITH PLAN RESTRICTION
 
-if(window.subscriptionActive !== true){
-alert("Your Subscription has expired. Please upgrade your plan.");
-show("myPlans");
-return;
-}
+async function makeScript() {
 
-let lang=document.getElementById("language").value;
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
 
-let product=document.getElementById("product").value.trim();
+    if (window.subscriptionActive !== true) {
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
 
-if(!product){
-alert("Enter your product or service");
-return;
-}
+    let lang = document.getElementById("language").value;
+    let product = document.getElementById("product").value.trim();
 
-let scripts={
+    if (!product) {
+        alert("Enter your product or service");
+        return;
+    }
 
-English:
-"Hello! I am calling to introduce our "+product+
-". Would you be interested in learning more?",
+    try {
 
-Hindi:
-"नमस्ते! मैं आपको "+product+
-" के बारे में जानकारी देने के लिए कॉल कर रहा हूँ। क्या आप इसके बारे में जानना चाहेंगे?",
+        // CHECK ADMIN
+        const { data: admin, error: adminError } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
 
-Marathi:
-"नमस्कार! मी आपल्याला "+product+
-" बद्दल माहिती देण्यासाठी फोन केला आहे. आपल्याला अधिक माहिती जाणून घ्यायला आवडेल का?"
+        if (adminError) throw adminError;
 
-};
+        let aiLevel = "advanced";
 
-document.getElementById("script").innerText=scripts[lang];
+        // CUSTOMER PLAN CHECK
+        if (!admin) {
 
+            const { data: subscription, error: subError } = await supabaseClient
+                .from("subscriptions")
+                .select("plan_name")
+                .eq("user_id", currentUser.id)
+                .in("payment_status", ["Success", "Trial", "Admin"])
+                .gt("expiry_date", new Date().toISOString())
+                .order("expiry_date", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (subError) throw subError;
+            if (!subscription) throw new Error("Active subscription not found.");
+
+            const { data: plan, error: planError } = await supabaseClient
+                .from("subscription_plans")
+                .select("plan_code")
+                .eq("plan_name", subscription.plan_name)
+                .single();
+
+            if (planError) throw planError;
+
+            const { data: features, error: featureError } = await supabaseClient
+                .from("plan_features")
+                .select("ai_assistant_enabled, ai_level")
+                .eq("plan_code", plan.plan_code)
+                .single();
+
+            if (featureError) throw featureError;
+
+            if (!features.ai_assistant_enabled) {
+                alert("AI Assistant is not available in your plan.");
+                return;
+            }
+
+            aiLevel = features.ai_level;
+        }
+
+        let scripts = {};
+
+        if (aiLevel === "basic") {
+
+            scripts = {
+                English:
+                    "Hello! I am calling to introduce our " + product +
+                    ". Would you be interested in learning more?",
+
+                Hindi:
+                    "नमस्ते! मैं आपको " + product +
+                    " के बारे में जानकारी देने के लिए कॉल कर रहा हूँ। क्या आप इसके बारे में जानना चाहेंगे?",
+
+                Marathi:
+                    "नमस्कार! मी आपल्याला " + product +
+                    " बद्दल माहिती देण्यासाठी फोन केला आहे. आपल्याला अधिक माहिती जाणून घ्यायला आवडेल का?"
+            };
+
+        } else {
+
+            scripts = {
+                English:
+                    "Hello! I hope you are doing well. " +
+                    "I am calling to introduce our " + product +
+                    ". It can help you get better value and solve your business needs. " +
+                    "May I take a minute to explain its benefits? " +
+                    "If you are interested, I would be happy to share more details and help you get started.",
+
+                Hindi:
+                    "नमस्ते! आशा है आप अच्छे होंगे। " +
+                    "मैं आपको हमारे " + product +
+                    " के बारे में बताना चाहता हूँ। यह आपकी जरूरतों को पूरा करने और बेहतर परिणाम पाने में मदद कर सकता है। " +
+                    "क्या मैं आपको इसके कुछ फायदे समझाने के लिए एक मिनट ले सकता हूँ? " +
+                    "यदि आपको यह उपयोगी लगे, तो मैं आपको आगे की जानकारी दे सकता हूँ।",
+
+                Marathi:
+                    "नमस्कार! आपण ठीक असाल अशी आशा आहे। " +
+                    "मी आपल्याला आमच्या " + product +
+                    " बद्दल माहिती देऊ इच्छितो। हे आपल्या गरजा पूर्ण करण्यासाठी आणि चांगले परिणाम मिळवण्यासाठी मदत करू शकते। " +
+                    "याचे काही फायदे समजावून सांगण्यासाठी मी आपला एक मिनिट वेळ घेऊ शकतो का? " +
+                    "आपल्याला आवडल्यास मी अधिक माहिती देऊ शकतो।"
+            };
+
+        }
+
+        document.getElementById("script").innerText =
+            scripts[lang] || scripts.English;
+
+    } catch (error) {
+
+        console.error("AI Assistant Error:", error);
+        alert("AI Assistant Error: " + error.message);
+
+    }
 }
 // CSV EXPORT
 
