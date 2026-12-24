@@ -1356,7 +1356,12 @@ html += `
 <h2>₹${plan.price}/month</h2>
 
 <button onclick="upgradePlan('${escapeHTML(plan.plan_code)}')">
-Upgrade Now
+Upgrade Now (Razorpay)
+</button>
+
+<button onclick="payByQR('${escapeHTML(plan.plan_code)}')"
+style="background:#28a745;color:white;margin-top:10px">
+Pay by Paytm QR
 </button>
 
 </div>
@@ -1467,6 +1472,114 @@ async function upgradePlan(planCode) {
     alert("Payment Error: " + message);
 
   }
+}
+
+// PAYTM QR PAYMENT
+
+async function payByQR(planCode) {
+
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    const { data: plan, error } = await supabaseClient
+        .from("subscription_plans")
+        .select("plan_code, plan_name, price, is_active")
+        .eq("plan_code", planCode)
+        .eq("is_active", true)
+        .single();
+
+    if (error || !plan) {
+        alert("Plan not available");
+        return;
+    }
+
+    const modal = document.createElement("div");
+
+    modal.style.cssText = `
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,0.85);
+        z-index:99999;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:15px;
+    `;
+
+    modal.innerHTML = `
+        <div style="background:white;color:black;padding:20px;
+        border-radius:12px;width:100%;max-width:350px;text-align:center">
+
+            <h2>Paytm QR Payment</h2>
+
+            <h2>₹${Number(plan.price).toFixed(2)}</h2>
+
+            <img src="./paytm-qr.png"
+            style="width:230px;max-width:100%;height:auto">
+
+            <p>Scan QR and complete payment.</p>
+
+            <input id="qr-utr-input"
+            placeholder="Enter UTR Number"
+            style="width:100%;padding:12px;box-sizing:border-box">
+
+            <button id="qr-submit-btn"
+            style="width:100%;padding:12px;margin-top:12px;
+            background:#28a745;color:white;border:0;border-radius:6px">
+            Submit Payment
+            </button>
+
+            <button id="qr-close-btn"
+            style="margin-top:10px;padding:10px">
+            Close
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector("#qr-close-btn").onclick = () => {
+        modal.remove();
+    };
+
+    modal.querySelector("#qr-submit-btn").onclick = async () => {
+
+        const utr = modal.querySelector("#qr-utr-input").value.trim();
+
+        if (!utr) {
+            alert("Please enter UTR Number");
+            return;
+        }
+
+        const btn = modal.querySelector("#qr-submit-btn");
+        btn.disabled = true;
+        btn.innerText = "Submitting...";
+
+        const { error: submitError } = await supabaseClient
+            .from("qr_payment_requests")
+            .insert({
+                user_id: currentUser.id,
+                plan_code: plan.plan_code,
+                amount: plan.price,
+                utr: utr,
+                status: "Pending"
+            });
+
+        if (submitError) {
+            alert("Error: " + submitError.message);
+            btn.disabled = false;
+            btn.innerText = "Submit Payment";
+            return;
+        }
+
+        alert("Payment request submitted. Admin will verify it.");
+
+        modal.remove();
+        location.reload();
+    };
 }
  
 // GLOBAL VARIABLES
