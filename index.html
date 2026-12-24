@@ -2394,111 +2394,157 @@ let query = category
 
 // ADD LEAD
 
-async function addLead(name,category,city){
+async function addLead(name, category, city) {
 
-if(!currentUser){
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
 
-alert("Please login first");
-return;
+    if (!window.subscriptionActive) {
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
 
+    try {
+
+        // CHECK ADMIN
+        const { data: admin } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        // GET ACTIVE SUBSCRIPTION
+        const { data: subscription, error: subError } = await supabaseClient
+            .from("subscriptions")
+            .select("plan_name")
+            .eq("user_id", currentUser.id)
+            .in("payment_status", ["Success", "Trial", "Admin"])
+            .gt("expiry_date", new Date().toISOString())
+            .order("expiry_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (subError) throw subError;
+
+        if (!admin && !subscription) {
+            alert("Active subscription not found.");
+            return;
+        }
+
+        // CHECK DUPLICATE
+        const { data: existing, error: checkError } = await supabaseClient
+            .from("leads")
+            .select("id")
+            .eq("user_id", currentUser.id)
+            .eq("business_name", name)
+            .eq("city", city);
+
+        if (checkError) throw checkError;
+
+        if (existing && existing.length > 0) {
+            alert("Lead already added");
+            return;
+        }
+
+        // MONTHLY LEAD LIMIT
+        if (!admin) {
+
+            const planCode = subscription.plan_name.toLowerCase();
+
+            const { data: features, error: featureError } = await supabaseClient
+                .from("plan_features")
+                .select("find_leads_enabled, monthly_lead_limit")
+                .eq("plan_code", planCode)
+                .single();
+
+            if (featureError) throw featureError;
+
+            if (!features.find_leads_enabled) {
+                alert("Find Leads is not available in your plan.");
+                return;
+            }
+
+            if (features.monthly_lead_limit !== -1) {
+
+                const now = new Date();
+
+                const monthStart = new Date(
+                    now.getFullYear(),
+                    now.getMonth(),
+                    1
+                );
+
+                const { count, error: countError } = await supabaseClient
+                    .from("leads")
+                    .select("id", { count: "exact", head: true })
+                    .eq("user_id", currentUser.id)
+                    .gte("created_at", monthStart.toISOString());
+
+                if (countError) throw countError;
+
+                if (count >= features.monthly_lead_limit) {
+                    alert(
+                        "Monthly Lead Limit Reached: " +
+                        features.monthly_lead_limit +
+                        ". Please upgrade your plan."
+                    );
+                    return;
+                }
+            }
+        }
+
+        // COLLECT LEAD DETAILS
+        let phone = prompt("Enter Business Phone Number:");
+
+        if (phone === null) return;
+
+        phone = phone.trim();
+
+        if (!phone) {
+            alert("Phone number is required");
+            return;
+        }
+
+        let website = prompt("Enter Business Website (Optional):") || "";
+        let followUpDate = prompt("Follow-up Date (YYYY-MM-DD):") || "";
+        let followUpTime = prompt("Follow-up Time (HH:MM):") || "";
+        let followUpNote = prompt("Follow-up Note (Optional):") || "";
+        let email = prompt("Enter Business Email (Optional):") || "";
+
+        // SAVE LEAD
+        const { error } = await supabaseClient
+            .from("leads")
+            .insert([{
+                user_id: currentUser.id,
+                business_name: name,
+                category: category,
+                city: city,
+                phone: phone,
+                website: website,
+                email: email,
+                follow_up_date: followUpDate || null,
+                follow_up_time: followUpTime || null,
+                follow_up_note: followUpNote,
+                follow_up_status: "Pending",
+                status: "New"
+            }]);
+
+        if (error) throw error;
+
+        alert("Lead added successfully");
+
+        await loadLeads();
+
+    } catch (error) {
+
+        console.error("Add Lead Error:", error);
+        alert("Error: " + error.message);
+
+    }
 }
-if(!window.subscriptionActive){
-
-const popup=document.createElement("div");
-
-popup.innerText="Your Subscription has expired. Please upgrade your plan.";
-
-popup.style.cssText="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#222; color:white; padding:20px 25px; border-radius:10px; font-size:16px; font-weight:600; text-align:center; z-index:999999; box-shadow:0 4px 15px rgba(0,0,0,0.3);";
-
-document.body.appendChild(popup);
-
-setTimeout(()=>{
-popup.remove();
-show("myPlans");
-},2500);
-
-return;
-
-}
-let phone=prompt("Enter Business Phone Number:");
-let website = prompt("Enter Business Website (Optional):") || "";
-let followUpDate = prompt("Follow-up Date (YYYY-MM-DD):") || "";
-
-let followUpTime = prompt("Follow-up Time (HH:MM):") || "";
-
-let followUpNote = prompt("Follow-up Note (Optional):") || "";
-let email = prompt("Enter Business Email (Optional):") || "";
-if(phone===null) return;
-
-phone=phone.trim();
-
-if(!phone){
-
-alert("Phone number is required");
-return;
-
-}
-
-const {data:existing,error:checkError}=await supabaseClient
-
-.from("leads")
-
-.select("id")
-
-.eq("user_id",currentUser.id)
-
-.eq("business_name",name)
-
-.eq("city",city);
-
-if(checkError){
-
-alert(checkError.message);
-return;
-
-}
-
-if(existing && existing.length>0){
-
-alert("Lead already added");
-return;
-
-}
-
-const {error}=await supabaseClient
-
-.from("leads")
-
-.insert([{
-
-user_id:currentUser.id,
-business_name:name,
-category:category,
-city:city,
-phone:phone,
-website:website,
-email:email,
-follow_up_date:followUpDate || null,
-follow_up_time:followUpTime || null,
-follow_up_note:followUpNote,
-follow_up_status:"Pending",
-status:"New"
-
-}]);
-
-if(error){
-
-alert(error.message);
-return;
-
-}
-
-alert("Lead added successfully");
-
-await loadLeads();
-
-}
-
 // LOGOUT
 
 async function logout(){
