@@ -3754,82 +3754,95 @@ window.campaignName="";
 window.campaignMessage="";
 
 
-async function startWhatsAppCampaign(){
+// START WHATSAPP CAMPAIGN WITH PLAN LIMIT
 
-let name=document.getElementById("campaign-name").value.trim();
+async function startWhatsAppCampaign() {
 
-let status=document.getElementById("campaign-status").value;
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
 
-let message=document.getElementById("campaign-message").value.trim();
+    if (!window.subscriptionActive) {
+        alert("Your subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
 
-if(!name || !message){
-alert("Campaign Name and Message Required");
-return;
-}
+    let name = document.getElementById("campaign-name").value.trim();
+    let status = document.getElementById("campaign-status").value;
+    let message = document.getElementById("campaign-message").value.trim();
 
-let selected=leads.filter(x=>{
+    if (!name || !message) {
+        alert("Campaign Name and Message Required");
+        return;
+    }
 
-if(status==="all") return true;
+    let selected = leads.filter(x => {
+        if (status === "all") return true;
+        return (x.status || "").toLowerCase() === status;
+    });
 
-return (x.status || "").toLowerCase()===status;
+    if (selected.length === 0) {
+        alert("No Leads Found");
+        return;
+    }
 
-});
+    window.campaignLeads = selected.filter(x => x.phone);
 
-if(selected.length===0){
-alert("No Leads Found");
-return;
-}
+    if (window.campaignLeads.length === 0) {
+        alert("No Leads with Phone Number");
+        return;
+    }
 
-window.campaignLeads=selected.filter(x=>x.phone);
+    try {
 
-window.campaignIndex=0;
-window.campaignPaused=false;
+        // CHECK PLAN AND SAVE CAMPAIGN
 
+        const { data: campaignData, error: campaignError } =
+            await supabaseClient.rpc(
+                "start_whatsapp_campaign_with_limit",
+                {
+                    p_campaign_name: name,
+                    p_total_leads: window.campaignLeads.length,
+                    p_campaign_message: message,
+                    p_leads_data: window.campaignLeads
+                }
+            );
 
-let pauseBtn=document.getElementById("campaign-pause");
+        if (campaignError) {
+            alert(campaignError.message);
+            return;
+        }
 
-pauseBtn.innerText="⏸️ Pause Campaign";
+        window.campaignRecordId = campaignData.id;
+        window.campaignIndex = 0;
+        window.campaignPaused = false;
 
-pauseBtn.onclick=pauseWhatsAppCampaign;
- 
-window.campaignName=name;
-window.campaignMessage=message;
+        window.campaignName = name;
+        window.campaignMessage = message;
 
-if(window.campaignLeads.length===0){
-alert("No Leads with Phone Number");
-return;
-}
+        let pauseBtn = document.getElementById("campaign-pause");
 
-document.getElementById("campaign-progress").innerText=
-"Campaign: "+name+
-"\nTotal Leads: "+window.campaignLeads.length+
-"\nReady to Start";
+        pauseBtn.innerText = "⏸️ Pause Campaign";
+        pauseBtn.onclick = pauseWhatsAppCampaign;
 
-document.getElementById("campaign-next").style.display="block";
- document.getElementById("campaign-pause").style.display="block";
-const {data:campaignData,error:campaignError}=await supabaseClient
-.from("whatsapp_campaigns")
-.insert({
-user_id:currentUser.id,
-campaign_name:window.campaignName,
-total_leads:window.campaignLeads.length,
-processed:0,
-status:"Started",
-campaign_message:window.campaignMessage,
-leads_data:window.campaignLeads
-})
-.select()
-.single();
+        document.getElementById("campaign-progress").innerText =
+            "Campaign: " + name +
+            "\nTotal Leads: " + window.campaignLeads.length +
+            "\nReady to Start";
 
-if(campaignError){
-alert("Campaign Save Error: "+campaignError.message);
-return;
-}
-console.log("Campaign ID:",window.campaignRecordId);
-console.log("Saved Campaign ID:",campaignData.id);
-window.campaignRecordId=campaignData.id;
-alert("Campaign Started Successfully!");
+        document.getElementById("campaign-next").style.display = "block";
+        document.getElementById("campaign-pause").style.display = "block";
 
+        alert("Campaign Started Successfully!");
+
+    } catch (error) {
+
+        console.error("Campaign Error:", error);
+        alert("Campaign Error: " + error.message);
+
+    }
 }
 
 
