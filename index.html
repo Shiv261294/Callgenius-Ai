@@ -2011,12 +2011,30 @@ const campaignUsage = Number(usage.campaigns || 0);
 
         function usageText(enabled, used, limit) {
 
-            if (!enabled) return "Not Available";
+    if (!enabled) {
+        return "Not Available";
+    }
 
-            if (limit === -1) return used + " / Unlimited";
+    if (limit === -1) {
+        return used + " / Unlimited";
+    }
 
-            return used + " / " + limit;
-        }
+    if (limit === 0) {
+        return used + " / 0 (Limit Reached)";
+    }
+
+    const percentage = Math.floor((used / limit) * 100);
+
+    if (percentage >= 100) {
+        return used + " / " + limit + " 🔴 Limit Reached";
+    }
+
+    if (percentage >= 80) {
+        return used + " / " + limit + " ⚠️ Warning: " + percentage + "% Used";
+    }
+
+    return used + " / " + limit + " (" + percentage + "% Used)";
+}
 
         box.innerHTML = `
 
