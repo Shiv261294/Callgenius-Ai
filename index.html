@@ -1978,36 +1978,20 @@ async function loadMonthlyUsage() {
             1
         ).toISOString();
 
-        // GET MONTHLY USAGE
-        const [leadsResult, callsResult, campaignsResult] = await Promise.all([
+        // GET MONTHLY USAGE SECURELY
 
-            supabaseClient
-                .from("leads")
-                .select("id", { count: "exact", head: true })
-                .eq("user_id", currentUser.id)
-                .gte("created_at", monthStart),
+const { data: usage, error: usageError } =
+    await supabaseClient.rpc("get_my_monthly_usage");
 
-            supabaseClient
-                .from("call_usage_events")
-                .select("id", { count: "exact", head: true })
-                .eq("user_id", currentUser.id)
-                .gte("created_at", monthStart),
+if (usageError) {
+    throw new Error(
+        usageError.message || JSON.stringify(usageError)
+    );
+}
 
-            supabaseClient
-                .from("whatsapp_campaigns")
-                .select("id", { count: "exact", head: true })
-                .eq("user_id", currentUser.id)
-                .gte("created_at", monthStart)
-
-        ]);
-
-        if (leadsResult.error) throw leadsResult.error;
-        if (callsResult.error) throw callsResult.error;
-        if (campaignsResult.error) throw campaignsResult.error;
-
-        const leadUsage = leadsResult.count || 0;
-        const callUsage = callsResult.count || 0;
-        const campaignUsage = campaignsResult.count || 0;
+const leadUsage = Number(usage.leads || 0);
+const callUsage = Number(usage.calls || 0);
+const campaignUsage = Number(usage.campaigns || 0);
 
         function usageText(enabled, used, limit) {
 
