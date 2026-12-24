@@ -1019,6 +1019,18 @@ Save Plan Changes
 </div>
   <hr>
 
+<hr>
+
+<h3>⚙️ Plan Feature Management</h3>
+
+<div id="admin-plan-features">
+    Loading Plan Features...
+</div>
+
+<button onclick="loadPlanFeatures()">
+    🔄 Load Plan Features
+</button>
+ 
 <h3>💳 Paytm QR Payment Requests</h3>
 
 <button onclick="loadQRPaymentRequests()">
@@ -1715,6 +1727,168 @@ async function rejectQRPayment(requestId) {
     alert(data);
 
     loadQRPaymentRequests();
+}
+
+// PLAN FEATURE MANAGEMENT
+
+async function loadPlanFeatures() {
+
+    const box = document.getElementById("admin-plan-features");
+
+    box.innerHTML = "Loading...";
+
+    const { data, error } = await supabaseClient
+        .from("plan_features")
+        .select("*")
+        .order("monthly_lead_limit");
+
+    if (error) {
+        box.innerHTML = "Error: " + escapeHTML(error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        box.innerHTML = "No plan features found.";
+        return;
+    }
+
+    let html = "";
+
+    data.forEach(plan => {
+
+        html += `
+        <div class="card" style="padding:15px;margin:15px 0;border:1px solid #ccc">
+
+            <h3>${escapeHTML(plan.plan_code.toUpperCase())}</h3>
+
+            <label>
+                <input type="checkbox" id="pf-find-${plan.plan_code}"
+                ${plan.find_leads_enabled ? "checked" : ""}>
+                Find Leads Enabled
+            </label>
+
+            <p>Monthly Lead Limit (-1 = Unlimited)</p>
+            <input type="number" id="pf-leads-${plan.plan_code}"
+            value="${plan.monthly_lead_limit}">
+
+            <hr>
+
+            <label>
+                <input type="checkbox" id="pf-calling-${plan.plan_code}"
+                ${plan.smart_calling_enabled ? "checked" : ""}>
+                Smart Calling Enabled
+            </label>
+
+            <p>Monthly Call Limit (-1 = Unlimited)</p>
+            <input type="number" id="pf-calls-${plan.plan_code}"
+            value="${plan.monthly_call_limit}">
+
+            <hr>
+
+            <label>
+                <input type="checkbox" id="pf-history-${plan.plan_code}"
+                ${plan.whatsapp_history_enabled ? "checked" : ""}>
+                WhatsApp History Enabled
+            </label>
+
+            <br><br>
+
+            <label>
+                <input type="checkbox" id="pf-campaign-${plan.plan_code}"
+                ${plan.whatsapp_campaign_enabled ? "checked" : ""}>
+                WhatsApp Campaign Enabled
+            </label>
+
+            <p>Monthly Campaign Limit (-1 = Unlimited)</p>
+            <input type="number" id="pf-campaign-limit-${plan.plan_code}"
+            value="${plan.monthly_campaign_limit}">
+
+            <hr>
+
+            <label>
+                <input type="checkbox" id="pf-ai-${plan.plan_code}"
+                ${plan.ai_assistant_enabled ? "checked" : ""}>
+                AI Assistant Enabled
+            </label>
+
+            <p>AI Level</p>
+
+            <select id="pf-ai-level-${plan.plan_code}">
+                <option value="basic"
+                ${plan.ai_level === "basic" ? "selected" : ""}>
+                Basic
+                </option>
+
+                <option value="advanced"
+                ${plan.ai_level === "advanced" ? "selected" : ""}>
+                Advanced
+                </option>
+            </select>
+
+            <br><br>
+
+            <button onclick="savePlanFeatures('${plan.plan_code}')">
+                💾 Save ${escapeHTML(plan.plan_code)} Settings
+            </button>
+
+        </div>
+        `;
+    });
+
+    box.innerHTML = html;
+}
+
+
+// SAVE PLAN FEATURES
+
+async function savePlanFeatures(planCode) {
+
+    const getValue = id =>
+        document.getElementById(id);
+
+    const leads = Number(getValue(`pf-leads-${planCode}`).value);
+    const calls = Number(getValue(`pf-calls-${planCode}`).value);
+    const campaigns = Number(getValue(`pf-campaign-limit-${planCode}`).value);
+
+    if (![leads, calls, campaigns].every(
+        value => Number.isInteger(value) && value >= -1
+    )) {
+        alert("Please enter valid limits. Minimum value is -1.");
+        return;
+    }
+
+    const features = {
+        find_leads_enabled: getValue(`pf-find-${planCode}`).checked,
+        monthly_lead_limit: leads,
+
+        smart_calling_enabled: getValue(`pf-calling-${planCode}`).checked,
+        monthly_call_limit: calls,
+
+        whatsapp_history_enabled: getValue(`pf-history-${planCode}`).checked,
+
+        whatsapp_campaign_enabled: getValue(`pf-campaign-${planCode}`).checked,
+        monthly_campaign_limit: campaigns,
+
+        ai_assistant_enabled: getValue(`pf-ai-${planCode}`).checked,
+        ai_level: getValue(`pf-ai-level-${planCode}`).value
+    };
+
+    const { data, error } = await supabaseClient.rpc(
+        "update_plan_features",
+        {
+            p_plan_code: planCode,
+            p_features: features
+        }
+    );
+
+    if (error) {
+        alert("Save Error: " + error.message);
+        return;
+    }
+
+    alert(data);
+
+    loadPlanFeatures();
 }
  
 // GLOBAL VARIABLES
