@@ -4533,45 +4533,100 @@ return true;
         </div>
     </div>
 `;
-        if (records.length === 0) {
-            box.innerHTML = "Abhi koi payment record nahi hai.";
-            return;
-        }
+        // RAZORPAY PAYMENT HISTORY
 
-        box.innerHTML = `
-            <div style="overflow-x:auto;">
-                <table border="1" cellpadding="8" cellspacing="0"
-                    style="width:100%; border-collapse:collapse;">
-                    <thead>
+if (records.length === 0) {
+    box.innerHTML = "Abhi koi Razorpay payment record nahi hai.";
+} else {
+
+    box.innerHTML = `
+        <h3>💳 Razorpay Payment History</h3>
+
+        <div style="overflow-x:auto;">
+            <table border="1" cellpadding="8" cellspacing="0"
+                style="width:100%;border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th>Customer Email</th>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Razorpay Order ID</th>
+                        <th>Razorpay Payment ID</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${records.map(p => `
                         <tr>
-                            <th>Customer Email</th>
-                            <th>Plan</th>
-                            <th>Amount</th>
-                            <th>Status</th>
-                            <th>Razorpay Order ID</th>
-                            <th>Razorpay Payment ID</th>
-                            <th>Date</th>
+                            <td>${escapeHTML(customerMap.get(p.user_id) || "-")}</td>
+                            <td>${escapeHTML(p.plan_code || "-")}</td>
+                            <td>${escapeHTML(String(p.amount ?? "-"))} ${escapeHTML(p.currency || "")}</td>
+                            <td>${escapeHTML(p.payment_status || "-")}</td>
+                            <td>${escapeHTML(p.razorpay_order_id || "-")}</td>
+                            <td>${escapeHTML(p.razorpay_payment_id || "-")}</td>
+                            <td>${p.created_at ? new Date(p.created_at).toLocaleString("en-IN") : "-"}</td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        ${records.map(p => `
-                            <tr>
-                                <td>${escapeHTML(customerMap.get(p.user_id) || "-")}</td>
-                                <td>${escapeHTML(p.plan_code || "-")}</td>
-                                <td>${escapeHTML(String(p.amount ?? "-"))}
-                                    ${escapeHTML(p.currency || "")}</td>
-                                <td>${escapeHTML(p.payment_status || "-")}</td>
-                                <td>${escapeHTML(p.razorpay_order_id || "-")}</td>
-                                <td>${escapeHTML(p.razorpay_payment_id || "-")}</td>
-                                <td>${p.created_at
-                                    ? new Date(p.created_at).toLocaleString("en-IN")
-                                    : "-"}</td>
-                            </tr>
-                        `).join("")}
-                    </tbody>
-                </table>
-            </div>
-        `;
+                    `).join("")}
+                </tbody>
+
+            </table>
+        </div>
+    `;
+}
+
+
+// PAYTM QR PAYMENT HISTORY
+
+box.innerHTML += `
+    <h3 style="margin-top:25px;">📲 Paytm QR Payment History</h3>
+
+    ${qrRecords.length === 0 ? `
+        <p>No Paytm QR payments found.</p>
+    ` : `
+        <div style="overflow-x:auto;">
+            <table border="1" cellpadding="8" cellspacing="0"
+                style="width:100%;border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th>Customer Email</th>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>UTR</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Admin Note</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${qrRecords.map(p => `
+                        <tr>
+                            <td>${escapeHTML(customerMap.get(p.user_id) || "-")}</td>
+                            <td>${escapeHTML(p.plan_code || "-")}</td>
+                            <td>₹${Number(p.amount || 0).toLocaleString("en-IN")}</td>
+                            <td>${escapeHTML(p.utr || "-")}</td>
+                            <td>${escapeHTML(p.status || "-")}</td>
+                            <td>${p.created_at ? new Date(p.created_at).toLocaleString("en-IN") : "-"}</td>
+                            <td>${escapeHTML(p.admin_note || "-")}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+
+            </table>
+        </div>
+    `}
+`;
+
+} catch (err) {
+    console.error("Payment Dashboard Error:", err);
+    summary.innerHTML = "Payment summary load nahi hua.";
+    box.innerHTML = "Error: " + escapeHTML(err.message || "Unknown error");
+}
+}
 
     } catch (err) {
         console.error("Payment Dashboard Error:", err);
