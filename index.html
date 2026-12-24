@@ -3627,29 +3627,47 @@ let url="https://wa.me/"+phone+
 window.location.href=url;
 
 }
-// MANUAL CALL
 
-function makeCall(){
+ 
+// SMART CALLING WITH PLAN LIMIT
 
-if(window.subscriptionActive !== true){
-alert("Your Subscription has expired. Please upgrade your plan.");
-show("myPlans");
-return;
-}
+async function makeCall() {
 
-let phone=document.getElementById("phone").value.trim();
+    if (window.subscriptionActive !== true) {
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
 
-if(!/^[0-9+ ]{10,15}$/.test(phone)){
-alert("Enter a valid phone number");
-return;
-}
+    let phone = document.getElementById("phone").value.trim();
 
-calls++;
+    if (!/^[0-9+ ]{10,15}$/.test(phone)) {
+        alert("Enter a valid phone number");
+        return;
+    }
 
-update();
+    try {
 
-window.location.href="tel:"+phone.replace(/ /g,"");
+        const { data, error } = await supabaseClient.rpc(
+            "start_call_with_limit"
+        );
 
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        calls++;
+
+        update();
+
+        window.location.href = "tel:" + phone.replace(/ /g, "");
+
+    } catch (error) {
+
+        alert("Calling Error: " + error.message);
+
+    }
 }
 
 
