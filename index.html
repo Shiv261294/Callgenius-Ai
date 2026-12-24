@@ -4618,7 +4618,7 @@ box.innerHTML += `
 
             </table>
         </div>
-    `}
+        `}
 `;
 
 } catch (err) {
@@ -4628,12 +4628,6 @@ box.innerHTML += `
 }
 }
 
-    } catch (err) {
-        console.error("Payment Dashboard Error:", err);
-        summary.innerHTML = "Payment summary load nahi hua.";
-        box.innerHTML = "Error: " + escapeHTML(err.message || "Unknown error");
-    }
-}
 function filterAdminPayments() {
     loadAdminPaymentDashboard();
 }
