@@ -194,6 +194,134 @@ color:#788398;
 #admin-payment-summary .card:nth-child(4) {
     border-left-color: #f0ad00;
 }
+
+/* CALLGENIUS LOGIN DESIGN */
+
+body {
+    background: linear-gradient(
+        120deg,
+        #0755ed,
+        #101b85,
+        #5614e8
+    );
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 0 !important;
+    margin: 0;
+    background: transparent !important;
+}
+
+header img {
+    width: 100%;
+    display: block;
+    height: auto;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 6%;
+    box-sizing: border-box;
+    margin: -5px auto 35px;
+}
+
+.login-card {
+    background: #ffffff;
+    border-radius: 35px;
+    padding: 35px 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    text-align: center;
+}
+
+.login-card h2 {
+    color: #101c50;
+    font-size: 32px;
+    margin: 5px 0 35px;
+}
+
+.login-input {
+    display: flex;
+    align-items: center;
+    border: 2px solid #d5d8e1;
+    border-radius: 18px;
+    padding: 8px 15px;
+    margin-bottom: 25px;
+    background: #ffffff;
+}
+
+.login-input span {
+    font-size: 27px;
+    margin-right: 15px;
+}
+
+.login-input input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 20px;
+    padding: 12px 0;
+    background: transparent;
+    color: #17234b;
+}
+
+.login-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.login-buttons button,
+.forgot-button {
+    background: linear-gradient(
+        120deg,
+        #1675ff,
+        #073edc
+    );
+    color: white;
+    border: none;
+    border-radius: 18px;
+    padding: 18px 10px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-buttons button {
+    width: 50%;
+}
+
+.forgot-button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+#auth-message {
+    color: #17234b;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+@media(max-width:480px) {
+
+    .login-card {
+        padding: 28px 18px;
+    }
+
+    .login-card h2 {
+        font-size: 27px;
+    }
+
+    .login-input input {
+        font-size: 17px;
+    }
+
+    .login-buttons button,
+    .forgot-button {
+        font-size: 17px;
+    }
+}
  
 </style>
 </head>
@@ -220,28 +348,44 @@ color:#788398;
 
 <!-- LOGIN -->
 
-<div id="auth-box" class="container">
+<div id="auth-box" class="container login-container">
 
-<div class="card">
+    <div class="card login-card">
 
-<h2>CallGenius AI Login</h2>
+        <h2>CallGenius AI Login</h2>
 
-<input id="email" type="email"
-placeholder="Enter Email">
+        <div class="login-input">
+            <span>✉️</span>
+            <input id="email" type="email"
+            placeholder="Enter Email">
+        </div>
 
-<input id="password" type="password"
-placeholder="Enter Password">
+        <div class="login-input">
+            <span>🔒</span>
+            <input id="password" type="password"
+            placeholder="Enter Password">
+        </div>
 
-<button onclick="signupUser()">Sign Up</button>
+        <div class="login-buttons">
 
-<button onclick="loginUser()">Login</button>
- 
+            <button onclick="signupUser()">
+                ♟ Sign Up
+            </button>
 
- <button onclick="resetPassword()">Forgot Password?</button>   
+            <button onclick="loginUser()">
+                ⇥ Login
+            </button>
 
-<p id="auth-message"></p>
+        </div>
 
-</div>
+        <button class="forgot-button"
+        onclick="resetPassword()">
+            🔒 Forgot Password?
+        </button>
+
+        <p id="auth-message"></p>
+
+    </div>
 </div>
 
 <!-- APP -->
