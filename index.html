@@ -4326,6 +4326,7 @@ message.innerText = "Total Activities: "+logs.length;
 
 }
 let adminPaymentExportRecords = [];
+ let adminQRPaymentExportRecords = [];
 async function loadAdminPaymentDashboard() {
     const summary = document.getElementById("admin-payment-summary");
     const box = document.getElementById("admin-payment-list");
@@ -4453,7 +4454,10 @@ return true;
 
             return true;
         });
-
+adminQRPaymentExportRecords = qrRecords.map(p => ({
+    ...p,
+    customer_email: customerMap.get(p.user_id) || "-"
+}));
         const qrApproved = qrRecords.filter(
             p => p.status === "Approved"
         );
@@ -4646,14 +4650,16 @@ function resetPaymentEmailSearch() {
 
 function exportAdminPayments() {
 
-    const records = adminPaymentExportRecords || [];
+    const razorpayRecords = adminPaymentExportRecords || [];
+    const qrRecords = adminQRPaymentExportRecords || [];
 
-    if (records.length === 0) {
+    if (razorpayRecords.length === 0 && qrRecords.length === 0) {
         alert("Export karne ke liye koi payment record nahi hai.");
         return;
     }
 
     const headers = [
+        "Payment Method",
         "Customer Email",
         "Plan",
         "Amount",
@@ -4661,10 +4667,13 @@ function exportAdminPayments() {
         "Payment Status",
         "Razorpay Order ID",
         "Razorpay Payment ID",
+        "UTR",
+        "Admin Note",
         "Date"
     ];
 
-    const rows = records.map(p => [
+    const razorpayRows = razorpayRecords.map(p => [
+        "Razorpay",
         p.customer_email || "-",
         p.plan_code || "-",
         p.amount || 0,
@@ -4672,12 +4681,29 @@ function exportAdminPayments() {
         p.payment_status || "-",
         p.razorpay_order_id || "-",
         p.razorpay_payment_id || "-",
+        "-",
+        "-",
+        p.created_at || "-"
+    ]);
+
+    const qrRows = qrRecords.map(p => [
+        "Paytm QR",
+        p.customer_email || "-",
+        p.plan_code || "-",
+        p.amount || 0,
+        "INR",
+        p.status || "-",
+        "-",
+        "-",
+        p.utr || "-",
+        p.admin_note || "-",
         p.created_at || "-"
     ]);
 
     const csvContent = [
         headers,
-        ...rows
+        ...razorpayRows,
+        ...qrRows
     ].map(row =>
         row.map(value =>
             `"${String(value).replace(/"/g, '""')}"`
@@ -4693,7 +4719,7 @@ function exportAdminPayments() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "CallGenius_Payment_Records.csv";
+    link.download = "CallGenius_All_Payment_Records.csv";
 
     document.body.appendChild(link);
     link.click();
