@@ -2364,81 +2364,55 @@ document.getElementById("auth-box").style.display="block";
 
 // MENU
 
-function show(id,btn,skipLoad){
+function show(id, btn, skipLoad) {
 
-if(window.subscriptionActive === false && id !== "myPlans"){
-
-alert("Your Subscription has expired. Please upgrade your plan.");
-
-id = "myPlans";
-btn = null;
-
+if (window.subscriptionActive === false && id !== "myPlans") {
+    alert("Your Subscription has expired. Please upgrade your plan.");
+    id = "myPlans";
+    btn = null;
 }
 
-document.querySelectorAll(".section").forEach(x=>{
-x.classList.remove("active");
+document.querySelectorAll(".section").forEach(x => {
+    x.classList.remove("active");
 });
 
 const target = document.getElementById(id);
 
-if(!target) return;
+if (!target) return;
 
 target.classList.add("active");
 
-document.querySelectorAll(".menu button").forEach(x=>{
-x.classList.remove("active");
+document.querySelectorAll(".menu button").forEach(x => {
+    x.classList.remove("active");
 });
 
-if(btn){
-btn.classList.add("active");
+if (btn) {
+    btn.classList.add("active");
 }
 
-if(id==="myLeads" && !skipLoad){
-loadLeads();
+if (id === "myLeads" && !skipLoad) {
+    loadLeads();
 }
 
-if(id==="whatsappHistory"){
-loadWhatsAppHistory();
+if (id === "whatsappHistory") {
+    loadWhatsAppHistory();
 }
 
-if(id==="campaignHistory"){
-loadCampaignHistory();
+if (id === "campaignHistory") {
+    loadCampaignHistory();
 }
 
-if(id==="settings" && skipLoad === true){
-loadAdminSettings();
+if (id === "settings" && skipLoad === true) {
+    loadAdminSettings();
 }
 
-if(id==="myPlans"){ loadUserPlans(); }
-if(id==="myPlans"){ loadCustomerSubscriptionHistory(); }
- 
-if(id==="myPlans"){
-loadUserPlans();
+if (id === "myPlans") {
+    loadUserPlans();
+    loadCustomerSubscriptionHistory();
+    loadMonthlyUsage();
 }
 
 }
-
-// ESCAPE HTML
-
-function escapeHTML(value){
-
-return String(value ?? "").replace(/[&<>"']/g,function(c){
-
-return {
-
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-
-}[c];
-
-});
-
-}
-
-
 // REAL BUSINESS SEARCH
 
 async function searchLeads(){
