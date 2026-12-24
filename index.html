@@ -400,7 +400,7 @@ header img {
 
 <p>Your AI Powered Sales Platform</p>
 
-<button onclick="alert('Button Clicked'); show('leads');">
+<button onclick="show('leads')">
 Find New Leads →
 </button>
 
@@ -2622,7 +2622,10 @@ document.querySelectorAll(".section").forEach(x => {
 
 const target = document.getElementById(id);
 
-if (!target) return;
+if (!target) {
+    alert("Section not found: " + id);
+    return;
+}
 
 target.classList.add("active");
 
