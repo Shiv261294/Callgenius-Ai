@@ -2574,75 +2574,134 @@ location.reload();
 }
     
 // LOAD LEADS
-async function loadWhatsAppHistory(){
+// WHATSAPP HISTORY WITH PLAN RESTRICTION
 
-if(!currentUser) return;
+async function loadWhatsAppHistory() {
 
- if(!window.subscriptionActive){
+if (!currentUser) {
+    alert("Please login first");
+    return;
+}
+
+if (!window.subscriptionActive) {
     alert("Your subscription has expired. Please upgrade your plan.");
     show("myPlans");
     return;
- }
-
-let list=document.getElementById("wa-history-list");
-
-list.innerText="Loading History...";
-
-const {data,error}=await supabaseClient
-.from("whatsapp_history")
-.select("*")
-.eq("user_id",currentUser.id)
-.order("created_at",{ascending:false});
-
-if(error){
-list.innerText="Error: "+error.message;
-return;
 }
 
-window.whatsappHistoryData=data;
+let list = document.getElementById("wa-history-list");
+list.innerText = "Loading History...";
 
-let today=new Date().toLocaleDateString("en-CA");
+try {
 
-let todayMessages=data.filter(x=>
-new Date(x.created_at).toLocaleDateString("en-CA")===today
-);
+    // CHECK ADMIN
+    const { data: admin, error: adminError } = await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
 
-document.getElementById("wa-total").innerText=data.length;
-document.getElementById("wa-today").innerText=todayMessages.length;
-let weekStart=new Date();
-weekStart.setHours(0,0,0,0);
-weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+    if (adminError) throw adminError;
 
-let monthStart=new Date(
-now.getFullYear(),
-now.getMonth(),
-1
-);
+    // CUSTOMER PLAN CHECK
+    if (!admin) {
 
-let weekMessages=data.filter(x=>
-new Date(x.created_at)>=weekStart
-);
+        const { data: subscription, error: subError } = await supabaseClient
+            .from("subscriptions")
+            .select("plan_name")
+            .eq("user_id", currentUser.id)
+            .in("payment_status", ["Success", "Trial", "Admin"])
+            .gt("expiry_date", new Date().toISOString())
+            .order("expiry_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
 
-let monthMessages=data.filter(x=>
-new Date(x.created_at)>=monthStart
-);
+        if (subError) throw subError;
+        if (!subscription) throw new Error("Active subscription not found.");
 
-document.getElementById("wa-week").innerText=
-weekMessages.length;
+        const { data: plan, error: planError } = await supabaseClient
+            .from("subscription_plans")
+            .select("plan_code")
+            .eq("plan_name", subscription.plan_name)
+            .single();
 
-document.getElementById("wa-month").innerText=
-monthMessages.length;
+        if (planError) throw planError;
 
-document.getElementById("wa-hindi").innerText=
-data.filter(x=>x.language==="Hindi").length;
+        const { data: features, error: featureError } = await supabaseClient
+            .from("plan_features")
+            .select("whatsapp_history_enabled")
+            .eq("plan_code", plan.plan_code)
+            .single();
 
-document.getElementById("wa-english").innerText=
-data.filter(x=>x.language==="English").length;
+        if (featureError) throw featureError;
 
-document.getElementById("wa-marathi").innerText=
-data.filter(x=>x.language==="Marathi").length;
- 
-renderWhatsAppHistory(data);
+        if (!features.whatsapp_history_enabled) {
+            list.innerText = "WhatsApp History is not available in your plan.";
+            alert("WhatsApp History is not available in your plan. Please upgrade.");
+            return;
+        }
+    }
+
+    // LOAD HISTORY
+    const { data, error } = await supabaseClient
+        .from("whatsapp_history")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    window.whatsappHistoryData = data || [];
+
+    let now = new Date();
+
+    let today = now.toLocaleDateString("en-CA");
+
+    let todayMessages = data.filter(x =>
+        new Date(x.created_at).toLocaleDateString("en-CA") === today
+    );
+
+    document.getElementById("wa-total").innerText = data.length;
+    document.getElementById("wa-today").innerText = todayMessages.length;
+
+    let weekStart = new Date();
+    weekStart.setHours(0, 0, 0, 0);
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+
+    let monthStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1
+    );
+
+    let weekMessages = data.filter(x =>
+        new Date(x.created_at) >= weekStart
+    );
+
+    let monthMessages = data.filter(x =>
+        new Date(x.created_at) >= monthStart
+    );
+
+    document.getElementById("wa-week").innerText = weekMessages.length;
+    document.getElementById("wa-month").innerText = monthMessages.length;
+
+    document.getElementById("wa-hindi").innerText =
+        data.filter(x => x.language === "Hindi").length;
+
+    document.getElementById("wa-english").innerText =
+        data.filter(x => x.language === "English").length;
+
+    document.getElementById("wa-marathi").innerText =
+        data.filter(x => x.language === "Marathi").length;
+
+    renderWhatsAppHistory(data);
+
+} catch (error) {
+
+    console.error("WhatsApp History Error:", error);
+    list.innerText = "Error: " + error.message;
+
+}
 
 }
 
