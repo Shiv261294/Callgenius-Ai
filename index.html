@@ -4458,6 +4458,7 @@ adminQRPaymentExportRecords = qrRecords.map(p => ({
     ...p,
     customer_email: customerMap.get(p.user_id) || "-"
 }));
+     console.log("Paytm QR Export Records:", adminQRPaymentExportRecords);
         const qrApproved = qrRecords.filter(
             p => p.status === "Approved"
         );
