@@ -748,6 +748,13 @@ Loading Campaign History...
 <div id="user-plans">
 Loading Plans...
 </div>
+ <hr>
+
+<h3>📊 Monthly Usage Dashboard</h3>
+
+<div id="monthly-usage">
+    Loading Monthly Usage...
+</div>
 <hr>
 
 <h3>📜 Subscription History</h3>
@@ -1890,6 +1897,170 @@ async function savePlanFeatures(planCode) {
 
     loadPlanFeatures();
 }
+
+// MONTHLY USAGE DASHBOARD
+
+async function loadMonthlyUsage() {
+
+    const box = document.getElementById("monthly-usage");
+
+    if (!box || !currentUser) return;
+
+    box.innerHTML = "Loading Monthly Usage...";
+
+    try {
+
+        // CHECK ADMIN
+        const { data: admin, error: adminError } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (adminError) throw adminError;
+
+        // ADMIN UNLIMITED ACCESS
+        if (admin) {
+            box.innerHTML = `
+                <div class="card">
+                    <h3>👑 Admin Account</h3>
+                    <p>Find Leads: Unlimited</p>
+                    <p>Smart Calling: Unlimited</p>
+                    <p>WhatsApp Campaign: Unlimited</p>
+                    <p>AI Assistant: Advanced</p>
+                </div>
+            `;
+            return;
+        }
+
+        // GET ACTIVE SUBSCRIPTION
+        const { data: subscription, error: subError } = await supabaseClient
+            .from("subscriptions")
+            .select("plan_name")
+            .eq("user_id", currentUser.id)
+            .in("payment_status", ["Success", "Trial", "Admin"])
+            .gt("expiry_date", new Date().toISOString())
+            .order("expiry_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (subError) throw subError;
+
+        if (!subscription) {
+            box.innerHTML = "No active subscription found.";
+            return;
+        }
+
+        // GET PLAN CODE
+        const { data: plan, error: planError } = await supabaseClient
+            .from("subscription_plans")
+            .select("plan_code")
+            .eq("plan_name", subscription.plan_name)
+            .single();
+
+        if (planError) throw planError;
+
+        // GET PLAN FEATURES
+        const { data: features, error: featureError } = await supabaseClient
+            .from("plan_features")
+            .select("*")
+            .eq("plan_code", plan.plan_code)
+            .single();
+
+        if (featureError) throw featureError;
+
+        // CURRENT MONTH START
+        const now = new Date();
+
+        const monthStart = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            1
+        ).toISOString();
+
+        // GET MONTHLY USAGE
+        const [leadsResult, callsResult, campaignsResult] = await Promise.all([
+
+            supabaseClient
+                .from("leads")
+                .select("id", { count: "exact", head: true })
+                .eq("user_id", currentUser.id)
+                .gte("created_at", monthStart),
+
+            supabaseClient
+                .from("call_usage_events")
+                .select("id", { count: "exact", head: true })
+                .eq("user_id", currentUser.id)
+                .gte("created_at", monthStart),
+
+            supabaseClient
+                .from("whatsapp_campaigns")
+                .select("id", { count: "exact", head: true })
+                .eq("user_id", currentUser.id)
+                .gte("created_at", monthStart)
+
+        ]);
+
+        if (leadsResult.error) throw leadsResult.error;
+        if (callsResult.error) throw callsResult.error;
+        if (campaignsResult.error) throw campaignsResult.error;
+
+        const leadUsage = leadsResult.count || 0;
+        const callUsage = callsResult.count || 0;
+        const campaignUsage = campaignsResult.count || 0;
+
+        function usageText(enabled, used, limit) {
+
+            if (!enabled) return "Not Available";
+
+            if (limit === -1) return used + " / Unlimited";
+
+            return used + " / " + limit;
+        }
+
+        box.innerHTML = `
+
+            <div class="card">
+                <h3>📦 ${escapeHTML(subscription.plan_name)} Plan</h3>
+
+                <p>📍 Find Leads:
+                <b>${usageText(features.find_leads_enabled, leadUsage, features.monthly_lead_limit)}</b>
+                </p>
+
+                <p>📞 Smart Calling:
+                <b>${usageText(features.smart_calling_enabled, callUsage, features.monthly_call_limit)}</b>
+                </p>
+
+                <p>📲 WhatsApp Campaign:
+                <b>${usageText(features.whatsapp_campaign_enabled, campaignUsage, features.monthly_campaign_limit)}</b>
+                </p>
+
+                <p>📚 WhatsApp History:
+                <b>${features.whatsapp_history_enabled ? "Enabled" : "Not Available"}</b>
+                </p>
+
+                <p>🤖 AI Assistant:
+                <b>${features.ai_assistant_enabled ? escapeHTML(features.ai_level.toUpperCase()) : "Not Available"}</b>
+                </p>
+
+                <p class="small">Usage resets every month.</p>
+
+                <button onclick="loadMonthlyUsage()">
+                    🔄 Refresh Usage
+                </button>
+            </div>
+
+        `;
+
+    } catch (error) {
+
+        console.error("Monthly Usage Error:", error);
+
+        box.innerText = "Usage Error: " + error.message;
+
+    }
+}
+               
  
 // GLOBAL VARIABLES
 
