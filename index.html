@@ -1015,6 +1015,19 @@ Save Plan Changes
 <div id="admin-subscription-list">
     Subscription data not loaded.
 </div>
+  <hr>
+
+<h3>💳 Paytm QR Payment Requests</h3>
+
+<button onclick="loadQRPaymentRequests()">
+    🔄 Load QR Payments
+</button>
+
+<div id="admin-qr-payment-message"></div>
+
+<div id="admin-qr-payment-list">
+    QR Payment Requests not loaded.
+</div>
  </div><div class="card"><button onclick="logoutUser()">
 Logout
 </button></div></div>
@@ -1581,7 +1594,69 @@ async function payByQR(planCode) {
         location.reload();
     };
 }
- 
+
+// ADMIN QR PAYMENT MANAGEMENT
+
+async function loadQRPaymentRequests() {
+
+    const box = document.getElementById("admin-qr-payment-list");
+    const message = document.getElementById("admin-qr-payment-message");
+
+    box.innerHTML = "Loading QR Payments...";
+    message.innerText = "";
+
+    const { data, error } = await supabaseClient
+        .from("qr_payment_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        box.innerHTML = "Error: " + escapeHTML(error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        box.innerHTML = "No QR Payment Requests Found.";
+        return;
+    }
+
+    let html = "";
+
+    data.forEach(request => {
+
+        html += `
+        <div class="card" style="border:1px solid #ddd;padding:15px;margin:12px 0">
+
+            <h3>💳 ${escapeHTML(request.plan_code)}</h3>
+
+            <p><b>Amount:</b> ₹${Number(request.amount).toFixed(2)}</p>
+
+            <p><b>UTR:</b> ${escapeHTML(request.utr)}</p>
+
+            <p><b>Customer ID:</b> ${escapeHTML(request.user_id)}</p>
+
+            <p><b>Status:</b> ${escapeHTML(request.status)}</p>
+
+            <p><b>Date:</b>
+            ${new Date(request.created_at).toLocaleString("en-IN")}
+            </p>
+
+            ${request.status === "Pending" ? `
+
+            <button onclick="approveQRPayment('${request.id}')"
+            style="background:#198754;color:white">
+                ✅ Approve Payment
+            </button>
+
+            <button onclick="rejectQRPayment('${request.id}')"
+            style="background:#dc3545;color:white">
+                ❌ Reject Payment
+            </button>
+
+            ` : ""}
+
+        </
+             
 // GLOBAL VARIABLES
 
 let leads=[];
