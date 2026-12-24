@@ -3437,45 +3437,62 @@ alert("Follow-up status updated successfully");
 
     }    
 
-// CALL LEAD
 
-function callLead(i){
+// CALL LEAD WITH PLAN LIMIT
 
-if(!currentUser){
-    alert("Please login first");
-    return;
-}
+async function callLead(i) {
 
-if(!window.subscriptionActive){
-    alert("Your subscription has expired. Please upgrade your plan.");
-    show("myPlans");
-    return;
-}
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
 
-let lead=leads[i];
+    if (!window.subscriptionActive) {
+        alert("Your subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
 
-if(!lead || !lead.phone){
+    let lead = leads[i];
 
-alert("Phone number not available");
-return;
+    if (!lead || !lead.phone) {
+        alert("Phone number not available");
+        return;
+    }
 
-}
+    let phone = lead.phone.replace(/[^0-9+]/g, "");
 
-let phone=lead.phone.replace(/[^0-9+]/g,"");
+    if (phone.length < 10) {
+        alert("Invalid phone number");
+        return;
+    }
 
-if(phone.length<10){
+    try {
 
-alert("Invalid phone number");
-return;
+        // CHECK MONTHLY CALL LIMIT
 
-}
+        const { data, error } = await supabaseClient.rpc(
+            "start_call_with_limit"
+        );
 
-calls++;
+        if (error) {
+            alert(error.message);
+            return;
+        }
 
-update();
+        // START CALL
 
-window.location.href="tel:"+phone;
+        calls++;
 
+        update();
+
+        window.location.href = "tel:" + phone;
+
+    } catch (error) {
+
+        alert("Calling Error: " + error.message);
+
+    }
 }
 async function whatsappLead(i){
 
