@@ -1037,6 +1037,20 @@ Save Plan Changes
 <button onclick="loadPlanFeatures()">
     🔄 Load Plan Features
 </button>
+
+<hr>
+
+<h3>📊 Customer Usage Monitoring</h3>
+
+<p>Monitor monthly customer usage and plan limits.</p>
+
+<button onclick="loadAdminUsageReport()">
+    🔄 Load Customer Usage
+</button>
+
+<div id="admin-usage-report">
+    Click Load Customer Usage to view report.
+</div>
  
 <h3>💳 Paytm QR Payment Requests</h3>
 
@@ -1055,6 +1069,8 @@ Logout
 </div>
 </div>
 
+
+ 
 <footer>
 CallGenius AI © 2026
 </footer>
@@ -2044,7 +2060,76 @@ const campaignUsage = Number(usage.campaigns || 0);
 
     }
 }
-               
+
+// ADMIN CUSTOMER USAGE MONITORING
+
+async function loadAdminUsageReport() {
+
+    const box = document.getElementById("admin-usage-report");
+
+    if (!box) return;
+
+    box.innerHTML = "Loading Customer Usage...";
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "get_admin_usage_report"
+        );
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            box.innerHTML = "No Customer Records Found.";
+            return;
+        }
+
+        let html = "";
+
+        data.forEach(customer => {
+
+            const limitText = (used, limit) => {
+                if (limit === null || limit === undefined) return "N/A";
+                if (limit === -1) return used + " / Unlimited";
+                return used + " / " + limit;
+            };
+
+            html += `
+                <div class="card" style="margin:12px 0;padding:15px">
+
+                    <h3>${escapeHTML(customer.email || "Unknown Customer")}</h3>
+
+                    <p>Plan:
+                    <b>${escapeHTML(customer.plan_name || "No Active Plan")}</b>
+                    </p>
+
+                    <p>👥 Find Leads:
+                    <b>${limitText(customer.leads_used, customer.lead_limit)}</b>
+                    </p>
+
+                    <p>📞 Smart Calling:
+                    <b>${limitText(customer.calls_used, customer.call_limit)}</b>
+                    </p>
+
+                    <p>📲 WhatsApp Campaign:
+                    <b>${limitText(customer.campaigns_used, customer.campaign_limit)}</b>
+                    </p>
+
+                </div>
+            `;
+        });
+
+        box.innerHTML = html;
+
+    } catch (error) {
+
+        console.error("Admin Usage Error:", error);
+
+        box.innerText = "Error: " + error.message;
+
+    }
+}
+ 
  
 // GLOBAL VARIABLES
 
