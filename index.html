@@ -1655,8 +1655,66 @@ async function loadQRPaymentRequests() {
 
             ` : ""}
 
-        </
-             
+        </div>
+        `;
+    });
+
+    box.innerHTML = html;
+}
+
+
+// APPROVE QR PAYMENT
+
+async function approveQRPayment(requestId) {
+
+    if (!confirm("Have you verified the actual payment in Paytm?")) {
+        return;
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+        "approve_qr_payment",
+        {
+            p_request_id: requestId
+        }
+    );
+
+    if (error) {
+        alert("Approval Error: " + error.message);
+        return;
+    }
+
+    alert(data);
+
+    loadQRPaymentRequests();
+}
+
+
+// REJECT QR PAYMENT
+
+async function rejectQRPayment(requestId) {
+
+    const note = prompt("Enter rejection reason:");
+
+    if (note === null) return;
+
+    const { data, error } = await supabaseClient.rpc(
+        "reject_qr_payment",
+        {
+            p_request_id: requestId,
+            p_admin_note: note
+        }
+    );
+
+    if (error) {
+        alert("Rejection Error: " + error.message);
+        return;
+    }
+
+    alert(data);
+
+    loadQRPaymentRequests();
+}
+ 
 // GLOBAL VARIABLES
 
 let leads=[];
