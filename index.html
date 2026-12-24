@@ -1702,13 +1702,22 @@ document.getElementById("user-email").innerText =
 currentUser.email;
 
 document.getElementById("adminSettingsBtn").style.display =
-    isAdmin ? "inline-block" : "none";
- 
+isAdmin ? "inline-block" : "none";
+
 if(!active){
 
-alert("Your Subscription has expired. Please upgrade your plan.");
+const popup=document.createElement("div");
 
+popup.innerText="Your Subscription has expired. Please upgrade your plan.";
+
+popup.style.cssText="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#222; color:white; padding:20px 25px; border-radius:10px; font-size:16px; font-weight:600; text-align:center; z-index:999999; box-shadow:0 4px 15px rgba(0,0,0,0.3);";
+
+document.body.appendChild(popup);
+
+setTimeout(()=>{
+popup.remove();
 show("myPlans");
+},2500);
 
 return;
 }
