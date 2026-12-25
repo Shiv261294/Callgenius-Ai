@@ -2,43 +2,86 @@ package com.callgenius.ai;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.CookieManager;
+import android.webkit.WebResourceRequest;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private WebView webView;
+private WebView webView;
 
-    private static final String APP_URL =
-        "https://shiv261294.github.io/Callgenius-Ai/";
+private static final String APP_URL =
+    "https://shiv261294.github.io/Callgenius-Ai/";
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
 
-        webView = new WebView(this);
-        setContentView(webView);
+    webView = new WebView(this);
+    setContentView(webView);
 
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
+    webView.getSettings().setJavaScriptEnabled(true);
+    webView.getSettings().setDomStorageEnabled(true);
 
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+    CookieManager.getInstance().setAcceptCookie(true);
+    CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient());
+    webView.setWebChromeClient(new WebChromeClient());
 
-        webView.loadUrl(APP_URL);
-    }
+    webView.setWebViewClient(new WebViewClient() {
 
-    @Override
-    public void onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
+        private boolean handleUrl(String url) {
+
+            if (url != null && url.startsWith("tel:")) {
+                try {
+                    Intent intent = new Intent(
+                        Intent.ACTION_DIAL,
+                        Uri.parse(url)
+                    );
+
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(
+                        MainActivity.this,
+                        "Unable to open Phone Dialer",
+                        Toast.LENGTH_SHORT
+                    ).show();
+                }
+
+                return true;
+            }
+
+            return false;
         }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(
+            WebView view, String url) {
+            return handleUrl(url);
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(
+            WebView view, WebResourceRequest request) {
+            return handleUrl(request.getUrl().toString());
+        }
+    });
+
+    webView.loadUrl(APP_URL);
+}
+
+@Override
+public void onBackPressed() {
+    if (webView.canGoBack()) {
+        webView.goBack();
+    } else {
+        super.onBackPressed();
     }
+}
+
 }
