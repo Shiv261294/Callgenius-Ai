@@ -1811,7 +1811,21 @@ Generate Script
 </button>
 
 <div id="script"></div>
+<hr>
 
+<h3>💬 AI Customer Reply Generator</h3>
+
+<input
+    id="customer-question"
+    type="text"
+    placeholder="Enter customer's question or objection"
+>
+
+<button onclick="generateCustomerReply()">
+Generate Customer Reply
+</button>
+
+<div id="customer-reply"></div>
 </div>
 </div>
  
@@ -5374,7 +5388,118 @@ async function makeCall() {
     }
 }
 
+async function generateCustomerReply() {
 
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    if (window.subscriptionActive !== true) {
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
+
+    const lang = document.getElementById("language").value;
+    const question = document.getElementById("customer-question").value.trim();
+
+    if (!question) {
+        alert("Enter customer's question or objection.");
+        return;
+    }
+
+    const output = document.getElementById("customer-reply");
+
+    output.innerText = "AI is generating your reply...";
+
+    try {
+
+        // CHECK ADMIN
+        const { data: admin, error: adminError } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (adminError) throw adminError;
+
+        let aiLevel = "advanced";
+
+        // CUSTOMER PLAN CHECK
+        if (!admin) {
+
+            const { data: subscription, error: subError } = await supabaseClient
+                .from("subscriptions")
+                .select("plan_name")
+                .eq("user_id", currentUser.id)
+                .in("payment_status", ["Success", "Trial", "Admin"])
+                .gt("expiry_date", new Date().toISOString())
+                .order("expiry_date", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (subError) throw subError;
+            if (!subscription) {
+                throw new Error("Active subscription not found.");
+            }
+
+            const { data: plan, error: planError } = await supabaseClient
+                .from("subscription_plans")
+                .select("plan_code")
+                .eq("plan_name", subscription.plan_name)
+                .single();
+
+            if (planError) throw planError;
+
+            const { data: features, error: featureError } = await supabaseClient
+                .from("plan_features")
+                .select("ai_assistant_enabled, ai_level")
+                .eq("plan_code", plan.plan_code)
+                .single();
+
+            if (featureError) throw featureError;
+
+            if (!features.ai_assistant_enabled) {
+                throw new Error("AI Assistant is not available in your plan.");
+            }
+
+            aiLevel = features.ai_level;
+        }
+
+        // CALL OPENAI THROUGH SUPABASE
+        const { data, error } = await supabaseClient.functions.invoke(
+            "ai-sales-assistant",
+            {
+                body: {
+                    task: "customer_reply",
+                    language: lang,
+                    prompt:
+                        "A customer has asked or objected: " + question +
+                        ". Write a professional, polite and persuasive response " +
+                        "that a salesperson can use. AI level: " + aiLevel +
+                        ". Keep the reply natural and helpful."
+                }
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.success || !data.answer) {
+            throw new Error("AI could not generate the customer reply.");
+        }
+
+        output.innerText = data.answer;
+
+    } catch (error) {
+
+        console.error("Customer Reply Error:", error);
+        output.innerText = "";
+        alert("Customer Reply Error: " + error.message);
+
+    }
+}
+ 
 // AI SALES SCRIPT
 
 // AI ASSISTANT WITH PLAN RESTRICTION
