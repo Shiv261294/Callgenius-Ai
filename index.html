@@ -595,6 +595,223 @@ header img {
 .plan-comparison-table th:first-child {
     text-align: left;
 }
+
+/* MOBILE RESPONSIVE UI */
+
+@media screen and (max-width: 600px) {
+
+    body {
+        font-size: 14px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px;
+        margin: 0 auto;
+    }
+
+    .card {
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 12px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    button {
+        max-width: 100%;
+        font-size: 14px;
+        padding: 11px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    .menu {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        gap: 8px;
+        padding: 8px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .menu button {
+        flex: 0 0 auto;
+    }
+
+    .plan-comparison-table {
+        overflow-x: auto;
+    }
+
+    .plan-comparison-table table {
+        min-width: 600px;
+    }
+}
+
+/* MOBILE MENU DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    .menu {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        scrollbar-width: none;
+    }
+
+    .menu::-webkit-scrollbar {
+        display: none;
+    }
+
+    .menu button {
+        border-radius: 20px;
+        min-height: 42px;
+        padding: 10px 16px;
+        font-weight: 600;
+    }
+
+    .menu button.active {
+        background: #1769e0;
+        color: white;
+    }
+}
+
+/* MOBILE DASHBOARD DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    .welcome {
+        padding: 18px 12px;
+        border-radius: 14px;
+        text-align: center;
+    }
+
+    .welcome h2 {
+        font-size: 22px;
+    }
+
+    .welcome p {
+        font-size: 14px;
+    }
+
+    .stats > div {
+        padding: 14px 8px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .stats h3 {
+        font-size: 20px;
+    }
+
+    #dashboard-subscription-card .card {
+        padding: 16px;
+    }
+
+    .recent-leads-card {
+        overflow-x: auto;
+    }
+
+    .recent-leads-card table {
+        min-width: 500px;
+    }
+}
+
+/* MOBILE SUBSCRIPTION DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    #myPlans .card {
+        padding: 12px;
+    }
+
+    #user-plans {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #user-plans .card {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .plan-comparison-table {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 10px;
+    }
+
+    .plan-comparison-table table {
+        min-width: 650px;
+    }
+
+    .plan-comparison-table th,
+    .plan-comparison-table td {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    #monthly-usage {
+        overflow-x: auto;
+    }
+}     
+
+/* MOBILE FORM AND BUTTON DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    input,
+    select,
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        min-height: 44px;
+    }
+
+    textarea {
+        min-height: 90px;
+    }
+
+    button {
+        min-height: 42px;
+        border-radius: 9px;
+        cursor: pointer;
+    }
+
+    .card button {
+        margin-top: 5px;
+    }
+
+    .login-input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .login-input input {
+        min-width: 0;
+    }
+}
  
 </style>
 </head>
