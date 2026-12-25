@@ -812,7 +812,242 @@ header img {
         min-width: 0;
     }
 }
- 
+
+/* PREMIUM DASHBOARD HEADER */
+
+.welcome {
+    background: linear-gradient(135deg, #123b83, #1769e0, #6546d8);
+    color: white;
+    padding: 28px 20px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(23,105,224,0.22);
+    text-align: center;
+}
+
+.welcome h2 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #e5edff;
+    font-size: 15px;
+}
+
+.welcome button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 700;
+    background: white;
+    color: #1769e0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+ /* PREMIUM STATS CARDS */
+
+.stats > div {
+    background: linear-gradient(135deg, #ffffff, #edf3ff);
+    border: 1px solid #e0eaff;
+    border-radius: 16px;
+    padding: 20px 15px;
+    box-shadow: 0 5px 18px rgba(30,80,160,0.09);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stats > div:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(30,80,160,0.15);
+}
+
+.stats h3 {
+    color: #1769e0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.stats p {
+    color: #53627c;
+    font-weight: 600;
+ }
+/* PREMIUM SUBSCRIPTION CARD */
+
+#dashboard-subscription-card .card {
+    background: linear-gradient(135deg, #102f68, #1769e0, #4936b8);
+    color: white;
+    border: none;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(23,105,224,0.22);
+}
+
+#dashboard-subscription-card h3,
+#dashboard-subscription-card p,
+#dashboard-subscription-card span {
+    color: white;
+}
+
+#dashboard-subscription-card button {
+    background: white;
+    color: #1769e0;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 700;
+}
+
+ /* PREMIUM RECENT LEADS */
+
+.recent-leads-card {
+    background: #ffffff;
+    border: 1px solid #e6edfa;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(30,70,140,0.08);
+}
+
+.recent-leads-card h3 {
+    color: #173d80;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+
+.recent-leads-card button {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 700;
+ }
+
+ /* PREMIUM QUICK ACTIONS */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.quick-actions button {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    border-radius: 13px;
+    padding: 15px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 5px 14px rgba(23,105,224,0.18);
+    transition: transform 0.2s ease;
+}
+
+.quick-actions button:hover {
+    transform: translateY(-3px);
+}
+
+@media screen and (max-width: 600px) {
+    .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+         }
+
+ /* GLOBAL PREMIUM CARD DESIGN */
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e8eef8;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 18px rgba(30,70,140,0.07);
+}
+
+.card h3 {
+    color: #173d80;
+    font-weight: 800;
+}
+
+.card input,
+.card select,
+.card textarea {
+    border: 1px solid #dce5f3;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.card input:focus,
+.card select:focus,
+.card textarea:focus {
+    outline: none;
+    border-color: #1769e0;
+    box-shadow: 0 0 0 3px rgba(23,105,224,0.10);
+}
+
+/* PREMIUM APP BUTTONS */
+
+button {
+    border-radius: 10px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:hover {
+    filter: brightness(1.05);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(23,105,224,0.3);
+    outline-offset: 2px;
+} 
+
+ /* PREMIUM MOBILE DASHBOARD */
+
+@media screen and (max-width: 600px) {
+
+    .welcome {
+        padding: 24px 14px;
+        border-radius: 16px;
+    }
+
+    .welcome h2 {
+        font-size: 22px;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stats > div {
+        padding: 15px 8px;
+        border-radius: 13px;
+    }
+
+    .stats h3 {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 15px;
+        border-radius: 14px;
+    }
+
+    .quick-actions button {
+        min-height: 50px;
+        font-size: 13px;
+    }
+
+    #dashboard-subscription-card .card {
+        padding: 18px;
+    }
+}
+     
 </style>
 </head>
 
