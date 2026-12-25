@@ -443,6 +443,40 @@ header img {
     font-size: 16px;
     font-weight: bold;
 }
+
+ /* PREMIUM NOTIFICATION DESIGN */
+
+.notification-item {
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 15px;
+    border: 1px solid #dce5f5;
+    transition: 0.2s ease;
+}
+
+.notification-unread {
+    background: linear-gradient(135deg, #eaf2ff, #ffffff);
+    border-left: 5px solid #1769e0;
+    box-shadow: 0 4px 12px rgba(30, 90, 180, 0.10);
+}
+
+.notification-read {
+    background: #f7f8fa;
+    border-left: 5px solid #b8c2d1;
+}
+
+.notification-item h4 {
+    color: #173c78;
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.notification-item p {
+    color: #46546b;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
  
 </style>
 </head>
@@ -5113,8 +5147,7 @@ async function loadDashboardSubscription() {
         notifications.forEach(n => {
 
             notificationHTML += `
-            <div style="padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px;background:${n.read_at ? '#fff' : '#fff8e1'}">
-
+            <div class="notification-item ${n.read_at ? 'notification-read' : 'notification-unread'}">
                 <h4>${escapeHTML(n.title)}</h4>
 
                 <p>${escapeHTML(n.message)}</p>
