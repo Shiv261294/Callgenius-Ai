@@ -365,6 +365,84 @@ header img {
         font-size: 17px;
     }
 }
+
+/* PREMIUM SUBSCRIPTION CARD */
+
+.subscription-card {
+    padding: 22px;
+    margin: 20px 0;
+    border-radius: 22px;
+    background: linear-gradient(135deg,#102b70,#2469dc);
+    color: white;
+    box-shadow: 0 8px 22px rgba(20,60,150,0.22);
+}
+
+.subscription-active {
+    border: 2px solid #35d49a;
+}
+
+.subscription-expired {
+    border: 2px solid #ff7777;
+}
+
+.subscription-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.subscription-header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.subscription-badge {
+    background: rgba(255,255,255,0.18);
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.subscription-card h2 {
+    font-size: 27px;
+    margin: 22px 0;
+}
+
+.subscription-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.subscription-details div {
+    background: rgba(255,255,255,0.13);
+    padding: 13px;
+    border-radius: 13px;
+}
+
+.subscription-details small,
+.subscription-details strong {
+    display: block;
+}
+
+.subscription-details small {
+    opacity: 0.8;
+    margin-bottom: 7px;
+}
+
+.subscription-card button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 13px;
+    background: white;
+    color: #174caa;
+    font-size: 16px;
+    font-weight: bold;
+}
  
 </style>
 </head>
@@ -4941,11 +5019,36 @@ async function loadDashboardSubscription() {
     }
     else if (!sub) {
         subscriptionHTML = `
-        <div class="card">
-            <h3>📋 No Active Plan</h3>
-            <p>Please choose a subscription plan.</p>
-            <button onclick="show('myPlans')">View Plans</button>
-        </div>`;
+<div class="subscription-card ${active ? 'subscription-active' : 'subscription-expired'}">
+
+    <div class="subscription-header">
+        <h3>💳 My Subscription</h3>
+        <span class="subscription-badge">
+            ${active ? "● ACTIVE" : "● EXPIRED"}
+        </span>
+    </div>
+
+    <h2>${escapeHTML(sub.plan_name)}</h2>
+
+    <div class="subscription-details">
+
+        <div>
+            <small>Expiry Date</small>
+            <strong>${expiry.toLocaleDateString("en-IN")}</strong>
+        </div>
+
+        <div>
+            <small>Remaining Days</small>
+            <strong>${days} Days</strong>
+        </div>
+
+    </div>
+
+    <button onclick="show('myPlans')">
+        🚀 View / Upgrade Plan
+    </button>
+
+</div>`;
     }
     else {
 
