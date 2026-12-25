@@ -1,0 +1,7288 @@
+i<!DOCTYPE html>
+<html lang="en">
+ <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallGenius AI</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f4f6fb;
+color:#172033;
+}
+
+header{
+background:#101d3a;
+color:white;
+padding:20px;
+}
+
+header h2{margin:0}
+header p{color:#b9c6e3}
+
+.container{padding:18px}
+
+.card{
+background:white;
+padding:18px;
+border-radius:12px;
+margin-bottom:14px;
+box-shadow:0 2px 10px #00000008;
+}
+
+button{
+background:#2865d8;
+color:white;
+border:0;
+padding:12px 16px;
+border-radius:8px;
+cursor:pointer;
+margin:3px;
+}
+
+input,select{
+width:100%;
+padding:13px;
+border:1px solid #ddd;
+border-radius:8px;
+margin:7px 0 13px;
+background:white;
+}
+
+.menu{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin:18px 0;
+}
+
+.menu button{
+background:white;
+color:#1c3157;
+border:1px solid #e4e9f2;
+padding:15px 5px;
+font-weight:bold;
+}
+
+.menu button.active{
+background:#2865d8;
+color:white;
+}
+
+.section{display:none}
+.section.active{display:block}
+
+/* MODERN DASHBOARD STATS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stats .card {
+    background: linear-gradient(135deg, #ffffff, #eef4ff);
+    border: 1px solid #dce7ff;
+    border-radius: 18px;
+    padding: 18px 12px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(30, 70, 150, 0.10);
+    transition: transform 0.2s ease;
+}
+
+.stats .card:active {
+    transform: scale(0.97);
+}
+
+.stats .card h3 {
+    color: #263b68;
+    font-size: 14px;
+    margin: 5px 0 12px;
+}
+
+.stats .number {
+    color: #1759d1;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+@media (max-width: 360px) {
+    .stats {
+        gap: 9px;
+    }
+
+    .stats .card {
+        padding: 14px 7px;
+    }
+
+    .stats .number {
+        font-size: 25px;
+    }
+}
+
+.number{
+font-size:27px;
+font-weight:bold;
+color:#2463d3;
+}
+
+.small{
+font-size:12px;
+color:#68758b;
+}
+
+.welcome{
+background:linear-gradient(120deg,#1746a2,#3978ed);
+color:white;
+padding:25px;
+border-radius:15px;
+}
+
+#app{display:none}
+
+#auth-box{
+max-width:450px;
+margin:30px auto;
+}
+
+.lead-card{
+border:1px solid #e7ebf2;
+padding:15px;
+border-radius:12px;
+margin:12px 0;
+background:white;
+}
+
+.lead-card h3{
+margin:0 0 10px;
+}
+
+.lead-card p{
+margin:8px 0;
+}
+
+.actions{
+display:flex;
+gap:5px;
+flex-wrap:wrap;
+}
+
+.actions button{
+flex:1;
+min-width:85px;
+}
+
+footer{
+text-align:center;
+padding:20px;
+color:#788398;
+}
+
+@media(max-width:400px){
+.container{padding:10px}
+.card{padding:13px}
+}
+
+/* Admin Payment Summary Cards */
+
+#admin-payment-summary .card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    border-left: 5px solid #2865d8;
+    text-align: center;
+}
+
+#admin-payment-summary .card h4 {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+#admin-payment-summary .card h2 {
+    font-size: 26px;
+    color: #222;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    #admin-payment-summary .card {
+        padding: 14px 8px;
+    }
+
+    #admin-payment-summary .card h2 {
+        font-size: 21px;
+    }
+}
+
+#admin-payment-summary .card:nth-child(1) {
+    border-left-color: #2865d8;
+}
+
+#admin-payment-summary .card:nth-child(2) {
+    border-left-color: #198754;
+}
+
+#admin-payment-summary .card:nth-child(3) {
+    border-left-color: #dc3545;
+}
+
+#admin-payment-summary .card:nth-child(4) {
+    border-left-color: #f0ad00;
+}
+
+/* CALLGENIUS LOGIN DESIGN */
+
+body {
+    background: linear-gradient(
+        120deg,
+        #0755ed,
+        #101b85,
+        #5614e8
+    );
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 0 !important;
+    margin: 0;
+    background: transparent !important;
+}
+
+header img {
+    width: 100%;
+    display: block;
+    height: auto;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 6%;
+    box-sizing: border-box;
+    margin: -5px auto 35px;
+}
+
+.login-card {
+    background: #ffffff;
+    border-radius: 35px;
+    padding: 35px 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    text-align: center;
+}
+
+.login-card h2 {
+    color: #101c50;
+    font-size: 32px;
+    margin: 5px 0 35px;
+}
+
+.login-input {
+    display: flex;
+    align-items: center;
+    border: 2px solid #d5d8e1;
+    border-radius: 18px;
+    padding: 8px 15px;
+    margin-bottom: 25px;
+    background: #ffffff;
+}
+
+.login-input span {
+    font-size: 27px;
+    margin-right: 15px;
+}
+
+.login-input input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 20px;
+    padding: 12px 0;
+    background: transparent;
+    color: #17234b;
+}
+
+.login-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.login-buttons button,
+.forgot-button {
+    background: linear-gradient(
+        120deg,
+        #1675ff,
+        #073edc
+    );
+    color: white;
+    border: none;
+    border-radius: 18px;
+    padding: 18px 10px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-buttons button {
+    width: 50%;
+}
+
+.forgot-button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+#auth-message {
+    color: #17234b;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+@media(max-width:480px) {
+
+    .login-card {
+        padding: 28px 18px;
+    }
+
+    .login-card h2 {
+        font-size: 27px;
+    }
+
+    .login-input input {
+        font-size: 17px;
+    }
+
+    .login-buttons button,
+    .forgot-button {
+        font-size: 17px;
+    }
+}
+
+/* PREMIUM SUBSCRIPTION CARD */
+
+.subscription-card {
+    padding: 22px;
+    margin: 20px 0;
+    border-radius: 22px;
+    background: linear-gradient(135deg,#102b70,#2469dc);
+    color: white;
+    box-shadow: 0 8px 22px rgba(20,60,150,0.22);
+}
+
+.subscription-active {
+    border: 2px solid #35d49a;
+}
+
+.subscription-expired {
+    border: 2px solid #ff7777;
+}
+
+.subscription-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.subscription-header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.subscription-badge {
+    background: rgba(255,255,255,0.18);
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.subscription-card h2 {
+    font-size: 27px;
+    margin: 22px 0;
+}
+
+.subscription-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.subscription-details div {
+    background: rgba(255,255,255,0.13);
+    padding: 13px;
+    border-radius: 13px;
+}
+
+.subscription-details small,
+.subscription-details strong {
+    display: block;
+}
+
+.subscription-details small {
+    opacity: 0.8;
+    margin-bottom: 7px;
+}
+
+.subscription-card button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 13px;
+    background: white;
+    color: #174caa;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+ /* PREMIUM NOTIFICATION DESIGN */
+
+.notification-item {
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 15px;
+    border: 1px solid #dce5f5;
+    transition: 0.2s ease;
+}
+
+.notification-unread {
+    background: linear-gradient(135deg, #eaf2ff, #ffffff);
+    border-left: 5px solid #1769e0;
+    box-shadow: 0 4px 12px rgba(30, 90, 180, 0.10);
+}
+
+.notification-read {
+    background: #f7f8fa;
+    border-left: 5px solid #b8c2d1;
+}
+
+.notification-item h4 {
+    color: #173c78;
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.notification-item p {
+    color: #46546b;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+ /* DASHBOARD QUICK ACTIONS */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.quick-actions button {
+    min-height: 65px;
+    padding: 14px 10px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    box-shadow: 0 5px 14px rgba(30, 70, 160, 0.18);
+}
+
+.quick-actions button:active {
+    transform: scale(0.96);
+}
+/* RECENT LEADS DESIGN */
+
+.recent-leads-card {
+    margin: 20px 0;
+    padding: 20px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+}
+
+.recent-leads-card h3 {
+    color: #173c78;
+    margin-bottom: 18px;
+}
+
+.recent-lead-item {
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 13px;
+    background: #f0f5ff;
+    border-left: 4px solid #1769e0;
+}
+
+.recent-lead-item h4 {
+    margin: 0 0 7px;
+    color: #173c78;
+}
+
+.recent-lead-item p {
+    margin: 5px 0;
+    color: #526078;
+    font-size: 14px;
+}
+
+.recent-lead-item strong {
+    color: #16845b;
+    font-size: 13px;
+}
+
+.recent-leads-card > button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 12px;
+    background: #1769e0;
+    color: white;
+    font-weight: bold;
+}
+
+/* PLAN COMPARISON DESIGN */
+
+.plan-comparison-table {
+    width: 100%;
+    overflow-x: auto;
+    margin: 15px 0;
+    border-radius: 14px;
+}
+
+.plan-comparison-table table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.plan-comparison-table th {
+    background: linear-gradient(135deg,#1769e0,#5636d8);
+    color: white;
+    padding: 14px 10px;
+    font-size: 14px;
+}
+
+.plan-comparison-table td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #e5eaf2;
+    text-align: center;
+    font-size: 13px;
+    color: #263b68;
+}
+
+.plan-comparison-table td:first-child {
+    text-align: left;
+    font-weight: bold;
+    background: #f0f5ff;
+}
+
+.plan-comparison-table tr:nth-child(even) {
+    background: #f8faff;
+}
+
+.plan-comparison-table th:first-child {
+    text-align: left;
+}
+
+/* MOBILE RESPONSIVE UI */
+
+@media screen and (max-width: 600px) {
+
+    body {
+        font-size: 14px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px;
+        margin: 0 auto;
+    }
+
+    .card {
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 12px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    button {
+        max-width: 100%;
+        font-size: 14px;
+        padding: 11px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    .menu {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        gap: 8px;
+        padding: 8px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .menu button {
+        flex: 0 0 auto;
+    }
+
+    .plan-comparison-table {
+        overflow-x: auto;
+    }
+
+    .plan-comparison-table table {
+        min-width: 600px;
+    }
+}
+
+/* MOBILE MENU DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    .menu {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        scrollbar-width: none;
+    }
+
+    .menu::-webkit-scrollbar {
+        display: none;
+    }
+
+    .menu button {
+        border-radius: 20px;
+        min-height: 42px;
+        padding: 10px 16px;
+        font-weight: 600;
+    }
+
+    .menu button.active {
+        background: #1769e0;
+        color: white;
+    }
+}
+
+/* MOBILE DASHBOARD DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    .welcome {
+        padding: 18px 12px;
+        border-radius: 14px;
+        text-align: center;
+    }
+
+    .welcome h2 {
+        font-size: 22px;
+    }
+
+    .welcome p {
+        font-size: 14px;
+    }
+
+    .stats > div {
+        padding: 14px 8px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .stats h3 {
+        font-size: 20px;
+    }
+
+    #dashboard-subscription-card .card {
+        padding: 16px;
+    }
+
+    .recent-leads-card {
+        overflow-x: auto;
+    }
+
+    .recent-leads-card table {
+        min-width: 500px;
+    }
+}
+
+/* MOBILE SUBSCRIPTION DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    #myPlans .card {
+        padding: 12px;
+    }
+
+    #user-plans {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #user-plans .card {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .plan-comparison-table {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 10px;
+    }
+
+    .plan-comparison-table table {
+        min-width: 650px;
+    }
+
+    .plan-comparison-table th,
+    .plan-comparison-table td {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    #monthly-usage {
+        overflow-x: auto;
+    }
+}     
+
+/* MOBILE FORM AND BUTTON DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    input,
+    select,
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        min-height: 44px;
+    }
+
+    textarea {
+        min-height: 90px;
+    }
+
+    button {
+        min-height: 42px;
+        border-radius: 9px;
+        cursor: pointer;
+    }
+
+    .card button {
+        margin-top: 5px;
+    }
+
+    .login-input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .login-input input {
+        min-width: 0;
+    }
+}
+
+/* PREMIUM DASHBOARD HEADER */
+
+.welcome {
+    background: linear-gradient(135deg, #123b83, #1769e0, #6546d8);
+    color: white;
+    padding: 28px 20px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(23,105,224,0.22);
+    text-align: center;
+}
+
+.welcome h2 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #e5edff;
+    font-size: 15px;
+}
+
+.welcome button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 700;
+    background: white;
+    color: #1769e0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+ /* PREMIUM STATS CARDS */
+
+.stats > div {
+    background: linear-gradient(135deg, #ffffff, #edf3ff);
+    border: 1px solid #e0eaff;
+    border-radius: 16px;
+    padding: 20px 15px;
+    box-shadow: 0 5px 18px rgba(30,80,160,0.09);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stats > div:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(30,80,160,0.15);
+}
+
+.stats h3 {
+    color: #1769e0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.stats p {
+    color: #53627c;
+    font-weight: 600;
+ }
+/* PREMIUM SUBSCRIPTION CARD */
+
+#dashboard-subscription-card .card {
+    background: linear-gradient(135deg, #102f68, #1769e0, #4936b8);
+    color: white;
+    border: none;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(23,105,224,0.22);
+}
+
+#dashboard-subscription-card h3,
+#dashboard-subscription-card p,
+#dashboard-subscription-card span {
+    color: white;
+}
+
+#dashboard-subscription-card button {
+    background: white;
+    color: #1769e0;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 700;
+}
+
+ /* PREMIUM RECENT LEADS */
+
+.recent-leads-card {
+    background: #ffffff;
+    border: 1px solid #e6edfa;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(30,70,140,0.08);
+}
+
+.recent-leads-card h3 {
+    color: #173d80;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+
+.recent-leads-card button {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 700;
+ }
+
+ /* PREMIUM QUICK ACTIONS */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.quick-actions button {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    border-radius: 13px;
+    padding: 15px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 5px 14px rgba(23,105,224,0.18);
+    transition: transform 0.2s ease;
+}
+
+.quick-actions button:hover {
+    transform: translateY(-3px);
+}
+
+@media screen and (max-width: 600px) {
+    .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+         }
+
+ /* GLOBAL PREMIUM CARD DESIGN */
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e8eef8;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 18px rgba(30,70,140,0.07);
+}
+
+.card h3 {
+    color: #173d80;
+    font-weight: 800;
+}
+
+.card input,
+.card select,
+.card textarea {
+    border: 1px solid #dce5f3;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.card input:focus,
+.card select:focus,
+.card textarea:focus {
+    outline: none;
+    border-color: #1769e0;
+    box-shadow: 0 0 0 3px rgba(23,105,224,0.10);
+}
+
+/* PREMIUM APP BUTTONS */
+
+button {
+    border-radius: 10px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:hover {
+    filter: brightness(1.05);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(23,105,224,0.3);
+    outline-offset: 2px;
+} 
+
+ /* PREMIUM MOBILE DASHBOARD */
+
+@media screen and (max-width: 600px) {
+
+    .welcome {
+        padding: 24px 14px;
+        border-radius: 16px;
+    }
+
+    .welcome h2 {
+        font-size: 22px;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stats > div {
+        padding: 15px 8px;
+        border-radius: 13px;
+    }
+
+    .stats h3 {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 15px;
+        border-radius: 14px;
+    }
+
+    .quick-actions button {
+        min-height: 50px;
+        font-size: 13px;
+    }
+
+    #dashboard-subscription-card .card {
+        padding: 18px;
+    }
+}
+
+/* PREMIUM NAVIGATION MENU */
+
+.menu {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(30,70,140,0.08);
+    border: 1px solid #e8eef8;
+    gap: 9px;
+}
+
+.menu button {
+    background: #f0f5ff;
+    color: #234779;
+    border: 1px solid #e1eaff;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-weight: 700;
+}
+
+.menu button.active {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 12px rgba(23,105,224,0.22);
+}
+
+@media screen and (max-width: 600px) {
+    .menu {
+        border-radius: 12px;
+        padding: 9px;
+    }
+
+    .menu button {
+        flex-shrink: 0;
+        font-size: 13px;
+    }
+}
+
+ /* PREMIUM LOGIN CARD */
+
+#auth-box .card {
+    background: #ffffff;
+    border: 1px solid #e3ebfa;
+    border-radius: 20px;
+    padding: 25px 20px;
+    box-shadow: 0 10px 35px rgba(30,70,140,0.12);
+}
+
+#auth-box h2 {
+    color: #173d80;
+    font-size: 25px;
+    font-weight: 800;
+    text-align: center;
+}
+
+#auth-box input {
+    border: 1px solid #dce5f3;
+    border-radius: 11px;
+    padding: 13px;
+    background: #f8faff;
+}
+
+#auth-box button {
+    border-radius: 11px;
+    font-weight: 700;
+}
+
+@media screen and (max-width: 600px) {
+    #auth-box .card {
+        padding: 20px 15px;
+    }
+}
+
+ /* PREMIUM PLAN CARDS */
+
+#user-plans .card {
+    border: 1px solid #dce7fa;
+    border-radius: 18px;
+    padding: 20px;
+    background: linear-gradient(145deg, #ffffff, #f2f6ff);
+    box-shadow: 0 7px 22px rgba(30,70,140,0.09);
+    transition: transform 0.2s ease;
+}
+
+#user-plans .card:hover {
+    transform: translateY(-4px);
+}
+
+#user-plans .card h3 {
+    color: #1769e0;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+#user-plans .card button {
+    width: 100%;
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 11px;
+    font-weight: 700;
+}
+
+@media screen and (max-width: 600px) {
+    #user-plans .card {
+        padding: 16px;
+    }
+}
+
+/* PREMIUM PAYMENT DESIGN */
+
+#user-plans button {
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#user-plans img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+#user-plans input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #dce5f3;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+
+#user-plans button:hover {
+    filter: brightness(1.08);
+}
+
+/* PAYTM QR PAYMENT CARD */
+
+#user-plans img[src*="paytm"] {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    margin: 15px auto;
+    padding: 10px;
+    background: white;
+    border: 1px solid #e1eaff;
+    box-shadow: 0 5px 18px rgba(30,70,140,0.12);
+}
+
+#user-plans input[placeholder*="UTR"],
+#user-plans input[placeholder*="utr"] {
+    border: 2px solid #dce7fa;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+#user-plans input[placeholder*="UTR"]:focus,
+#user-plans input[placeholder*="utr"]:focus {
+    border-color: #1769e0;
+    outline: none;
+}
+
+ /* PAYMENT STATUS DESIGN */
+
+.payment-success {
+    background: #e8f8ef;
+    color: #137a43;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    border: 1px solid #b8ebcd;
+}
+
+.payment-pending {
+    background: #fff7df;
+    color: #946200;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    border: 1px solid #f5df9b;
+}
+
+.payment-rejected {
+    background: #fff0f0;
+    color: #bd3030;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    border: 1px solid #f3c2c2;
+}
+
+ /* PREMIUM ADMIN SETTINGS */
+
+#adminSettings .card {
+    background: linear-gradient(145deg, #ffffff, #f2f6ff);
+    border: 1px solid #dce7fa;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(30,70,140,0.08);
+}
+
+#adminSettings .card h3 {
+    color: #173d80;
+    font-weight: 800;
+    font-size: 19px;
+}
+
+#adminSettings .card button {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-weight: 700;
+}
+
+@media screen and (max-width: 600px) {
+    #adminSettings .card {
+        padding: 15px;
+    }
+ }
+
+/* ADMIN PAYMENT DASHBOARD */
+
+#adminSettings table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#adminSettings th {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    padding: 13px 10px;
+}
+
+#adminSettings td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e5eaf2;
+    font-size: 13px;
+}
+
+#adminSettings tr:nth-child(even) {
+    background: #f5f8ff;
+}
+
+#adminSettings input,
+#adminSettings select {
+    border: 1px solid #dce5f3;
+    border-radius: 9px;
+    padding: 11px;
+ }
+
+ /* ADMIN PLAN FEATURE DESIGN */
+
+#admin-plan-features > div {
+    background: linear-gradient(145deg, #ffffff, #f0f5ff);
+    border: 1px solid #dce7fa;
+    border-radius: 15px;
+    padding: 18px;
+    margin: 15px 0;
+    box-shadow: 0 5px 16px rgba(30,70,140,0.08);
+}
+
+#admin-plan-features h3 {
+    color: #1769e0;
+    font-weight: 800;
+}
+
+#admin-plan-features label {
+    display: block;
+    margin: 10px 0;
+    color: #263b68;
+    font-weight: 600;
+}
+
+#admin-plan-features input,
+#admin-plan-features select {
+    border: 1px solid #dce5f3;
+    border-radius: 9px;
+    padding: 11px;
+}
+
+#admin-plan-features button {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 700;
+}
+
+ /* ADMIN USAGE MONITORING */
+
+#admin-usage-report {
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+#admin-usage-report table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    background: white;
+}
+
+#admin-usage-report th {
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    padding: 13px;
+}
+
+#admin-usage-report td {
+    padding: 12px;
+    border-bottom: 1px solid #e5eaf2;
+    font-size: 13px;
+}
+
+#admin-usage-report tr:nth-child(even) {
+    background: #f4f7ff;
+}
+
+@media screen and (max-width: 600px) {
+    #admin-usage-report {
+        overflow-x: auto;
+    }
+}
+
+ 
+ 
+</style>
+</head>
+
+<body>
+
+<header style="
+    padding:0;
+    margin:0;
+    background:transparent;
+    box-shadow:none;
+">
+    <img
+        src="CallGenius_Login_Hero.png"
+        alt="CallGenius AI"
+        style="
+            width:100%;
+            height:auto;
+            display:block;
+            object-fit:contain;
+        "
+    >
+</header>
+
+<!-- LOGIN -->
+
+<div id="auth-box" class="container login-container">
+
+    <div class="card login-card">
+
+        <h2>CallGenius AI Login</h2>
+
+        <div class="login-input">
+            <span>✉️</span>
+            <input id="email" type="email"
+            placeholder="Enter Email">
+        </div>
+
+        <div class="login-input">
+    <span>🔒</span>
+
+    <input id="password" type="password"
+    placeholder="Enter Password">
+
+    <button type="button"
+    onclick="togglePassword()"
+    style="border:none;background:none;font-size:22px;">
+        👁️
+    </button>
+
+</div>
+
+        <div class="login-buttons">
+
+            <button onclick="signupUser()">
+                ♟ Sign Up
+            </button>
+
+            <button onclick="loginUser()">
+                ⇥ Login
+            </button>
+
+        </div>
+
+        <button class="forgot-button"
+        onclick="resetPassword()">
+            🔒 Forgot Password?
+        </button>
+
+        <p id="auth-message"></p>
+
+    </div>
+</div>
+
+<!-- APP -->
+
+<div id="app">
+
+<div class="container">
+ <div id="dashboard" class="section active">
+
+<div class="welcome">
+
+<h2>Welcome to CallGenius AI</h2>
+
+<p>Your AI Powered Sales Platform</p>
+
+<button onclick="show('leads')">
+Find New Leads →
+</button>
+<!-- QUICK ACTIONS -->
+
+<div class="quick-actions">
+
+    <button onclick="show('leads')">
+        🔍 Find New Leads
+    </button>
+
+    <button onclick="show('myLeads')">
+        📋 My Leads
+    </button>
+
+    <button onclick="show('myPlans')">
+        💳 My Plans
+    </button>
+</div>
+<!-- REFRESH APP BUTTON -->
+
+<div style="text-align:right; margin:15px 0;">
+
+    <button onclick="location.reload()"
+    style="
+        background:linear-gradient(135deg,#1769e0,#5636d8);
+        color:white;
+        border:none;
+        padding:13px 20px;
+        border-radius:12px;
+        font-size:15px;
+        font-weight:bold;
+    ">
+        🔄 Refresh App
+    </button>
+
+
+</div>
+</div>
+<div id="dashboard-subscription-card"></div>
+<!-- RECENT LEADS -->
+
+<div class="card recent-leads-card">
+
+    <h3>📋 Recent Leads</h3>
+
+    <div id="dashboard-recent-leads">
+        Loading Recent Leads...
+    </div>
+
+    <button onclick="show('myLeads')">
+        View All Leads →
+    </button>
+
+</div>
+ 
+<!-- STATS -->
+
+<div class="stats">
+
+<div class="card">
+<h3>Total Leads</h3>
+<div class="number" id="total">0</div>
+</div>
+
+<div class="card">
+<h3>Total Calls</h3>
+<div class="number" id="calls">0</div>
+</div>
+
+<div class="card">
+<h3>Interested</h3>
+<div class="number" id="interested">0</div>
+</div>
+
+<div class="card">
+<h3>Pending Follow-ups</h3>
+<div class="number" id="follow">0</div>
+</div>
+
+<div class="card" onclick="showFollowUps('today')" style="cursor:pointer">
+<h3>Today's Follow-ups</h3>
+<div class="number" id="todayFollow">0</div>
+</div>
+
+<div class="card" onclick="showFollowUps('overdue')" style="cursor:pointer">
+<h3>Overdue Follow-ups</h3>
+<div class="number" id="overdueFollow">0</div>
+</div>
+
+<div class="card" onclick="showFollowUps('upcoming')" style="cursor:pointer">
+<h3>Upcoming Follow-ups</h3>
+<div class="number" id="upcomingFollow">0</div>
+</div>
+
+</div>
+
+<div class="card">
+<h3>Total Leads</h3>
+<div class="number" id="total">0</div>
+</div>
+
+<div class="card">
+<h3>Total Calls</h3>
+<div class="number" id="calls">0</div>
+</div>
+
+<div class="card">
+<h3>Interested</h3>
+<div class="number" id="interested">0</div>
+</div>
+
+<div class="card">
+<h3>Pending Follow-ups</h3>
+<div class="number" id="follow">0</div>
+</div>
+ </div>
+</div>
+
+<!-- MENU -->
+
+<div class="menu">
+
+<button onclick="show('dashboard',this)"
+class="active">📊 Dashboard</button>
+
+<button onclick="show('leads',this)">
+🔎 Find Leads</button>
+
+<button onclick="show('myLeads',this)">
+👥 My Leads</button>
+
+<button onclick="show('whatsappHistory',this)">
+💬 WhatsApp History</button>
+
+<button onclick="show('whatsappCampaign',this)">
+📢 WhatsApp Campaign</button>
+
+<button onclick="show('campaignHistory',this)">
+📋 Campaign History</button>
+ 
+<button onclick="show('calling',this)">
+📞 Smart Calling</button>
+
+<button onclick="show('ai',this)">
+🤖 AI Assistant</button>
+
+<button onclick="show('myPlans',this)">
+💳 My Plans
+</button>
+ 
+<button onclick="show('settings',this)">
+⚙️ Settings</button>
+
+<button id="adminSettingsBtn"
+onclick="show('settings',this); loadAdminSettings(); document.getElementById('admin-settings').scrollIntoView({behavior:'smooth'});"
+style="display:none;">
+🛠️ Admin Settings
+</button>
+ 
+<button onclick="logout()">
+ 
+🚪 Logout</button>
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="section active">
+
+<div class="card">
+
+<h3>Dashboard Overview</h3>
+
+<p>Welcome to your sales control center.</p>
+
+<p>Manage your business leads and customers.</p>
+
+ <button onclick="enableNotifications()"
+style="background:#198754;color:white;padding:12px;border:0;border-radius:8px;width:100%">
+🔔 Enable Notifications
+ </button>
+
+</div>
+</div>
+
+<!-- FIND LEADS -->
+
+<div id="leads" class="section">
+
+<div class="card">
+
+<h3>🔎 Business Lead Finder</h3>
+
+<label>City</label>
+
+<input id="city" placeholder="Example: Mumbai, Pune">
+<label>Area / Locality</label>
+
+<input id="area" placeholder="Example: Hinjewadi, Baner">
+<label>Business Category</label>
+
+<select id="category">
+<option value="">All Categories</option>
+<option>Real Estate</option>
+<option>Hospital</option>
+<option>Clinic</option>
+<option>Doctor</option>
+<option>Hotel</option>
+<option>Restaurant</option>
+<option>Education</option>
+<option>School</option>
+<option>College</option>
+<option>Coaching Classes</option>
+<option>Insurance</option>
+<option>Finance</option>
+<option>Bank</option>
+<option>Loan Agency</option>
+<option>Automobile</option>
+<option>Car Dealer</option>
+<option>Travel Agency</option>
+<option>Tourism</option>
+<option>Construction</option>
+<option>Interior Designer</option>
+<option>Furniture</option>
+<option>Electronics</option>
+<option>Mobile Shop</option>
+<option>Grocery</option>
+<option>Supermarket</option>
+<option>Gym</option>
+<option>Salon</option>
+<option>Spa</option>
+<option>Pharmacy</option>
+<option>Diagnostic Centre</option>
+<option>Manufacturing</option>
+<option>IT Company</option>
+<option>Software Company</option>
+<option>Other</option>
+
+</select>
+
+<button onclick="searchLeads()">
+Search Business
+</button>
+
+<p class="small">
+Live business listings from OpenStreetMap. Phone, email and website are shown only when publicly listed.
+</p>
+
+<div id="results"></div>
+
+</div>
+</div>
+
+<!-- MY LEADS -->
+
+<div id="myLeads" class="section">
+
+<div class="card">
+
+<h3>👥 My Leads</h3>
+
+<input id="leadSearch"
+placeholder="Search business or city"
+oninput="update()">
+
+<select id="cityFilter" onchange="update()">
+<option value="">All Cities</option>
+</select>
+
+<select id="categoryFilter" onchange="update()">
+<option value="">All Categories</option>
+</select> 
+
+<select id="statusFilter" onchange="update()">
+<option value="">All Status</option>
+<option value="New">New</option>
+<option value="Interested">Interested</option>
+<option value="Not Interested">Not Interested</option>
+<option value="Follow Up">Follow Up</option>
+</select> 
+
+<p id="lead-message">Loading Leads...</p>
+
+<div id="leadList"></div>
+
+<button onclick="loadLeads()">
+Refresh Leads
+</button>
+
+<button onclick="exportCSV()">
+Export CSV
+</button>
+
+</div>
+</div>
+
+<!-- CALLING -->
+
+<div id="calling" class="section">
+
+<div class="card">
+
+<h3>📞 Smart Calling</h3>
+
+<input id="phone"
+placeholder="Enter phone number">
+
+<button onclick="makeCall()">
+Call Now
+</button>
+
+<p class="small">
+Calls use your mobile dialer.
+</p>
+
+</div>
+</div>
+
+<!-- AI ASSISTANT -->
+
+<div id="ai" class="section">
+
+<div class="card">
+
+<h3>🤖 AI Sales Assistant</h3>
+
+<select id="language">
+
+<option>English</option>
+<option>Hindi</option>
+<option>Marathi</option>
+
+</select>
+
+<input id="product"
+placeholder="Your product or service">
+
+<button onclick="makeScript()">
+Generate Script
+</button>
+
+<div id="script"></div>
+
+</div>
+</div>
+ 
+<!-- WHATSAPP HISTORY -->
+ <div id="whatsappHistory" class="section">
+  <div class="card">
+   <h3>💬 WhatsApp History</h3>
+   <select id="wa-date-filter"
+onchange="filterWhatsAppHistory()"
+style="width:100%;padding:12px;margin:10px 0;border-radius:8px;">
+
+<option value="all">All History</option>
+<option value="today">Today</option>
+<option value="7">Last 7 Days</option>
+<option value="30">Last 30 Days</option>
+
+   </select>
+   <input
+type="text"
+id="wa-search"
+placeholder="🔍 Search Business Name or Phone..."
+oninput="searchWhatsAppHistory()"
+style="width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px;"
+>
+   <div class="stats"><div class="card">
+<h3>Total Messages</h3>
+<div class="number" id="wa-total">0</div>
+</div><div class="card">
+<h3>Today's Messages</h3>
+<div class="number" id="wa-today">0</div>
+ <h3>📊 WhatsApp Analytics</h3>
+
+<div class="stats">
+
+<div class="card">
+<h3>This Week</h3>
+<div class="number" id="wa-week">0</div>
+</div>
+
+<div class="card">
+<h3>This Month</h3>
+<div class="number" id="wa-month">0</div>
+</div>
+
+<div class="card">
+<h3>Hindi Messages</h3>
+<div class="number" id="wa-hindi">0</div>
+</div>
+
+<div class="card">
+<h3>English Messages</h3>
+<div class="number" id="wa-english">0</div>
+</div>
+
+<div class="card">
+<h3>Marathi Messages</h3>
+<div class="number" id="wa-marathi">0</div>
+</div>
+
+</div>
+ <button onclick="exportWhatsAppHistory()"
+style="background:#198754;color:white;padding:12px;border:none;border-radius:8px;width:100%;margin:10px 0;">
+
+📥 Export WhatsApp History
+
+ </button>
+</div></div><div id="wa-history-list">
+Loading History...
+</div></div></div>
+
+
+ 
+<!-- WHATSAPP CAMPAIGN -->
+
+<div id="whatsappCampaign" class="section">
+
+<div class="card">
+
+<h3>📢 WhatsApp Campaign Manager</h3>
+
+<p>Create and Manage WhatsApp Campaigns</p>
+
+<label>Campaign Name</label>
+
+<input
+type="text"
+id="campaign-name"
+placeholder="Enter Campaign Name"
+style="width:100%;padding:12px;margin:8px 0;"
+>
+
+<label>Select Lead Category</label>
+
+<select
+id="campaign-status"
+style="width:100%;padding:12px;margin:8px 0;">
+
+<option value="all">All Leads</option>
+<option value="interested">Interested</option>
+<option value="follow">Follow Up</option>
+<option value="customer">Customer</option>
+
+</select>
+
+<label>Message</label>
+
+<textarea
+id="campaign-message"
+placeholder="Write WhatsApp Campaign Message..."
+style="width:100%;height:120px;padding:12px;margin:8px 0;">
+</textarea>
+
+<button onclick="startWhatsAppCampaign()"
+style="background:#198754;color:white;padding:12px;width:100%;border:none;border-radius:8px;">
+
+🚀 Start Campaign
+
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>📊 Campaign Progress</h3>
+
+<div id="campaign-progress">
+No Campaign Started
+</div>
+<button
+id="campaign-next"
+onclick="sendNextCampaignMessage()"
+style="display:none;background:#198754;color:white;padding:12px;width:100%;border:none;border-radius:8px;margin-top:10px;">
+
+📩 Send Next Lead
+
+</button>
+
+<button
+id="campaign-pause"
+onclick="pauseWhatsAppCampaign()"
+style="display:none;background:#dc3545;color:white;padding:12px;width:100%;border:none;border-radius:8px;margin-top:10px;">
+
+⏸️ Pause Campaign
+
+</button>
+ 
+</div>
+
+</div> 
+
+<!-- CAMPAIGN HISTORY -->
+
+<div id="campaignHistory" class="section">
+
+<div class="card">
+
+<h3>📋 WhatsApp Campaign History</h3>
+
+<h3>📊 Campaign Dashboard</h3>
+
+<div class="stats">
+
+<div class="card">
+<h3>Total Campaigns</h3>
+<div class="number" id="ch-total">0</div>
+</div>
+
+<div class="card">
+<h3>Completed</h3>
+<div class="number" id="ch-completed">0</div>
+</div>
+
+<div class="card">
+<h3>Running</h3>
+<div class="number" id="ch-running">0</div>
+</div>
+
+<div class="card">
+<h3>Paused</h3>
+<div class="number" id="ch-paused">0</div>
+</div>
+ 
+<div class="card">
+<h3>Total Processed</h3>
+<div class="number" id="ch-processed">0</div>
+</div>
+
+</div> 
+
+<div id="campaign-history-list">
+Loading Campaign History...
+</div>
+
+</div>
+
+</div>
+
+<!-- MY PLANS -->
+
+<div id="myPlans" class="section">
+
+<div class="card">
+
+<h3>💳 My Subscription Plans</h3>
+
+<p>Choose your best plan.</p>
+
+<hr>
+
+<h3>📊 Compare Subscription Plans</h3>
+
+<div id="plan-comparison">
+    Loading Plan Comparison...
+</div>
+
+<hr>
+
+<div id="user-plans">
+Loading Plans...
+</div>
+ <hr>
+
+<h3>📊 Monthly Usage Dashboard</h3>
+
+<div id="monthly-usage">
+    Loading Monthly Usage...
+</div>
+<hr>
+
+<h3>📜 Subscription History</h3>
+
+<div id="customer-subscription-history">
+Loading History...
+</div>
+</div>
+
+</div>
+ 
+<!-- SETTINGS -->
+
+<div id="settings" class="section">
+ <div class="card">
+  <h3>⚙️ Settings</h3>
+  <p>CallGenius AI Version 3.0</p>
+  <p id="user-email"></p></div>
+ <div class="card" id="admin-settings" style="display:none;">
+  <h3>👑 Admin Settings</h3><label>Free Trial</label>
+
+<select id="trial-enabled">
+<option value="true">ON</option>
+<option value="false">OFF</option>
+</select><br><br>
+
+<label>Trial Duration</label>
+
+<select id="trial-days">
+<option value="7">7 Days</option>
+<option value="14">14 Days</option>
+<option value="30">30 Days</option>
+</select><br><br>
+
+<button onclick="saveTrialSettings()">
+Save Settings
+</button>
+  <p id="admin-message"></p>
+  <hr>
+
+<hr>
+
+<h3>👥 Customer Management</h3>
+
+<input
+type="text"
+id="customer-search"
+placeholder="🔍 Search customer by email..."
+style="width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box"
+oninput="document.getElementById('admin-customer-message').innerText='Search is working'; searchAdminCustomers()"
+>  
+
+<button onclick="loadAdminCustomers()">
+Load Customers
+</button>
+
+<div id="admin-customer-message"></div>
+
+<div id="admin-customer-list">
+Customer list not loaded.
+</div>
+
+<hr>
+
+<h3>📊 Admin Activity Log</h3>
+
+<button onclick="loadAdminActivityLogs()">
+Load Activity History
+</button>
+
+<div id="admin-activity-message"></div>
+
+<div id="admin-activity-list">
+Activity History not loaded.
+</div>
+
+<hr>
+  
+<hr>
+
+<hr>
+
+<h3>💰 Payment & Revenue Dashboard</h3>
+
+<button onclick="loadAdminPaymentDashboard()">
+Load Payment Dashboard
+</button>
+
+<div id="admin-payment-summary"></div>
+<div id="admin-payment-filters" style="margin:15px 0; padding:15px; background:#f5f5f5; border-radius:10px;">
+
+    <h4>📅 Filter Payments by Date</h4>
+
+    <label>From Date:</label>
+    <input type="date" id="payment-from-date">
+
+    <label>To Date:</label>
+    <input type="date" id="payment-to-date">
+
+    <button onclick="filterAdminPayments()">
+        🔍 Apply Filter
+    </button>
+
+    <button onclick="resetAdminPaymentFilters()">
+    🔄 Reset
+</button>
+
+</div>
+  <div style="margin:15px 0;">
+    <label><b>Payment Status:</b></label>
+
+    <select id="payment-status-filter"
+        style="padding:10px; border-radius:6px;">
+
+        <option value="all">All Payments</option>
+        <option value="success">Successful Payments</option>
+        <option value="pending">Pending Payments</option>
+        <option value="failed">Failed Payments</option>
+
+    </select>
+
+    <button onclick="filterAdminPayments()">
+        🔍 Apply Status Filter
+    </button>
+  </div>
+  <div style="margin:15px 0; padding:12px; background:#f5f5f5; border-radius:10px;">
+
+    <h4>🔍 Search Customer Payments</h4>
+
+    <input
+        type="text"
+        id="payment-email-search"
+        placeholder="Enter Customer Email"
+        style="padding:10px; width:100%; max-width:350px; border:1px solid #ccc; border-radius:6px;"
+    >
+
+    <button onclick="filterAdminPayments()">
+        🔍 Search
+    </button>
+
+    <button onclick="resetPaymentEmailSearch()">
+        ✖ Clear Search
+    </button>
+
+  </div>
+<div style="margin:15px 0;">
+
+    <button onclick="exportAdminPayments()"
+        style="background:#198754; color:white; padding:12px 18px; border:none; border-radius:8px;">
+
+        📥 Export Payments to CSV
+    </button>
+
+</div>
+  
+<div id="admin-payment-list">
+Payment History not loaded.
+</div>
+
+<hr>
+
+<hr>
+
+<h3>📈 Revenue Analytics</h3>
+
+<button onclick="loadRevenueAnalytics()">
+Load Revenue Analytics
+</button>
+
+<div id="revenue-analytics-summary">
+Revenue Analytics not loaded.
+</div>
+
+<div id="revenue-analytics-chart"></div>
+
+<hr>
+  
+<h3>💳 Manage Paid Plans</h3>
+
+<div id="plans-management">
+Loading Plans...
+</div>
+
+<button onclick="savePlans()">
+Save Plan Changes
+</button>
+
+<p id="plans-message"></p>
+  <hr>
+
+<h3>👥 Admin Subscription Management</h3>
+
+<button onclick="loadAdminSubscriptions()">
+ <br><br>
+
+<input
+    type="text"
+    id="subscription-email-search"
+    placeholder="Search Customer Email"
+>
+
+<select id="subscription-plan-filter">
+    <option value="all">All Plans</option>
+    <option value="free">Free</option>
+    <option value="professional">Professional</option>
+    <option value="premium">Premium</option>
+</select>
+
+<select id="subscription-status-filter">
+    <option value="all">All Status</option>
+    <option value="active">Active</option>
+    <option value="expired">Expired</option>
+    <option value="pending">Pending</option>
+</select>
+
+<button onclick="filterAdminSubscriptions()">
+    🔍 Search & Filter
+</button>
+
+<button onclick="resetAdminSubscriptionFilters()">
+    Reset
+</button>
+
+<hr>
+
+<h3>🛠️ Manual Subscription Management</h3>
+
+<input
+    type="email"
+    id="manual-sub-email"
+    placeholder="Customer Email"
+>
+
+<select id="manual-sub-action">
+    <option value="activate">Activate Subscription</option>
+    <option value="extend">Extend Subscription</option>
+    <option value="cancel">Cancel Subscription</option>
+</select>
+
+<select id="manual-sub-plan">
+    <option value="Free">Free</option>
+    <option value="Professional">Professional</option>
+    <option value="Premium">Premium</option>
+</select>
+
+<label>Expiry Date:</label>
+
+<input
+    type="date"
+    id="manual-sub-expiry"
+>
+
+<button onclick="submitManualSubscription()">
+    ✅ Apply Subscription Change
+</button>
+
+<div id="manual-sub-message"></div>
+ 
+<br><br>
+
+<button onclick="loadAdminSubscriptions()">
+    🔄 Load All Subscriptions
+</button>
+
+<div id="admin-subscription-summary"></div>
+
+<div id="admin-subscription-list">
+    Subscription data not loaded.
+</div>
+  <hr>
+
+<hr>
+
+<h3>⚙️ Plan Feature Management</h3>
+
+<div id="admin-plan-features">
+    Loading Plan Features...
+</div>
+
+<button onclick="loadPlanFeatures()">
+    🔄 Load Plan Features
+</button>
+
+<hr>
+
+<h3>📊 Customer Usage Monitoring</h3>
+
+<p>Monitor monthly customer usage and plan limits.</p>
+
+<button onclick="loadAdminUsageReport()">
+    🔄 Load Customer Usage
+</button>
+
+<div id="admin-usage-report">
+    Click Load Customer Usage to view report.
+</div>
+ 
+<h3>💳 Paytm QR Payment Requests</h3>
+
+<button onclick="loadQRPaymentRequests()">
+    🔄 Load QR Payments
+</button>
+
+<div id="admin-qr-payment-message"></div>
+
+<div id="admin-qr-payment-list">
+    QR Payment Requests not loaded.
+</div>
+ </div><div class="card"><button onclick="logoutUser()">
+Logout
+</button></div></div>
+</div>
+</div>
+
+
+ 
+<footer>
+CallGenius AI © 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+ 
+window.onerror = function(message, source, line, column){
+alert("JS ERROR: " + message + " Line: " + line);
+};
+// SUPABASE CONNECTION
+
+const SUPABASE_URL =
+"https://rsqjxuhridxxhwctzhny.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_Up123M-b-Xkxgxyn-mUHaw_70ykMruB";
+
+const supabaseClient =
+window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY,
+{
+auth: {
+persistSession: true,
+autoRefreshToken: true,
+detectSessionInUrl: true
+}
+}
+);
+
+// ADMIN SETTINGS
+
+async function loadAdminSettings(){
+
+const {data:userData} =
+await supabaseClient.auth.getUser();
+
+if(!userData.user) return;
+
+const {data:admin,error:adminError} =
+await supabaseClient
+.from("admin_users")
+.select("user_id")
+.eq("user_id",userData.user.id)
+.maybeSingle();
+
+if(adminError){
+alert("Admin Query Error: "+adminError.message);
+return;
+}
+
+if(!admin){
+alert("Admin Record Not Found");
+return;
+}
+
+
+
+document.getElementById("admin-settings").style.display="block";
+document.getElementById("adminSettingsBtn").style.display="inline-block";
+ 
+const {data:settings,error} =
+await supabaseClient
+.from("app_settings")
+.select("*")
+.eq("id",1)
+.single();
+
+if(error){
+alert("Settings Load Error: "+error.message);
+return;
+}
+
+document.getElementById("trial-enabled").value =
+String(settings.free_trial_enabled);
+
+document.getElementById("trial-days").value =
+String(settings.trial_days);
+await loadPlans();
+ 
+
+}
+
+
+// SAVE ADMIN SETTINGS
+
+async function saveTrialSettings(){
+
+const enabled =
+document.getElementById("trial-enabled").value==="true";
+
+const days =
+parseInt(document.getElementById("trial-days").value);
+
+const {error} =
+await supabaseClient
+.from("app_settings")
+.update({
+free_trial_enabled:enabled,
+trial_days:days
+})
+.eq("id",1);
+
+if(error){
+document.getElementById("admin-message").innerText =
+"Error: "+error.message;
+return;
+}
+
+document.getElementById("admin-message").innerText =
+"Settings Saved Successfully!";
+
+} 
+
+// LOAD PAID PLANS
+
+async function loadPlans(){
+
+const {data:plans,error} = await supabaseClient
+.from("subscription_plans")
+.select("*")
+.order("sort_order");
+
+if(error){
+document.getElementById("plans-management").innerText =
+"Error: "+error.message;
+return;
+}
+
+let html = "";
+
+plans.forEach(plan=>{
+
+html += `
+<div class="card">
+
+<h4>${plan.plan_name}</h4>
+
+<label>Plan Name</label>
+
+<input type="text"
+id="name-${plan.plan_code}"
+value="${plan.plan_name}">
+
+<br><br>
+
+<label>Monthly Price (₹)</label>
+
+<input type="number"
+id="price-${plan.plan_code}"
+value="${plan.price}">
+
+<br><br>
+
+<label>Plan Status</label>
+
+<select id="active-${plan.plan_code}">
+<option value="true" ${plan.is_active ? "selected":""}>ON</option>
+<option value="false" ${!plan.is_active ? "selected":""}>OFF</option>
+</select>
+
+</div>
+`;
+
+});
+
+document.getElementById("plans-management").innerHTML = html;
+
+}
+
+
+ 
+// SAVE PAID PLANS
+
+async function savePlans(){
+
+const {data:plans,error:loadError} = await supabaseClient
+.from("subscription_plans")
+.select("*");
+
+if(loadError){
+document.getElementById("plans-message").innerText =
+loadError.message;
+return;
+}
+
+for(const plan of plans){
+
+const name = document.getElementById("name-"+plan.plan_code).value.trim();
+
+const price = Number(document.getElementById("price-"+plan.plan_code).value);
+
+const active = document.getElementById("active-"+plan.plan_code).value === "true";
+
+if(!name || !Number.isFinite(price) || price < 0){
+document.getElementById("plans-message").innerText =
+"Please enter valid Plan Name and Price.";
+return;
+}
+
+const {error} = await supabaseClient
+.from("subscription_plans")
+.update({
+plan_name:name,
+price:price,
+is_active:active
+})
+.eq("plan_code",plan.plan_code);
+
+if(error){
+document.getElementById("plans-message").innerText =
+"Error: "+error.message;
+return;
+}
+
+}
+
+document.getElementById("plans-message").innerText =
+"Plans Saved Successfully!";
+
+await loadPlans();
+
+}
+
+// LOAD USER PLANS
+
+async function loadUserPlans(){
+
+const box = document.getElementById("user-plans");
+
+box.innerHTML = "Loading Subscription...";
+
+// Current Customer Subscription
+const {data:sub,error:subError} = await supabaseClient
+.from("subscriptions")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("expiry_date",{ascending:false})
+.limit(1)
+.maybeSingle();
+
+if(subError){
+box.innerHTML = "Error: "+subError.message;
+return;
+}
+
+let html = "";
+
+if(sub){
+
+const expiry = new Date(sub.expiry_date);
+const start = new Date(sub.start_date);
+const today = new Date();
+
+const active =
+expiry > today &&
+["Trial","Success","Admin"].includes(sub.payment_status);
+
+const remaining = active
+? Math.ceil((expiry-today)/(1000*60*60*24))
+: 0;
+
+let paymentType = "Paid";
+
+if(sub.payment_status === "Trial"){
+paymentType = "Free Trial";
+}
+else if(sub.payment_status === "Admin"){
+paymentType = "Admin Granted";
+}
+
+html += `
+<div class="card" style="border:2px solid #28a745;padding:15px;margin-bottom:15px">
+
+<h2>📋 Your Current Subscription</h2>
+
+<h3>${escapeHTML(sub.plan_name)}</h3>
+
+<p><b>Status:</b>
+${active ? "🟢 Active" : "🔴 Expired / Cancelled"}
+</p>
+
+<p><b>Activation Date:</b>
+${start.toLocaleDateString("en-IN")}
+</p>
+
+<p><b>Expiry Date:</b>
+${expiry.toLocaleDateString("en-IN")}
+</p>
+
+<p><b>Remaining Days:</b> ${remaining}</p>
+
+<p><b>Payment Type:</b> ${paymentType}</p>
+
+</div>
+`;
+
+}else{
+
+html += `
+<div class="card">
+<h3>No Active Subscription</h3>
+<p>Please choose a plan below.</p>
+</div>
+`;
+
+}
+
+// Available Plans
+const {data:plans,error} = await supabaseClient
+.from("subscription_plans")
+.select("*")
+.eq("is_active",true)
+.order("sort_order");
+
+if(error){
+box.innerHTML = html + "Error: "+error.message;
+return;
+}
+
+html += "<h2>🚀 Available Plans</h2>";
+
+plans.forEach(plan=>{
+
+html += `
+
+<div class="card">
+
+<h3>${escapeHTML(plan.plan_name)}</h3>
+
+<h2>₹${plan.price}/month</h2>
+
+<button onclick="upgradePlan('${escapeHTML(plan.plan_code)}')">
+Upgrade Now (Razorpay)
+</button>
+
+<button onclick="payByQR('${escapeHTML(plan.plan_code)}')"
+style="background:#28a745;color:white;margin-top:10px">
+Pay by Paytm QR
+</button>
+
+</div>
+
+`;
+
+});
+
+box.innerHTML = html;
+
+}
+
+// RAZORPAY PAYMENT
+
+async function upgradePlan(planCode) {
+
+  if (!currentUser) {
+    alert("Please login first");
+    return;
+  }
+
+  try {
+
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!sessionData.session) {
+      throw new Error("Please login again.");
+    }
+
+    alert("Creating Payment Order...");
+
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "create-razorpay-order-v2",
+        {
+          body: { plan_code: planCode },
+          headers: {
+            Authorization: `Bearer ${sessionData.session.access_token}`
+          }
+        }
+      );
+
+    if (error) throw error;
+
+    if (!data || !data.order_id) {
+      throw new Error(data?.error || "Order creation failed");
+    }
+
+    const options = {
+      key: data.key_id,
+      amount: data.amount,
+      currency: data.currency,
+      name: "CallGenius AI",
+      description: data.plan_name,
+      order_id: data.order_id,
+
+      handler: async function(response) {
+
+        alert("Payment received. Verifying...");
+
+        const { data: result, error: verifyError } =
+          await supabaseClient.functions.invoke(
+            "verify-razorpay-payment-v2",
+            {
+              body: {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                plan_code: planCode
+              }
+            }
+          );
+
+        if (verifyError) {
+          alert("Verification Error: " + verifyError.message);
+          return;
+        }
+
+        if (!result || !result.success) {
+          alert(result?.error || "Verification failed");
+          return;
+        }
+
+        alert("Payment Successful! Plan Activated.");
+        location.reload();
+      }
+    };
+
+    const razorpay = new Razorpay(options);
+    razorpay.open();
+
+  } catch (err) {
+
+    console.error("Payment Error:", err);
+
+    let message = err.message;
+
+    if (err.context) {
+      try {
+        const details = await err.context.json();
+        message = JSON.stringify(details);
+      } catch (e) {}
+    }
+
+    alert("Payment Error: " + message);
+
+  }
+}
+
+// PAYTM QR PAYMENT
+
+async function payByQR(planCode) {
+
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    const { data: plan, error } = await supabaseClient
+        .from("subscription_plans")
+        .select("plan_code, plan_name, price, is_active")
+        .eq("plan_code", planCode)
+        .eq("is_active", true)
+        .single();
+
+    if (error || !plan) {
+        alert("Plan not available");
+        return;
+    }
+
+    const modal = document.createElement("div");
+
+    modal.style.cssText = `
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,0.85);
+        z-index:99999;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:15px;
+    `;
+
+    modal.innerHTML = `
+        <div style="background:white;color:black;padding:20px;
+        border-radius:12px;width:100%;max-width:350px;text-align:center">
+
+            <h2>Paytm QR Payment</h2>
+
+            <h2>₹${Number(plan.price).toFixed(2)}</h2>
+
+            <img src="./paytm-qr.png"
+            style="width:230px;max-width:100%;height:auto">
+
+            <p>Scan QR and complete payment.</p>
+
+            <input id="qr-utr-input"
+            placeholder="Enter UTR Number"
+            style="width:100%;padding:12px;box-sizing:border-box">
+
+            <button id="qr-submit-btn"
+            style="width:100%;padding:12px;margin-top:12px;
+            background:#28a745;color:white;border:0;border-radius:6px">
+            Submit Payment
+            </button>
+
+            <button id="qr-close-btn"
+            style="margin-top:10px;padding:10px">
+            Close
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector("#qr-close-btn").onclick = () => {
+        modal.remove();
+    };
+
+    modal.querySelector("#qr-submit-btn").onclick = async () => {
+
+        const utr = modal.querySelector("#qr-utr-input").value.trim();
+
+        if (!utr) {
+            alert("Please enter UTR Number");
+            return;
+        }
+
+        const btn = modal.querySelector("#qr-submit-btn");
+        btn.disabled = true;
+        btn.innerText = "Submitting...";
+
+        const { error: submitError } = await supabaseClient
+            .from("qr_payment_requests")
+            .insert({
+                user_id: currentUser.id,
+                plan_code: plan.plan_code,
+                amount: plan.price,
+                utr: utr,
+                status: "Pending"
+            });
+
+        if (submitError) {
+            alert("Error: " + submitError.message);
+            btn.disabled = false;
+            btn.innerText = "Submit Payment";
+            return;
+        }
+
+        alert("Payment request submitted. Admin will verify it.");
+
+        modal.remove();
+        location.reload();
+    };
+}
+
+// ADMIN QR PAYMENT MANAGEMENT
+
+async function loadQRPaymentRequests() {
+
+    const box = document.getElementById("admin-qr-payment-list");
+    const message = document.getElementById("admin-qr-payment-message");
+
+    box.innerHTML = "Loading QR Payments...";
+    message.innerText = "";
+
+    const { data, error } = await supabaseClient
+        .from("qr_payment_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        box.innerHTML = "Error: " + escapeHTML(error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        box.innerHTML = "No QR Payment Requests Found.";
+        return;
+    }
+
+    let html = "";
+
+    data.forEach(request => {
+
+        html += `
+        <div class="card" style="border:1px solid #ddd;padding:15px;margin:12px 0">
+
+            <h3>💳 ${escapeHTML(request.plan_code)}</h3>
+
+            <p><b>Amount:</b> ₹${Number(request.amount).toFixed(2)}</p>
+
+            <p><b>UTR:</b> ${escapeHTML(request.utr)}</p>
+
+            <p><b>Customer ID:</b> ${escapeHTML(request.user_id)}</p>
+
+            <p><b>Status:</b> ${escapeHTML(request.status)}</p>
+
+            <p><b>Date:</b>
+            ${new Date(request.created_at).toLocaleString("en-IN")}
+            </p>
+
+            ${request.status === "Pending" ? `
+
+            <button onclick="approveQRPayment('${request.id}')"
+            style="background:#198754;color:white">
+                ✅ Approve Payment
+            </button>
+
+            <button onclick="rejectQRPayment('${request.id}')"
+            style="background:#dc3545;color:white">
+                ❌ Reject Payment
+            </button>
+
+            ` : ""}
+
+        </div>
+        `;
+    });
+
+    box.innerHTML = html;
+}
+
+
+// APPROVE QR PAYMENT
+
+async function approveQRPayment(requestId) {
+
+    if (!confirm("Have you verified the actual payment in Paytm?")) {
+        return;
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+        "approve_qr_payment",
+        {
+            p_request_id: requestId
+        }
+    );
+
+    if (error) {
+        alert("Approval Error: " + error.message);
+        return;
+    }
+
+    alert(data);
+
+    loadQRPaymentRequests();
+}
+
+
+// REJECT QR PAYMENT
+
+async function rejectQRPayment(requestId) {
+
+    const note = prompt("Enter rejection reason:");
+
+    if (note === null) return;
+
+    const { data, error } = await supabaseClient.rpc(
+        "reject_qr_payment",
+        {
+            p_request_id: requestId,
+            p_admin_note: note
+        }
+    );
+
+    if (error) {
+        alert("Rejection Error: " + error.message);
+        return;
+    }
+
+    alert(data);
+
+    loadQRPaymentRequests();
+}
+
+// PLAN FEATURE MANAGEMENT
+
+async function loadPlanFeatures() {
+
+    const box = document.getElementById("admin-plan-features");
+
+    box.innerHTML = "Loading...";
+
+    const { data, error } = await supabaseClient
+        .from("plan_features")
+        .select("*")
+        .order("monthly_lead_limit");
+
+    if (error) {
+        box.innerHTML = "Error: " + escapeHTML(error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        box.innerHTML = "No plan features found.";
+        return;
+    }
+
+    let html = "";
+
+    data.forEach(plan => {
+
+        html += `
+        <div class="card" style="padding:15px;margin:15px 0;border:1px solid #ccc">
+
+            <h3>${escapeHTML(plan.plan_code.toUpperCase())}</h3>
+
+            <label>
+                <input type="checkbox" id="pf-find-${plan.plan_code}"
+                ${plan.find_leads_enabled ? "checked" : ""}>
+                Find Leads Enabled
+            </label>
+
+            <p>Monthly Lead Limit (-1 = Unlimited)</p>
+            <input type="number" id="pf-leads-${plan.plan_code}"
+            value="${plan.monthly_lead_limit}">
+
+            <hr>
+
+            <label>
+                <input type="checkbox" id="pf-calling-${plan.plan_code}"
+                ${plan.smart_calling_enabled ? "checked" : ""}>
+                Smart Calling Enabled
+            </label>
+
+            <p>Monthly Call Limit (-1 = Unlimited)</p>
+            <input type="number" id="pf-calls-${plan.plan_code}"
+            value="${plan.monthly_call_limit}">
+
+            <hr>
+
+            <label>
+                <input type="checkbox" id="pf-history-${plan.plan_code}"
+                ${plan.whatsapp_history_enabled ? "checked" : ""}>
+                WhatsApp History Enabled
+            </label>
+
+            <br><br>
+
+            <label>
+                <input type="checkbox" id="pf-campaign-${plan.plan_code}"
+                ${plan.whatsapp_campaign_enabled ? "checked" : ""}>
+                WhatsApp Campaign Enabled
+            </label>
+
+            <p>Monthly Campaign Limit (-1 = Unlimited)</p>
+            <input type="number" id="pf-campaign-limit-${plan.plan_code}"
+            value="${plan.monthly_campaign_limit}">
+
+            <hr>
+
+            <label>
+                <input type="checkbox" id="pf-ai-${plan.plan_code}"
+                ${plan.ai_assistant_enabled ? "checked" : ""}>
+                AI Assistant Enabled
+            </label>
+
+            <p>AI Level</p>
+
+            <select id="pf-ai-level-${plan.plan_code}">
+                <option value="basic"
+                ${plan.ai_level === "basic" ? "selected" : ""}>
+                Basic
+                </option>
+
+                <option value="advanced"
+                ${plan.ai_level === "advanced" ? "selected" : ""}>
+                Advanced
+                </option>
+            </select>
+
+            <br><br>
+
+            <button onclick="savePlanFeatures('${plan.plan_code}')">
+                💾 Save ${escapeHTML(plan.plan_code)} Settings
+            </button>
+
+        </div>
+        `;
+    });
+
+    box.innerHTML = html;
+}
+
+
+// SAVE PLAN FEATURES
+
+async function savePlanFeatures(planCode) {
+
+    const getValue = id =>
+        document.getElementById(id);
+
+    const leads = Number(getValue(`pf-leads-${planCode}`).value);
+    const calls = Number(getValue(`pf-calls-${planCode}`).value);
+    const campaigns = Number(getValue(`pf-campaign-limit-${planCode}`).value);
+
+    if (![leads, calls, campaigns].every(
+        value => Number.isInteger(value) && value >= -1
+    )) {
+        alert("Please enter valid limits. Minimum value is -1.");
+        return;
+    }
+
+    const features = {
+        find_leads_enabled: getValue(`pf-find-${planCode}`).checked,
+        monthly_lead_limit: leads,
+
+        smart_calling_enabled: getValue(`pf-calling-${planCode}`).checked,
+        monthly_call_limit: calls,
+
+        whatsapp_history_enabled: getValue(`pf-history-${planCode}`).checked,
+
+        whatsapp_campaign_enabled: getValue(`pf-campaign-${planCode}`).checked,
+        monthly_campaign_limit: campaigns,
+
+        ai_assistant_enabled: getValue(`pf-ai-${planCode}`).checked,
+        ai_level: getValue(`pf-ai-level-${planCode}`).value
+    };
+
+    const { data, error } = await supabaseClient.rpc(
+        "update_plan_features",
+        {
+            p_plan_code: planCode,
+            p_features: features
+        }
+    );
+
+    if (error) {
+        alert("Save Error: " + error.message);
+        return;
+    }
+
+    alert(data);
+
+    loadPlanFeatures();
+}
+
+// MONTHLY USAGE DASHBOARD
+
+async function loadMonthlyUsage() {
+
+    const box = document.getElementById("monthly-usage");
+
+    if (!box || !currentUser) return;
+
+    box.innerHTML = "Loading Monthly Usage...";
+
+    try {
+
+        // CHECK ADMIN
+        const { data: admin, error: adminError } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (adminError) throw adminError;
+
+        // ADMIN UNLIMITED ACCESS
+        if (admin) {
+            box.innerHTML = `
+                <div class="card">
+                    <h3>👑 Admin Account</h3>
+                    <p>Find Leads: Unlimited</p>
+                    <p>Smart Calling: Unlimited</p>
+                    <p>WhatsApp Campaign: Unlimited</p>
+                    <p>AI Assistant: Advanced</p>
+                </div>
+            `;
+            return;
+        }
+
+        // GET ACTIVE SUBSCRIPTION
+        const { data: subscription, error: subError } = await supabaseClient
+            .from("subscriptions")
+            .select("plan_name")
+            .eq("user_id", currentUser.id)
+            .in("payment_status", ["Success", "Trial", "Admin"])
+            .gt("expiry_date", new Date().toISOString())
+            .order("expiry_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (subError) throw subError;
+
+        if (!subscription) {
+            box.innerHTML = "No active subscription found.";
+            return;
+        }
+
+        // GET PLAN CODE
+        const { data: plan, error: planError } = await supabaseClient
+            .from("subscription_plans")
+            .select("plan_code")
+            .eq("plan_name", subscription.plan_name)
+            .single();
+
+        if (planError) throw planError;
+
+        // GET PLAN FEATURES
+        const { data: features, error: featureError } = await supabaseClient
+            .from("plan_features")
+            .select("*")
+            .eq("plan_code", plan.plan_code)
+            .single();
+
+        if (featureError) throw featureError;
+
+        // CURRENT MONTH START
+        const now = new Date();
+
+        const monthStart = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            1
+        ).toISOString();
+
+        // GET MONTHLY USAGE SECURELY
+
+const { data: usage, error: usageError } =
+    await supabaseClient.rpc("get_my_monthly_usage");
+
+if (usageError) {
+    throw new Error(
+        usageError.message || JSON.stringify(usageError)
+    );
+}
+
+const leadUsage = Number(usage.leads || 0);
+const callUsage = Number(usage.calls || 0);
+const campaignUsage = Number(usage.campaigns || 0);
+
+        function usageText(enabled, used, limit) {
+
+    if (!enabled) {
+        return "Not Available";
+    }
+
+    if (limit === -1) {
+        return used + " / Unlimited";
+    }
+
+    if (limit === 0) {
+        return used + " / 0 (Limit Reached)";
+    }
+
+    const percentage = Math.floor((used / limit) * 100);
+
+    if (percentage >= 100) {
+        return used + " / " + limit + " 🔴 Limit Reached";
+    }
+
+    if (percentage >= 80) {
+        return used + " / " + limit + " ⚠️ Warning: " + percentage + "% Used";
+    }
+
+    return used + " / " + limit + " (" + percentage + "% Used)";
+}
+
+        box.innerHTML = `
+
+            <div class="card">
+                <h3>📦 ${escapeHTML(subscription.plan_name)} Plan</h3>
+
+                <p>📍 Find Leads:
+                <b>${usageText(features.find_leads_enabled, leadUsage, features.monthly_lead_limit)}</b>
+                </p>
+
+                <p>📞 Smart Calling:
+                <b>${usageText(features.smart_calling_enabled, callUsage, features.monthly_call_limit)}</b>
+                </p>
+
+                <p>📲 WhatsApp Campaign:
+                <b>${usageText(features.whatsapp_campaign_enabled, campaignUsage, features.monthly_campaign_limit)}</b>
+                </p>
+
+                <p>📚 WhatsApp History:
+                <b>${features.whatsapp_history_enabled ? "Enabled" : "Not Available"}</b>
+                </p>
+
+                <p>🤖 AI Assistant:
+                <b>${features.ai_assistant_enabled ? escapeHTML(features.ai_level.toUpperCase()) : "Not Available"}</b>
+                </p>
+
+                <p class="small">Usage resets every month.</p>
+
+                <button onclick="loadMonthlyUsage()">
+                    🔄 Refresh Usage
+                </button>
+            </div>
+
+        `;
+
+    } catch (error) {
+
+        console.error("Monthly Usage Error:", error);
+
+        box.innerText = "Usage Error: " + error.message;
+
+    }
+}
+
+// ADMIN CUSTOMER USAGE MONITORING
+
+async function loadAdminUsageReport() {
+
+    const box = document.getElementById("admin-usage-report");
+
+    if (!box) return;
+
+    box.innerHTML = "Loading Customer Usage...";
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "get_admin_usage_report"
+        );
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            box.innerHTML = "No Customer Records Found.";
+            return;
+        }
+
+        let html = "";
+
+        data.forEach(customer => {
+
+            const limitText = (used, limit) => {
+                if (limit === null || limit === undefined) return "N/A";
+                if (limit === -1) return used + " / Unlimited";
+                return used + " / " + limit;
+            };
+
+            html += `
+                <div class="card" style="margin:12px 0;padding:15px">
+
+                    <h3>${escapeHTML(customer.email || "Unknown Customer")}</h3>
+
+                    <p>Plan:
+                    <b>${escapeHTML(customer.plan_name || "No Active Plan")}</b>
+                    </p>
+
+                    <p>👥 Find Leads:
+                    <b>${limitText(customer.leads_used, customer.lead_limit)}</b>
+                    </p>
+
+                    <p>📞 Smart Calling:
+                    <b>${limitText(customer.calls_used, customer.call_limit)}</b>
+                    </p>
+
+                    <p>📲 WhatsApp Campaign:
+                    <b>${limitText(customer.campaigns_used, customer.campaign_limit)}</b>
+                    </p>
+
+                </div>
+            `;
+        });
+
+        box.innerHTML = html;
+
+    } catch (error) {
+
+        console.error("Admin Usage Error:", error);
+
+        box.innerText = "Error: " + error.message;
+
+    }
+}
+// DASHBOARD RECENT LEADS
+
+async function loadDashboardRecentLeads() {
+
+    const box = document.getElementById("dashboard-recent-leads");
+
+    if (!box || !currentUser) return;
+
+    box.innerHTML = "Loading Recent Leads...";
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("leads")
+            .select("name, category, city, phone, status, created_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(5);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            box.innerHTML = "<p>No Leads Found Yet.</p>";
+            return;
+        }
+
+        box.innerHTML = data.map(lead => `
+            <div class="recent-lead-item">
+                <h4>${escapeHTML(lead.name || "Unknown")}</h4>
+                <p>${escapeHTML(lead.category || "")} - ${escapeHTML(lead.city || "")}</p>
+                <p>📞 ${escapeHTML(lead.phone || "No Phone")}</p>
+                <strong>${escapeHTML(lead.status || "New")}</strong>
+            </div>
+        `).join("");
+
+    } catch (error) {
+
+        console.error("Recent Leads Error:", error);
+        box.innerHTML = "<p>Unable to load Recent Leads.</p>";
+
+    }
+} 
+// SHOW / HIDE PASSWORD
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+    } else {
+        password.type = "password";
+    }
+
+}
+// CUSTOMER PLAN COMPARISON
+
+async function loadPlanComparison() {
+
+    const box = document.getElementById("plan-comparison");
+
+    if (!box) return;
+
+    box.innerHTML = "Loading Plan Comparison...";
+
+    try {
+
+        const { data: plans, error: planError } = await supabaseClient
+            .from("subscription_plans")
+            .select("*")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true });
+
+        if (planError) throw planError;
+
+        const { data: features, error: featureError } = await supabaseClient
+            .from("plan_features")
+            .select("*");
+
+        if (featureError) throw featureError;
+
+        if (!plans || plans.length === 0) {
+            box.innerHTML = "No Plans Available.";
+            return;
+        }
+
+        const featureMap = {};
+
+        (features || []).forEach(f => {
+            featureMap[f.plan_code] = f;
+        });
+
+        function limitText(value) {
+            if (value === -1) return "Unlimited";
+            return Number(value || 0).toLocaleString("en-IN") + "/Month";
+        }
+
+        function status(value) {
+            return value ? "✅ Yes" : "❌ No";
+        }
+
+        let html = `
+        <div class="plan-comparison-table">
+        <table>
+        <thead>
+        <tr>
+            <th>Features</th>
+        `;
+
+        plans.forEach(p => {
+            html += `
+            <th>
+                ${escapeHTML(p.plan_name)}
+                <br>₹${Number(p.price).toLocaleString("en-IN")}
+                <br><small>${escapeHTML(p.billing_period)}</small>
+            </th>`;
+        });
+
+        html += `</tr></thead><tbody>`;
+
+        const rows = [
+            ["Find Leads", f => status(f.find_leads_enabled)],
+            ["Monthly Lead Limit", f => limitText(f.monthly_lead_limit)],
+            ["Smart Calling", f => status(f.smart_calling_enabled)],
+            ["Monthly Call Limit", f => limitText(f.monthly_call_limit)],
+            ["WhatsApp History", f => status(f.whatsapp_history_enabled)],
+            ["WhatsApp Campaign", f => status(f.whatsapp_campaign_enabled)],
+            ["Monthly Campaign Limit", f => limitText(f.monthly_campaign_limit)],
+            ["AI Assistant", f => status(f.ai_assistant_enabled)],
+            ["AI Level", f => escapeHTML(f.ai_level || "Basic")]
+        ];
+
+        rows.forEach(row => {
+
+            html += `<tr><td>${row[0]}</td>`;
+
+            plans.forEach(p => {
+
+                const f = featureMap[p.plan_code] || {};
+
+                html += `<td>${row[1](f)}</td>`;
+
+            });
+
+            html += `</tr>`;
+
+        });
+
+        html += `</tbody></table></div>`;
+
+        box.innerHTML = html;
+
+    } catch (error) {
+
+        console.error("Plan Comparison Error:", error);
+
+        box.innerHTML = "Unable to load Plan Comparison.";
+
+    }
+}
+ 
+// GLOBAL VARIABLES
+
+let leads=[];
+let calls=0;
+let currentUser=null;
+ console.log("GLOBAL VARIABLES LOADED");
+
+
+// SIGNUP
+
+async function signupUser(){
+
+let email=document.getElementById("email").value.trim();
+
+let password=document.getElementById("password").value;
+
+if(!email || password.length<6){
+
+alert("Enter valid email and password (minimum 6 characters)");
+
+return;
+
+}
+
+const {error}=await supabaseClient.auth.signUp({
+email:email,
+password:password
+});
+
+document.getElementById("auth-message").innerText=
+
+error ? error.message :
+"Signup successful. Check your email for confirmation.";
+
+}
+
+async function resetPassword(){
+
+let email=document.getElementById("email").value.trim();
+
+if(!email){
+document.getElementById("auth-message").innerText=
+"Please enter your registered email.";
+return;
+}
+
+const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+
+document.getElementById("auth-message").innerText=
+
+error ? error.message :
+"Password reset link sent. Please check your email.";
+
+}    
+
+// LOGIN
+
+async function loginUser() {
+ 
+  let email = document.getElementById("email").value.trim();
+  let password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    alert("Enter email and password");
+    return;
+  }
+
+  const button = document.querySelector(
+    "#auth-box button[onclick*='loginUser']"
+  );
+
+  try {
+console.log("SUPABASE LOGIN STARTED");
+    if (button) {
+      button.disabled = true;
+      button.innerText = "Logging in...";
+    }
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data.user) {
+      throw new Error("Login failed. User not found.");
+    }
+
+    currentUser = data.user;
+
+    await openApp();
+
+  } catch (error) {
+
+    alert("Login Error: " + error.message);
+
+  } finally {
+
+    if (button) {
+      button.disabled = false;
+      button.innerText = "Login";
+    }
+
+  }
+}
+
+window.loginUser = loginUser;
+ console.log("LOGIN FUNCTION READY:", typeof window.loginUser);
+
+// LOGOUT
+
+async function logoutUser(){
+
+const {error}=await supabaseClient.auth.signOut();
+
+if(error){
+alert(error.message);
+return;
+}
+
+currentUser=null;
+leads=[];
+
+const popup=document.createElement("div");
+
+popup.innerText="Logout Successfully";
+
+popup.style.cssText="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#222; color:white; padding:18px 28px; border-radius:10px; font-size:16px; font-weight:600; z-index:999999;";
+
+document.body.appendChild(popup);
+
+setTimeout(()=>{
+document.getElementById("app").style.display="none";
+document.getElementById("auth-box").style.display="block";
+popup.remove();
+},1500);
+
+}
+
+
+// OPEN APP
+async function recoverCampaign(){
+
+const {data,error}=await supabaseClient
+.from("whatsapp_campaigns")
+.select("*")
+.eq("user_id",currentUser.id)
+.in("status",["Started","In Progress","Paused"])
+.order("created_at",{ascending:false})
+.limit(1);
+
+if(error){
+console.log("Campaign Recovery Error:",error.message);
+return;
+}
+
+if(!data || data.length===0) return;
+
+let campaign=data[0];
+
+window.campaignRecordId=campaign.id;
+window.campaignName=campaign.campaign_name;
+window.campaignMessage=campaign.campaign_message;
+window.campaignLeads=campaign.leads_data || [];
+window.campaignIndex=campaign.processed || 0;
+window.campaignPaused=campaign.is_paused || false;
+
+document.getElementById("campaign-progress").innerText=
+"Campaign: "+window.campaignName+
+"\nProcessed: "+window.campaignIndex+
+"\nTotal Leads: "+window.campaignLeads.length;
+
+document.getElementById("campaign-next").style.display=
+window.campaignPaused ? "none" : "block";
+
+document.getElementById("campaign-pause").style.display="block";
+
+let btn=document.getElementById("campaign-pause");
+
+if(window.campaignPaused){
+btn.innerText="▶️ Resume Campaign";
+btn.onclick=resumeWhatsAppCampaign;
+}else{
+btn.innerText="⏸️ Pause Campaign";
+btn.onclick=pauseWhatsAppCampaign;
+}
+
+                        }
+async function openApp(){
+
+if(!currentUser) return;
+
+const {data:sub,error} = await supabaseClient
+.from("subscriptions")
+.select("plan_name,expiry_date,payment_status")
+.eq("user_id",currentUser.id)
+.order("expiry_date",{ascending:false})
+.limit(1)
+.maybeSingle();
+
+if(error){
+alert("Subscription Check Error: "+error.message);
+return;
+}
+
+// Check Admin Account
+const { data: admin } = await supabaseClient
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+const isAdmin = !!admin;
+
+const active = isAdmin || (
+    sub &&
+    new Date(sub.expiry_date) > new Date() &&
+    ["Trial", "Success", "Admin"].includes(sub.payment_status)
+);
+
+window.subscriptionActive = !!active;
+
+document.getElementById("auth-box").style.display="none";
+document.getElementById("app").style.display="block";
+
+document.getElementById("user-email").innerText =
+currentUser.email;
+
+document.getElementById("adminSettingsBtn").style.display =
+isAdmin ? "inline-block" : "none";
+
+if(!active){
+
+const popup=document.createElement("div");
+
+popup.innerText="Your Subscription has expired. Please upgrade your plan.";
+
+popup.style.cssText="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#222; color:white; padding:20px 25px; border-radius:10px; font-size:16px; font-weight:600; text-align:center; z-index:999999; box-shadow:0 4px 15px rgba(0,0,0,0.3);";
+
+document.body.appendChild(popup);
+
+setTimeout(()=>{
+popup.remove();
+show("myPlans");
+},2500);
+
+return;
+}
+
+await loadLeads();
+await loadDashboardSubscription();
+ await loadDashboardRecentLeads();
+}
+
+
+// CHECK LOGIN SESSION
+
+async function checkSession(){
+
+const {data,error}=await supabaseClient.auth.getSession();
+
+if(error){
+
+console.log(error.message);
+return;
+
+}
+
+if(data.session){
+
+currentUser=data.session.user;
+
+await openApp();
+
+}
+
+}
+
+
+// AUTH STATE
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+
+if(event==="SIGNED_OUT"){
+
+currentUser=null;
+leads=[];
+
+document.getElementById("app").style.display="none";
+
+document.getElementById("auth-box").style.display="block";
+
+}
+
+});
+
+
+// MENU
+
+function show(id, btn, skipLoad) {
+
+if (window.subscriptionActive === false && id !== "myPlans") {
+    alert("Your Subscription has expired. Please upgrade your plan.");
+    id = "myPlans";
+    btn = null;
+}
+
+document.querySelectorAll(".section").forEach(x => {
+    x.classList.remove("active");
+});
+
+const target = document.getElementById(id);
+
+if (!target) {
+    alert("Section not found: " + id);
+    return;
+}
+
+target.classList.add("active");
+ 
+
+document.querySelectorAll(".menu button").forEach(x => {
+    x.classList.remove("active");
+});
+
+if (btn) {
+    btn.classList.add("active");
+}
+
+if (id === "myLeads" && !skipLoad) {
+    loadLeads();
+}
+
+if (id === "whatsappHistory") {
+    loadWhatsAppHistory();
+}
+
+if (id === "campaignHistory") {
+    loadCampaignHistory();
+}
+
+if (id === "settings" && skipLoad === true) {
+    loadAdminSettings();
+}
+
+if (id === "myPlans") {
+    loadUserPlans();
+    loadCustomerSubscriptionHistory();
+    loadMonthlyUsage();
+    loadPlanComparison();
+}
+
+}
+// REAL BUSINESS SEARCH - OPENSTREETMAP + OVERPASS
+async function searchLeads(){
+    if(!currentUser){ alert("Please login first"); return; }
+    if(!window.subscriptionActive){
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans"); return;
+    }
+
+    const city = document.getElementById("city").value.trim();
+    const area = document.getElementById("area").value.trim();
+    const category = document.getElementById("category").value;
+    const results = document.getElementById("results");
+    if(!city){ alert("Please enter a city"); return; }
+    results.innerHTML = "Searching real business listings...";
+
+    const filters = {
+      "Restaurant": ['nwr["amenity"="restaurant"]','nwr["amenity"="cafe"]','nwr["amenity"="fast_food"]'],
+      "Hotel": ['nwr["tourism"="hotel"]','nwr["tourism"="guest_house"]','nwr["tourism"="motel"]'],
+      "Hospital": ['nwr["amenity"="hospital"]'], "Clinic": ['nwr["amenity"="clinic"]'],
+      "Doctor": ['nwr["amenity"="doctors"]'], "Pharmacy": ['nwr["amenity"="pharmacy"]'],
+      "School": ['nwr["amenity"="school"]'], "College": ['nwr["amenity"="college"]','nwr["amenity"="university"]'],
+      "Education": ['nwr["amenity"="school"]','nwr["amenity"="college"]','nwr["amenity"="university"]','nwr["office"="educational_institution"]'],
+      "Bank": ['nwr["amenity"="bank"]','nwr["amenity"="atm"]'],
+      "Gym": ['nwr["leisure"="fitness_centre"]'], "Salon": ['nwr["shop"="hairdresser"]','nwr["shop"="beauty"]'],
+      "Spa": ['nwr["leisure"="spa"]'], "Grocery": ['nwr["shop"="convenience"]','nwr["shop"="greengrocer"]'],
+      "Supermarket": ['nwr["shop"="supermarket"]'], "Mobile Shop": ['nwr["shop"="mobile_phone"]'],
+      "Electronics": ['nwr["shop"="electronics"]'], "Furniture": ['nwr["shop"="家具"]','nwr["shop"="furniture"]'],
+      "Car Dealer": ['nwr["shop"="car"]'], "Automobile": ['nwr["shop"="car_repair"]','nwr["shop"="tyres"]','nwr["shop"="car_parts"]'],
+      "Real Estate": ['nwr["office"="estate_agent"]'], "Insurance": ['nwr["office"="insurance"]'],
+      "Finance": ['nwr["office"="financial"]'], "Loan Agency": ['nwr["office"="financial"]'],
+      "Travel Agency": ['nwr["shop"="travel_agency"]','nwr["office"="travel_agent"]'],
+      "Tourism": ['nwr["tourism"]'], "Construction": ['nwr["office"="construction_company"]','nwr["craft"="builder"]'],
+      "Interior Designer": ['nwr["office"="interior_design"]'],
+      "Manufacturing": ['nwr["industrial"]','nwr["man_made"="works"]'],
+      "IT Company": ['nwr["office"="it"]'], "Software Company": ['nwr["office"="it"]','nwr["office"="company"]'],
+      "Diagnostic Centre": ['nwr["healthcare"="laboratory"]','nwr["amenity"="clinic"]']
+    };
+    try{
+        const location = area ? area + ", " + city + ", India" : city + ", India";
+        const geoResponse = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(location));
+        if(!geoResponse.ok) throw new Error("Location search is temporarily unavailable. Please try again.");
+        const places = await geoResponse.json();
+        if(!places.length) throw new Error("City/area not found. Please check the spelling.");
+        const place = places[0];
+        let south,west,north,east;
+        if(place.boundingbox){ [south,north,west,east] = place.boundingbox.map(Number); }
+        else { const lat=Number(place.lat), lon=Number(place.lon); south=lat-.04; north=lat+.04; west=lon-.04; east=lon+.04; }
+        const maxSpan = area ? .12 : .35;
+        if(north-south>maxSpan){ const mid=(north+south)/2; south=mid-maxSpan/2; north=mid+maxSpan/2; }
+        if(east-west>maxSpan){ const mid=(east+west)/2; west=mid-maxSpan/2; east=mid+maxSpan/2; }
+        const box=`(${south},${west},${north},${east})`;
+        let selectors = category && category !== "Other" ? (filters[category] || ['nwr["name"]']) : [
+          'nwr["name"]["shop"]','nwr["name"]["amenity"]','nwr["name"]["office"]','nwr["name"]["tourism"]','nwr["name"]["craft"]'
+        ];
+        const query='[out:json][timeout:25];(' + selectors.map(x=>x+box+';').join('') + ');out center tags;';
+        const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+        let payload=null, lastError=null;
+        for(const endpoint of endpoints){
+          try{
+            const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
+            if(!response.ok) throw new Error('Business search server busy');
+            payload=await response.json(); break;
+          }catch(e){ lastError=e; }
+        }
+        if(!payload) throw (lastError || new Error('Business search service unavailable'));
+        const seen=new Set();
+        const items=(payload.elements||[]).filter(el=>el.tags && el.tags.name).map(el=>{
+          const t=el.tags, key=(t.name+'|'+(t['addr:city']||city)).toLowerCase();
+          if(seen.has(key)) return null; seen.add(key);
+          const address=[t['addr:housenumber'],t['addr:street'],t['addr:suburb'],t['addr:city']||city,t['addr:state'],t['addr:postcode']].filter(Boolean).join(', ');
+          const phone=t.phone||t['contact:phone']||t.mobile||t['contact:mobile']||'';
+          const website=t.website||t['contact:website']||'';
+          const email=t.email||t['contact:email']||'';
+          const lat=el.lat??el.center?.lat, lon=el.lon??el.center?.lon;
+          return {name:t.name,category:t.shop||t.amenity||t.office||t.tourism||t.craft||category||'Business',city:t['addr:city']||city,address:address||place.display_name,phone,website,email,lat,lon};
+        }).filter(Boolean).slice(0,120);
+        if(!items.length){ results.innerHTML='No matching named businesses found in this area. Try a nearby area or another category.'; return; }
+        window.currentOSMLeads=items;
+        results.innerHTML=items.map((item,i)=>`
+          <div class="lead-card">
+            <h3>${escapeHTML(item.name)}</h3>
+            <p>🏷️ ${escapeHTML(item.category)}</p>
+            <p>📍 ${escapeHTML(item.address)}</p>
+            <p>📞 ${item.phone ? `<a href="tel:${escapeHTML(item.phone)}">${escapeHTML(item.phone)}</a>` : 'Phone not publicly listed'}</p>
+            <p>🌐 ${item.website ? `<a href="${escapeHTML(item.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : 'Website not listed'}</p>
+            <p>✉️ ${item.email ? escapeHTML(item.email) : 'Email not listed'}</p>
+            <button class="add-lead" data-index="${i}">Add Lead</button>
+          </div>`).join('');
+        results.querySelectorAll('.add-lead').forEach(button=>button.addEventListener('click',()=>{
+          const item=items[Number(button.dataset.index)];
+          addLead(item.name,item.category,item.city,item);
+        }));
+    }catch(error){ results.innerHTML='Search Error: '+escapeHTML(error.message||'Please try again later.'); }
+}
+
+// ADD LEAD
+
+async function addLead(name, category, city, businessDetails = {}) {
+
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    if (!window.subscriptionActive) {
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
+
+    try {
+
+        // CHECK ADMIN
+        const { data: admin } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        // GET ACTIVE SUBSCRIPTION
+        const { data: subscription, error: subError } = await supabaseClient
+            .from("subscriptions")
+            .select("plan_name")
+            .eq("user_id", currentUser.id)
+            .in("payment_status", ["Success", "Trial", "Admin"])
+            .gt("expiry_date", new Date().toISOString())
+            .order("expiry_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (subError) throw subError;
+
+        if (!admin && !subscription) {
+            alert("Active subscription not found.");
+            return;
+        }
+
+        // CHECK DUPLICATE
+        const { data: existing, error: checkError } = await supabaseClient
+            .from("leads")
+            .select("id")
+            .eq("user_id", currentUser.id)
+            .eq("business_name", name)
+            .eq("city", city);
+
+        if (checkError) throw checkError;
+
+        if (existing && existing.length > 0) {
+            alert("Lead already added");
+            return;
+        }
+
+        // MONTHLY LEAD LIMIT
+        if (!admin) {
+
+            const planCode = subscription.plan_name.toLowerCase();
+
+            const { data: features, error: featureError } = await supabaseClient
+                .from("plan_features")
+                .select("find_leads_enabled, monthly_lead_limit")
+                .eq("plan_code", planCode)
+                .single();
+
+            if (featureError) throw featureError;
+
+            if (!features.find_leads_enabled) {
+                alert("Find Leads is not available in your plan.");
+                return;
+            }
+
+            if (features.monthly_lead_limit !== -1) {
+
+                const now = new Date();
+
+                const monthStart = new Date(
+                    now.getFullYear(),
+                    now.getMonth(),
+                    1
+                );
+
+                const { count, error: countError } = await supabaseClient
+                    .from("leads")
+                    .select("id", { count: "exact", head: true })
+                    .eq("user_id", currentUser.id)
+                    .gte("created_at", monthStart.toISOString());
+
+                if (countError) throw countError;
+
+                if (count >= features.monthly_lead_limit) {
+                    alert(
+                        "Monthly Lead Limit Reached: " +
+                        features.monthly_lead_limit +
+                        ". Please upgrade your plan."
+                    );
+                    return;
+                }
+            }
+        }
+
+        // COLLECT LEAD DETAILS
+        let phone = prompt("Business Phone Number (leave blank if unavailable):", businessDetails.phone || "");
+        if (phone === null) return;
+        phone = phone.trim();
+
+        let website = prompt("Business Website (Optional):", businessDetails.website || "") || "";
+        let followUpDate = prompt("Follow-up Date (YYYY-MM-DD):") || "";
+        let followUpTime = prompt("Follow-up Time (HH:MM):") || "";
+        let followUpNote = prompt("Follow-up Note (Optional):") || "";
+        let email = prompt("Business Email (Optional):", businessDetails.email || "") || "";
+
+        // SAVE LEAD
+        const { error } = await supabaseClient
+            .from("leads")
+            .insert([{
+                user_id: currentUser.id,
+                business_name: name,
+                category: category,
+                city: city,
+                phone: phone,
+                website: website,
+                email: email,
+                follow_up_date: followUpDate || null,
+                follow_up_time: followUpTime || null,
+                follow_up_note: followUpNote,
+                follow_up_status: "Pending",
+                status: "New"
+            }]);
+
+        if (error) throw error;
+
+        alert("Lead added successfully");
+
+        await loadLeads();
+
+    } catch (error) {
+
+        console.error("Add Lead Error:", error);
+        alert("Error: " + error.message);
+
+    }
+}
+// LOGOUT
+
+async function logout(){
+
+const {error}=await supabaseClient.auth.signOut();
+
+if(error){
+alert(error.message);
+return;
+}
+
+currentUser=null;
+leads=[];
+
+const popup=document.createElement("div");
+
+popup.innerText="Logout Successfully";
+
+popup.style.cssText="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#222; color:white; padding:18px 28px; border-radius:10px; font-size:16px; font-weight:600; z-index:999999; box-shadow:0 4px 15px rgba(0,0,0,0.3);";
+
+document.body.appendChild(popup);
+
+setTimeout(()=>{
+location.reload();
+},1500);
+
+}
+    
+// LOAD LEADS
+// WHATSAPP HISTORY WITH PLAN RESTRICTION
+
+async function loadWhatsAppHistory() {
+
+if (!currentUser) {
+    alert("Please login first");
+    return;
+}
+
+if (!window.subscriptionActive) {
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+}
+
+let list = document.getElementById("wa-history-list");
+list.innerText = "Loading History...";
+
+try {
+
+    // CHECK ADMIN
+    const { data: admin, error: adminError } = await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (adminError) throw adminError;
+
+    // CUSTOMER PLAN CHECK
+    if (!admin) {
+
+        const { data: subscription, error: subError } = await supabaseClient
+            .from("subscriptions")
+            .select("plan_name")
+            .eq("user_id", currentUser.id)
+            .in("payment_status", ["Success", "Trial", "Admin"])
+            .gt("expiry_date", new Date().toISOString())
+            .order("expiry_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (subError) throw subError;
+        if (!subscription) throw new Error("Active subscription not found.");
+
+        const { data: plan, error: planError } = await supabaseClient
+            .from("subscription_plans")
+            .select("plan_code")
+            .eq("plan_name", subscription.plan_name)
+            .single();
+
+        if (planError) throw planError;
+
+        const { data: features, error: featureError } = await supabaseClient
+            .from("plan_features")
+            .select("whatsapp_history_enabled")
+            .eq("plan_code", plan.plan_code)
+            .single();
+
+        if (featureError) throw featureError;
+
+        if (!features.whatsapp_history_enabled) {
+            list.innerText = "WhatsApp History is not available in your plan.";
+            alert("WhatsApp History is not available in your plan. Please upgrade.");
+            return;
+        }
+    }
+
+    // LOAD HISTORY
+    const { data, error } = await supabaseClient
+        .from("whatsapp_history")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    window.whatsappHistoryData = data || [];
+
+    let now = new Date();
+
+    let today = now.toLocaleDateString("en-CA");
+
+    let todayMessages = data.filter(x =>
+        new Date(x.created_at).toLocaleDateString("en-CA") === today
+    );
+
+    document.getElementById("wa-total").innerText = data.length;
+    document.getElementById("wa-today").innerText = todayMessages.length;
+
+    let weekStart = new Date();
+    weekStart.setHours(0, 0, 0, 0);
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+
+    let monthStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1
+    );
+
+    let weekMessages = data.filter(x =>
+        new Date(x.created_at) >= weekStart
+    );
+
+    let monthMessages = data.filter(x =>
+        new Date(x.created_at) >= monthStart
+    );
+
+    document.getElementById("wa-week").innerText = weekMessages.length;
+    document.getElementById("wa-month").innerText = monthMessages.length;
+
+    document.getElementById("wa-hindi").innerText =
+        data.filter(x => x.language === "Hindi").length;
+
+    document.getElementById("wa-english").innerText =
+        data.filter(x => x.language === "English").length;
+
+    document.getElementById("wa-marathi").innerText =
+        data.filter(x => x.language === "Marathi").length;
+
+    renderWhatsAppHistory(data);
+
+} catch (error) {
+
+    console.error("WhatsApp History Error:", error);
+    list.innerText = "Error: " + error.message;
+
+}
+
+}
+
+
+function renderWhatsAppHistory(data){
+
+let list=document.getElementById("wa-history-list");
+
+list.innerHTML="";
+
+if(data.length===0){
+list.innerText="No WhatsApp History Found";
+return;
+}
+
+data.forEach(x=>{
+
+let card=document.createElement("div");
+card.className="card";
+
+let title=document.createElement("h3");
+title.textContent="👤 "+(x.business_name || "");
+
+let phone=document.createElement("p");
+phone.textContent="Phone: "+(x.phone || "");
+
+let lang=document.createElement("p");
+lang.textContent="Language: "+(x.language || "");
+
+let date=document.createElement("p");
+date.textContent="Date: "+new Date(x.created_at).toLocaleString();
+
+let msg=document.createElement("p");
+msg.textContent=x.message || "";
+
+let resend=document.createElement("button");
+
+resend.textContent="📩 Resend WhatsApp";
+
+resend.style.background="#198754";
+resend.style.color="white";
+resend.style.padding="10px";
+resend.style.border="none";
+resend.style.borderRadius="8px";
+
+resend.onclick=function(){
+
+let phone=(x.phone || "").replace(/[^0-9]/g,"");
+
+if(!phone){
+alert("Phone number not available");
+return;
+}
+
+let url="https://wa.me/"+phone+
+"?text="+encodeURIComponent(x.message || "");
+
+window.location.href=url;
+
+};
+
+card.append(title,phone,lang,date,msg,resend);
+
+list.appendChild(card);
+
+});
+
+}
+
+
+function searchWhatsAppHistory(){
+applyWhatsAppHistoryFilters();
+}
+
+function filterWhatsAppHistory(){
+applyWhatsAppHistoryFilters();
+}
+function exportWhatsAppHistory(){
+
+let data=window.whatsappHistoryData || [];
+
+if(data.length===0){
+alert("No WhatsApp History Found");
+return;
+}
+
+let csv="Date,Business Name,Phone,Language,Message\n";
+
+data.forEach(x=>{
+
+let row=[
+new Date(x.created_at).toLocaleString(),
+x.business_name,
+x.phone,
+x.language,
+x.message
+].map(v=>
+'"'+String(v ?? "").replace(/"/g,'""')+'"'
+);
+
+csv+=row.join(",")+"\n";
+
+});
+
+let blob=new Blob(
+["\uFEFF"+csv],
+{type:"text/csv;charset=utf-8;"}
+);
+
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+
+a.href=url;
+a.download="WhatsApp_History.csv";
+
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+
+URL.revokeObjectURL(url);
+
+alert("WhatsApp History Exported Successfully!");
+
+}
+function applyWhatsAppHistoryFilters(){
+
+let search=document.getElementById("wa-search").value.toLowerCase();
+
+let filter=document.getElementById("wa-date-filter").value;
+
+let data=window.whatsappHistoryData || [];
+
+let now=new Date();
+
+let filtered=data.filter(x=>{
+
+let name=(x.business_name || "").toLowerCase();
+let phone=(x.phone || "").toLowerCase();
+
+let searchMatch=
+name.includes(search) || phone.includes(search);
+
+let date=new Date(x.created_at);
+
+let dateMatch=true;
+
+if(filter==="today"){
+dateMatch=date.toDateString()===now.toDateString();
+}
+
+else if(filter!=="all"){
+
+let days=parseInt(filter);
+
+let diff=(now-date)/(1000*60*60*24);
+
+dateMatch=diff>=0 && diff<days;
+
+}
+
+return searchMatch && dateMatch;
+
+});
+
+renderWhatsAppHistory(filtered);
+
+}
+async function loadLeads(){
+
+if(!currentUser) return;
+
+ if(!window.subscriptionActive){
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+ }
+
+document.getElementById("lead-message").innerText=
+"Loading Leads...";
+
+const {data,error}=await supabaseClient
+
+.from("leads")
+
+.select("*")
+
+.eq("user_id",currentUser.id)
+
+.order("created_at",{ascending:false});
+
+if(error){
+
+document.getElementById("lead-message").innerText=
+error.message;
+
+return;
+
+}
+    
+leads=data.map(x=>({
+
+id:x.id,
+name:x.business_name,
+category:x.category,
+city:x.city,
+phone:x.phone,
+website:x.website || "",
+email:x.email || "",
+followUpDate:x.follow_up_date || "",
+followUpTime:x.follow_up_time || "",
+followUpNote:x.follow_up_note || "",
+followUpStatus:x.follow_up_status || "Pending",
+status:x.status
+
+}));
+
+document.getElementById("lead-message").innerText=
+
+leads.length ? "Your saved Leads:" : "No leads added yet.";
+
+update();
+openLeadFromNotification(); 
+checkFollowUpReminders();
+ 
+
+}
+
+
+// UPDATE DASHBOARD AND LEAD DISPLAY
+
+function update(){
+
+document.getElementById("total").innerText=leads.length;
+
+document.getElementById("calls").innerText=calls;
+
+document.getElementById("interested").innerText=
+
+leads.filter(x=>x.status==="Interested").length;
+
+document.getElementById("follow").innerText=
+
+leads.filter(x=>x.followUpStatus==="Pending").length;
+// FOLLOW-UP REMINDER COUNTS
+
+let now = new Date();
+
+let today =
+now.getFullYear() + "-" +
+String(now.getMonth()+1).padStart(2,"0") + "-" +
+String(now.getDate()).padStart(2,"0");
+
+let pendingFollowUps = leads.filter(x =>
+x.followUpStatus === "Pending" && x.followUpDate
+);
+
+let todayCount = pendingFollowUps.filter(x =>
+x.followUpDate === today
+).length;
+
+let overdueCount = pendingFollowUps.filter(x =>
+x.followUpDate < today
+).length;
+
+let upcomingCount = pendingFollowUps.filter(x =>
+x.followUpDate > today
+).length;
+
+if(document.getElementById("todayFollow"))
+document.getElementById("todayFollow").innerText = todayCount;
+
+if(document.getElementById("overdueFollow"))
+document.getElementById("overdueFollow").innerText = overdueCount;
+
+if(document.getElementById("upcomingFollow"))
+document.getElementById("upcomingFollow").innerText = upcomingCount;
+let search=document.getElementById("leadSearch");
+
+let query=search ? search.value.trim().toLowerCase() : "";
+
+let cityFilter=document.getElementById("cityFilter");
+let categoryFilter=document.getElementById("categoryFilter");
+
+let selectedCity=cityFilter ? cityFilter.value : "";
+let selectedCategory=categoryFilter ? categoryFilter.value : "";
+let statusFilter=document.getElementById("statusFilter");
+let selectedStatus=statusFilter ? statusFilter.value : "";
+if(cityFilter){
+let cities=[...new Set(leads.map(x=>x.city).filter(Boolean))].sort();
+let oldCity=cityFilter.value;
+
+cityFilter.innerHTML='<option value="">All Cities</option>';
+
+cities.forEach(city=>{
+cityFilter.innerHTML+=`<option value="${escapeHTML(city)}">${escapeHTML(city)}</option>`;
+});
+
+cityFilter.value=oldCity;
+}
+
+if(categoryFilter){
+let categories=[...new Set(leads.map(x=>x.category).filter(Boolean))].sort();
+let oldCategory=categoryFilter.value;
+
+categoryFilter.innerHTML='<option value="">All Categories</option>';
+
+categories.forEach(category=>{
+categoryFilter.innerHTML+=`<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`;
+});
+
+categoryFilter.value=oldCategory;
+} 
+
+let filtered=leads.filter(x=>
+(
+(x.name || "").toLowerCase().includes(query) ||
+(x.city || "").toLowerCase().includes(query) ||
+(x.phone || "").toLowerCase().includes(query)
+) &&
+(!selectedCity || x.city===selectedCity) &&
+(!selectedCategory || x.category===selectedCategory) &&
+(!selectedStatus || x.status===selectedStatus)
+);
+let html="";
+
+filtered.forEach((x)=>{
+
+let i=leads.indexOf(x);
+
+html+=`
+
+<div class="lead-card">
+
+<h3>${escapeHTML(x.name)}</h3>
+
+<p>🏢 ${escapeHTML(x.category || "Other")}</p>
+
+<p>📍 ${escapeHTML(x.city || "Not Available")}</p>
+
+<p>📞 ${escapeHTML(x.phone || "No Number")}</p>
+
+<p>🌐 ${escapeHTML(x.website || "Website not available")}</p>
+
+<p>✉️ ${escapeHTML(x.email || "Email not available")}</p>
+<p>📅 Follow-up Date: ${escapeHTML(x.followUpDate || "Not Set")}</p>
+
+<p>🕒 Follow-up Time: ${escapeHTML(x.followUpTime || "Not Set")}</p>
+
+<p>📝 Follow-up Note: ${escapeHTML(x.followUpNote || "No Note")}</p>
+
+<p>🔔 Follow-up Status: ${escapeHTML(x.followUpStatus || "Pending")}</p>
+<select onchange="changeFollowUpStatus(${i},this.value)">
+<option value="Pending" ${x.followUpStatus==="Pending"?"selected":""}>Pending</option>
+<option value="Completed" ${x.followUpStatus==="Completed"?"selected":""}>Completed</option>
+</select>
+
+<label>Lead Status</label>
+
+<select class="status-select" data-index="${i}">
+
+<option ${x.status==="New"?"selected":""}>New</option>
+
+<option ${x.status==="Interested"?"selected":""}>Interested</option>
+
+<option ${x.status==="Not Interested"?"selected":""}>Not Interested</option>
+
+<option ${x.status==="Follow Up"?"selected":""}>Follow Up</option>
+
+</select>
+
+<div class="actions">
+
+<button onclick="editLead(${i})"
+style="background:#198754">
+✏️ Edit
+</button>
+
+<button onclick="deleteLead(${i})"
+style="background:#dc3545">
+🗑️ Delete
+</button>
+
+<button onclick="callLead(${i})"
+style="background:#2865d8">
+📞 Call
+</button>
+
+<button onclick="alert('WhatsApp Button Clicked'); whatsappLead(${i})"
+style="background:#25D366;color:white">
+🟢 WhatsApp
+</button>
+</div>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("leadList").innerHTML =
+html || "No leads found.";    
+
+document.querySelectorAll(".status-select").forEach(select=>{
+
+select.addEventListener("change",()=>{
+
+changeStatus(Number(select.dataset.index),select.value);
+
+});
+
+});
+
+}
+function openLeadFromNotification(){
+
+const params = new URLSearchParams(window.location.search);
+
+const leadId = params.get("leadId");
+
+if(!leadId || !leads.length) return;
+
+const lead = leads.find(x =>
+String(x.id) === String(leadId)
+);
+
+if(!lead) return;
+
+show("myLeads",null,true);
+
+document.getElementById("leadSearch").value = lead.name;
+
+document.getElementById("cityFilter").value = "";
+
+document.getElementById("categoryFilter").value = "";
+
+document.getElementById("statusFilter").value = "";
+
+update();
+
+document.getElementById("leadList").scrollIntoView({
+behavior:"smooth"
+});
+
+history.replaceState({},document.title,window.location.pathname);
+
+ }
+async function enableNotifications(){
+
+if(!("Notification" in window)){
+alert("Notifications not supported");
+return;
+}
+
+if(!("serviceWorker" in navigator)){
+alert("Service Worker not supported");
+return;
+}
+
+let permission = await Notification.requestPermission();
+
+if(permission !== "granted"){
+alert("Please allow notifications");
+return;
+}
+
+try{
+
+let registration = await navigator.serviceWorker.register("./sw.js");
+
+await navigator.serviceWorker.ready;
+
+await registration.showNotification(
+"CallGenius AI",
+{
+body:"Service Worker Notification is working!",
+tag:"test-notification"
+}
+);
+
+alert("Notifications Enabled Successfully!");
+
+}catch(error){
+
+alert("Notification Error: "+error.message);
+
+}
+
+}
+
+async function checkFollowUpReminders(){
+
+if(Notification.permission !== "granted") return;
+
+if(!("serviceWorker" in navigator)) return;
+
+let registration = await navigator.serviceWorker.ready;
+
+let now = new Date();
+
+let today =
+now.getFullYear() + "-" +
+String(now.getMonth()+1).padStart(2,"0") + "-" +
+String(now.getDate()).padStart(2,"0");
+
+let currentTime =
+String(now.getHours()).padStart(2,"0") + ":" +
+String(now.getMinutes()).padStart(2,"0");
+
+for(let x of leads){
+
+if(
+x.followUpStatus==="Pending" &&
+x.followUpDate===today &&
+x.followUpTime &&
+x.followUpTime.slice(0,5)<=currentTime
+){
+
+let key="reminder_v3_"+x.id+"_"+today;
+
+if(!localStorage.getItem(key)){
+
+try{
+
+await registration.showNotification(
+"CallGenius AI - Follow-up",
+{
+body:
+"Customer: "+x.name+
+"\nPhone: "+x.phone+
+"\nTime: "+x.followUpTime,
+tag:key,
+data:{
+leadId:x.id
+} 
+}
+);
+
+localStorage.setItem(key,"shown");
+
+}catch(error){
+
+console.log("Reminder Error:",error);
+
+}
+
+}
+
+}
+
+}
+
+}
+
+setInterval(function(){
+
+checkFollowUpReminders();
+
+},30000);
+ 
+function showFollowUps(type){
+
+let now = new Date();
+
+let today =
+now.getFullYear() + "-" +
+String(now.getMonth()+1).padStart(2,"0") + "-" +
+String(now.getDate()).padStart(2,"0");
+
+let filteredFollowUps = leads.filter(x=>{
+
+if(x.followUpStatus !== "Pending" || !x.followUpDate){
+return false;
+}
+
+if(type==="today") return x.followUpDate===today;
+if(type==="overdue") return x.followUpDate<today;
+if(type==="upcoming") return x.followUpDate>today;
+
+return false;
+
+});
+
+let html="<h2>Follow-up Leads</h2>";
+
+filteredFollowUps.forEach(x=>{
+
+let i=leads.indexOf(x);
+
+html+=`
+<div class="lead-card">
+
+<h3>${escapeHTML(x.name)}</h3>
+
+<p>📍 ${escapeHTML(x.city)}</p>
+<p>📞 ${escapeHTML(x.phone)}</p>
+<p>📅 ${escapeHTML(x.followUpDate)}</p>
+<p>🕒 ${escapeHTML(x.followUpTime)}</p>
+<p>📝 ${escapeHTML(x.followUpNote)}</p>
+
+<div class="actions">
+
+<button onclick="callLead(${i})"
+style="background:#2865d8">
+📞 Call Now
+</button>
+
+<button onclick="changeFollowUpStatus(${i},'Completed')"
+style="background:#198754">
+✅ Mark Completed
+</button>
+
+</div>
+
+</div>
+`;
+
+});
+
+show("myLeads",null,true);
+
+document.getElementById("leadList").innerHTML=
+html || "No Follow-ups Found.";
+
+}
+
+// EDIT LEAD
+
+async function editLead(i){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+let name=prompt("Business Name:",lead.name);
+if(name===null) return;
+
+let category=prompt("Category:",lead.category);
+if(category===null) return;
+
+let city=prompt("City:",lead.city);
+if(city===null) return;
+
+let phone=prompt("Phone Number:",lead.phone || "");
+if(phone===null) return;
+
+let website=prompt("Website:",lead.website || "");
+if(website===null) return;
+
+let email=prompt("Email:",lead.email || "");
+if(email===null) return;
+
+name=name.trim();
+category=category.trim();
+city=city.trim();
+phone=phone.trim();
+website=website.trim();
+email=email.trim();
+
+if(!name || !category || !city){
+alert("Name, Category and City are required");
+return;
+}
+
+const {error}=await supabaseClient
+.from("leads")
+.update({
+business_name:name,
+category:category,
+city:city,
+phone:phone,
+website:website,
+email:email
+})
+.eq("id",lead.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+alert("Lead updated successfully");
+
+await loadLeads();
+
+   }
+
+// DELETE LEAD
+
+async function deleteLead(i){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+let confirmDelete=confirm(
+
+"Are you sure you want to delete this lead?"
+
+);
+
+if(!confirmDelete) return;
+
+const {error}=await supabaseClient
+
+.from("leads")
+
+.delete()
+
+.eq("id",lead.id)
+
+.eq("user_id",currentUser.id);
+
+if(error){
+
+alert(error.message);
+return;
+
+}
+
+alert("Lead deleted successfully");
+
+await loadLeads();
+
+}
+
+
+// CHANGE STATUS
+
+async function changeStatus(i,status){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+const {error}=await supabaseClient
+
+.from("leads")
+
+.update({status:status})
+
+.eq("id",lead.id)
+
+.eq("user_id",currentUser.id);
+
+if(error){
+
+alert(error.message);
+
+await loadLeads();
+
+return;
+
+}
+
+lead.status=status;
+alert("Total Leads Loaded: " + leads.length);
+update();
+
+}
+
+// CHANGE FOLLOW-UP STATUS
+
+async function changeFollowUpStatus(i,status){
+
+let lead=leads[i];
+
+if(!lead) return;
+
+const {error}=await supabaseClient
+.from("leads")
+.update({
+follow_up_status:status
+})
+.eq("id",lead.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+
+alert(error.message);
+await loadLeads();
+return;
+
+}
+
+lead.followUpStatus=status;
+
+update();
+
+alert("Follow-up status updated successfully");
+
+    }    
+
+
+// CALL LEAD WITH PLAN LIMIT
+
+async function callLead(i) {
+
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    if (!window.subscriptionActive) {
+        alert("Your subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
+
+    let lead = leads[i];
+
+    if (!lead || !lead.phone) {
+        alert("Phone number not available");
+        return;
+    }
+
+    let phone = lead.phone.replace(/[^0-9+]/g, "");
+
+    if (phone.length < 10) {
+        alert("Invalid phone number");
+        return;
+    }
+
+    try {
+
+        // CHECK MONTHLY CALL LIMIT
+
+        const { data, error } = await supabaseClient.rpc(
+            "start_call_with_limit"
+        );
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        // START CALL
+
+        calls++;
+
+        update();
+
+        window.location.href = "tel:" + phone;
+
+    } catch (error) {
+
+        alert("Calling Error: " + error.message);
+
+    }
+}
+async function whatsappLead(i){
+
+if(!currentUser){
+    alert("Please login first");
+    return;
+}
+
+if(!window.subscriptionActive){
+    alert("Your subscription has expired. Please upgrade your plan.");
+    show("myPlans");
+    return;
+}
+
+let lead=leads[i];
+
+if(!lead || !lead.phone){
+alert("Phone number not available");
+return;
+}
+
+let phone=lead.phone.replace(/[^0-9]/g,"");
+
+if(phone.length===10){
+phone="91"+phone;
+}
+
+if(phone.length<12){
+alert("Invalid phone number");
+return;
+}
+let language=prompt(
+"Select Message Language:\n1. Hindi\n2. English\n3. Marathi",
+"1"
+);
+
+if(!["1","2","3"].includes(language)){
+alert("Invalid language selection");
+return;
+}
+let message="";
+let lang = language === "1" ? "Hindi" :
+           language === "2" ? "English" : "Marathi";
+let status=(lead.status || "").toLowerCase();
+
+if(status.includes("interested")){
+
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nआपने हमारी "+lead.category+" सेवाओं में रुचि दिखाई थी। क्या हम आपसे आगे बात कर सकते हैं?\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nThank you for showing interest in our "+lead.category+" services. May we discuss this further with you?\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआपण आमच्या "+lead.category+" सेवांमध्ये रस दाखवला होता. याबद्दल आम्ही आपल्याशी पुढे चर्चा करू शकतो का?\n\nधन्यवाद.";
+}
+
+}
+else if(status.includes("follow")){
+
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nहमारी पिछली बातचीत के अनुसार "+lead.category+" के संबंध में आपसे दोबारा संपर्क कर रहे हैं। कृपया बातचीत के लिए सुविधाजनक समय बताएं।\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nWe are following up regarding our previous conversation about "+lead.category+". Please let us know a convenient time to connect.\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआपल्या मागील चर्चेनुसार "+lead.category+" संदर्भात पुन्हा संपर्क करत आहोत. कृपया बोलण्यासाठी सोयीची वेळ कळवा.\n\nधन्यवाद.";
+}
+
+}
+else if(status.includes("customer")){
+
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nहमारे साथ जुड़ने के लिए आपका धन्यवाद। "+lead.category+" से संबंधित किसी भी सहायता के लिए हमसे संपर्क कर सकते हैं।\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nThank you for being our customer. Please contact us anytime if you need assistance regarding "+lead.category+".\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआमच्याशी जोडल्याबद्दल धन्यवाद. "+lead.category+" संबंधित कोणत्याही मदतीसाठी आमच्याशी संपर्क साधा.\n\nधन्यवाद.";
+}
+
+}
+else{
+
+if(language==="1"){
+message="नमस्ते "+lead.name+" जी,\n\nहम "+lead.category+" से संबंधित सेवाओं के बारे में आपसे बात करना चाहते हैं। क्या आप बातचीत के लिए समय दे सकते हैं?\n\nधन्यवाद।";
+}
+else if(language==="2"){
+message="Hello "+lead.name+",\n\nWe would like to discuss our "+lead.category+" services with you. Please let us know a convenient time to connect.\n\nThank you.";
+}
+else{
+message="नमस्कार "+lead.name+" जी,\n\nआम्हाला "+lead.category+" संबंधित सेवांबद्दल आपल्याशी चर्चा करायची आहे. कृपया बोलण्यासाठी सोयीची वेळ कळवा.\n\nधन्यवाद.";
+}
+
+}
+
+let editedMessage=prompt(
+"Preview / Edit WhatsApp Message:",
+message
+);
+
+if(editedMessage===null){
+return;
+}
+
+if(editedMessage.trim()===""){
+alert("Message cannot be empty");
+return;
+}
+
+const {error:historyError}=await supabaseClient
+.from("whatsapp_history")
+.insert({
+user_id:currentUser.id,
+lead_id:String(lead.id),
+business_name:lead.name,
+phone:phone,
+message:editedMessage,
+language:lang
+});
+
+if(historyError){
+alert("History Save Error: "+historyError.message);
+return;
+}
+
+let url="https://wa.me/"+phone+
+"?text="+encodeURIComponent(editedMessage);
+
+window.location.href=url;
+
+}
+
+ 
+// SMART CALLING WITH PLAN LIMIT
+
+async function makeCall() {
+
+    if (window.subscriptionActive !== true) {
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
+
+    let phone = document.getElementById("phone").value.trim();
+
+    if (!/^[0-9+ ]{10,15}$/.test(phone)) {
+        alert("Enter a valid phone number");
+        return;
+    }
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "start_call_with_limit"
+        );
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        calls++;
+
+        update();
+
+        window.location.href = "tel:" + phone.replace(/ /g, "");
+
+    } catch (error) {
+
+        alert("Calling Error: " + error.message);
+
+    }
+}
+
+
+// AI SALES SCRIPT
+
+// AI ASSISTANT WITH PLAN RESTRICTION
+
+async function makeScript() {
+
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    if (window.subscriptionActive !== true) {
+        alert("Your Subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
+
+    let lang = document.getElementById("language").value;
+    let product = document.getElementById("product").value.trim();
+
+    if (!product) {
+        alert("Enter your product or service");
+        return;
+    }
+
+    try {
+
+        // CHECK ADMIN
+        const { data: admin, error: adminError } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (adminError) throw adminError;
+
+        let aiLevel = "advanced";
+
+        // CUSTOMER PLAN CHECK
+        if (!admin) {
+
+            const { data: subscription, error: subError } = await supabaseClient
+                .from("subscriptions")
+                .select("plan_name")
+                .eq("user_id", currentUser.id)
+                .in("payment_status", ["Success", "Trial", "Admin"])
+                .gt("expiry_date", new Date().toISOString())
+                .order("expiry_date", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (subError) throw subError;
+            if (!subscription) throw new Error("Active subscription not found.");
+
+            const { data: plan, error: planError } = await supabaseClient
+                .from("subscription_plans")
+                .select("plan_code")
+                .eq("plan_name", subscription.plan_name)
+                .single();
+
+            if (planError) throw planError;
+
+            const { data: features, error: featureError } = await supabaseClient
+                .from("plan_features")
+                .select("ai_assistant_enabled, ai_level")
+                .eq("plan_code", plan.plan_code)
+                .single();
+
+            if (featureError) throw featureError;
+
+            if (!features.ai_assistant_enabled) {
+                alert("AI Assistant is not available in your plan.");
+                return;
+            }
+
+            aiLevel = features.ai_level;
+        }
+
+        let scripts = {};
+
+        if (aiLevel === "basic") {
+
+            scripts = {
+                English:
+                    "Hello! I am calling to introduce our " + product +
+                    ". Would you be interested in learning more?",
+
+                Hindi:
+                    "नमस्ते! मैं आपको " + product +
+                    " के बारे में जानकारी देने के लिए कॉल कर रहा हूँ। क्या आप इसके बारे में जानना चाहेंगे?",
+
+                Marathi:
+                    "नमस्कार! मी आपल्याला " + product +
+                    " बद्दल माहिती देण्यासाठी फोन केला आहे. आपल्याला अधिक माहिती जाणून घ्यायला आवडेल का?"
+            };
+
+        } else {
+
+            scripts = {
+                English:
+                    "Hello! I hope you are doing well. " +
+                    "I am calling to introduce our " + product +
+                    ". It can help you get better value and solve your business needs. " +
+                    "May I take a minute to explain its benefits? " +
+                    "If you are interested, I would be happy to share more details and help you get started.",
+
+                Hindi:
+                    "नमस्ते! आशा है आप अच्छे होंगे। " +
+                    "मैं आपको हमारे " + product +
+                    " के बारे में बताना चाहता हूँ। यह आपकी जरूरतों को पूरा करने और बेहतर परिणाम पाने में मदद कर सकता है। " +
+                    "क्या मैं आपको इसके कुछ फायदे समझाने के लिए एक मिनट ले सकता हूँ? " +
+                    "यदि आपको यह उपयोगी लगे, तो मैं आपको आगे की जानकारी दे सकता हूँ।",
+
+                Marathi:
+                    "नमस्कार! आपण ठीक असाल अशी आशा आहे। " +
+                    "मी आपल्याला आमच्या " + product +
+                    " बद्दल माहिती देऊ इच्छितो। हे आपल्या गरजा पूर्ण करण्यासाठी आणि चांगले परिणाम मिळवण्यासाठी मदत करू शकते। " +
+                    "याचे काही फायदे समजावून सांगण्यासाठी मी आपला एक मिनिट वेळ घेऊ शकतो का? " +
+                    "आपल्याला आवडल्यास मी अधिक माहिती देऊ शकतो।"
+            };
+
+        }
+
+        document.getElementById("script").innerText =
+            scripts[lang] || scripts.English;
+
+    } catch (error) {
+
+        console.error("AI Assistant Error:", error);
+        alert("AI Assistant Error: " + error.message);
+
+    }
+}
+// CSV EXPORT
+
+function exportCSV(){
+
+let csv="Business,Category,City,Phone,Status\n";
+
+leads.forEach(x=>{
+
+let row=[
+
+x.name,
+x.category,
+x.city,
+x.phone,
+x.status
+
+].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"');
+
+csv+=row.join(",")+"\n";
+
+});
+
+let blob=new Blob([csv],{
+
+type:"text/csv;charset=utf-8;"
+
+});
+
+let a=document.createElement("a");
+
+a.href=URL.createObjectURL(blob);
+
+a.download="callgenius-leads.csv";
+
+a.click();
+
+URL.revokeObjectURL(a.href);
+
+}
+window.campaignLeads=[];
+window.campaignIndex=0;
+window.campaignName="";
+window.campaignMessage="";
+
+
+// START WHATSAPP CAMPAIGN WITH PLAN LIMIT
+
+async function startWhatsAppCampaign() {
+
+    if (!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    if (!window.subscriptionActive) {
+        alert("Your subscription has expired. Please upgrade your plan.");
+        show("myPlans");
+        return;
+    }
+
+    let name = document.getElementById("campaign-name").value.trim();
+    let status = document.getElementById("campaign-status").value;
+    let message = document.getElementById("campaign-message").value.trim();
+
+    if (!name || !message) {
+        alert("Campaign Name and Message Required");
+        return;
+    }
+
+    let selected = leads.filter(x => {
+        if (status === "all") return true;
+        return (x.status || "").toLowerCase() === status;
+    });
+
+    if (selected.length === 0) {
+        alert("No Leads Found");
+        return;
+    }
+
+    window.campaignLeads = selected.filter(x => x.phone);
+
+    if (window.campaignLeads.length === 0) {
+        alert("No Leads with Phone Number");
+        return;
+    }
+
+    try {
+
+        // CHECK PLAN AND SAVE CAMPAIGN
+
+        const { data: campaignData, error: campaignError } =
+            await supabaseClient.rpc(
+                "start_whatsapp_campaign_with_limit",
+                {
+                    p_campaign_name: name,
+                    p_total_leads: window.campaignLeads.length,
+                    p_campaign_message: message,
+                    p_leads_data: window.campaignLeads
+                }
+            );
+
+        if (campaignError) {
+            alert(campaignError.message);
+            return;
+        }
+
+        window.campaignRecordId = campaignData.id;
+        window.campaignIndex = 0;
+        window.campaignPaused = false;
+
+        window.campaignName = name;
+        window.campaignMessage = message;
+
+        let pauseBtn = document.getElementById("campaign-pause");
+
+        pauseBtn.innerText = "⏸️ Pause Campaign";
+        pauseBtn.onclick = pauseWhatsAppCampaign;
+
+        document.getElementById("campaign-progress").innerText =
+            "Campaign: " + name +
+            "\nTotal Leads: " + window.campaignLeads.length +
+            "\nReady to Start";
+
+        document.getElementById("campaign-next").style.display = "block";
+        document.getElementById("campaign-pause").style.display = "block";
+
+        alert("Campaign Started Successfully!");
+
+    } catch (error) {
+
+        console.error("Campaign Error:", error);
+        alert("Campaign Error: " + error.message);
+
+    }
+}
+
+
+async function sendNextCampaignMessage(){
+
+if(window.campaignPaused){
+alert("Campaign is Paused. Please Resume.");
+return;
+}
+ 
+let list=window.campaignLeads;
+
+let i=window.campaignIndex;
+
+if(i>=list.length){
+
+document.getElementById("campaign-progress").innerText=
+"Campaign Completed!";
+
+document.getElementById("campaign-next").style.display="none";
+
+return;
+}
+
+let lead=list[i];
+
+let phone=(lead.phone || "").replace(/[^0-9]/g,"");
+
+if(phone.length===10){
+phone="91"+phone;
+}
+
+if(phone.length<12){
+alert("Invalid Phone Number. Skipping Lead.");
+
+window.campaignIndex++;
+return;
+}
+
+let message=window.campaignMessage.replace(
+/{name}/gi,
+lead.name || "Customer"
+);
+
+const {error}=await supabaseClient
+.from("whatsapp_history")
+.insert({
+
+user_id:currentUser.id,
+lead_id:String(lead.id),
+business_name:lead.name,
+phone:phone,
+message:message,
+language:"Campaign"
+
+});
+
+if(error){
+alert("History Save Error: "+error.message);
+return;
+}
+
+window.campaignIndex++;
+if(window.campaignRecordId){
+
+const {error}=await supabaseClient
+.from("whatsapp_campaigns")
+ .update({
+processed:window.campaignIndex,
+status:window.campaignIndex>=list.length
+? "Completed"
+: "In Progress",
+is_paused:false
+})
+.eq("id",window.campaignRecordId)
+.eq("user_id",currentUser.id);
+
+if(error){
+alert("Campaign Progress Error: "+error.message);
+return;
+}
+
+}
+document.getElementById("campaign-progress").innerText=
+"Campaign: "+window.campaignName+
+"\nProcessed: "+window.campaignIndex+
+"\nTotal Leads: "+list.length;
+
+let url="https://wa.me/"+phone+
+"?text="+encodeURIComponent(message);
+
+window.location.href=url;
+
+}
+async function loadCampaignHistory(){
+
+if(!currentUser) return;
+
+let list=document.getElementById("campaign-history-list");
+
+list.innerText="Loading Campaign History...";
+
+const {data,error}=await supabaseClient
+.from("whatsapp_campaigns")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false});
+
+if(error){
+list.innerText="Error: "+error.message;
+return;
+}
+
+document.getElementById("ch-total").innerText=
+data.length;
+
+document.getElementById("ch-completed").innerText=
+data.filter(x=>x.status==="Completed").length;
+
+document.getElementById("ch-running").innerText=
+data.filter(x=>x.status==="In Progress" || x.status==="Started").length;
+
+document.getElementById("ch-paused").innerText=
+data.filter(x=>x.status==="Paused").length;
+ 
+let totalProcessed=data.reduce((sum,x)=>
+sum+(Number(x.processed)||0),0);
+
+document.getElementById("ch-processed").innerText=
+totalProcessed; 
+ 
+list.innerHTML="";
+
+if(data.length===0){
+list.innerText="No Campaign History Found";
+return;
+}
+
+data.forEach(x=>{
+
+let card=document.createElement("div");
+card.className="card";
+
+let title=document.createElement("h3");
+title.textContent="📢 "+x.campaign_name;
+
+let total=document.createElement("p");
+total.textContent="Total Leads: "+x.total_leads;
+
+let processed=document.createElement("p");
+processed.textContent="Processed: "+x.processed;
+
+let status=document.createElement("p");
+status.textContent="Status: "+x.status;
+
+let date=document.createElement("p");
+date.textContent="Date: "+new Date(x.created_at).toLocaleString();
+
+let remaining=document.createElement("p");
+
+remaining.textContent=
+"Remaining Leads: "+
+Math.max(0,(x.total_leads || 0)-(x.processed || 0));
+
+let progress=document.createElement("div");
+
+progress.style.background="#e5e7eb";
+progress.style.height="12px";
+progress.style.borderRadius="10px";
+progress.style.overflow="hidden";
+
+let bar=document.createElement("div");
+
+let percent=x.total_leads>0
+? Math.min(100,(x.processed/x.total_leads)*100)
+: 0;
+
+bar.style.width=percent+"%";
+bar.style.height="12px";
+bar.style.background="#198754";
+
+progress.appendChild(bar);
+
+let percentText=document.createElement("p");
+
+percentText.textContent=
+"Campaign Progress: "+Math.round(percent)+"%";
+
+card.append(
+title,
+total,
+processed,
+remaining,
+status,
+date,
+progress,
+percentText
+);
+
+list.appendChild(card);
+
+});
+
+}
+
+window.campaignPaused = false;
+
+async function pauseWhatsAppCampaign(){
+
+window.campaignPaused=true;
+
+let btn=document.getElementById("campaign-pause");
+
+btn.innerText="▶️ Resume Campaign";
+btn.onclick=resumeWhatsAppCampaign;
+
+document.getElementById("campaign-next").style.display="none";
+
+document.getElementById("campaign-progress").innerText+=
+"\nCampaign Paused";
+
+if(window.campaignRecordId){
+
+const {error}=await supabaseClient
+.from("whatsapp_campaigns")
+.update({
+is_paused:true,
+status:"Paused"
+})
+.eq("id",window.campaignRecordId)
+.eq("user_id",currentUser.id);
+
+if(error) alert("Pause Save Error: "+error.message);
+
+}
+
+}
+
+
+async function resumeWhatsAppCampaign(){
+
+window.campaignPaused=false;
+
+let btn=document.getElementById("campaign-pause");
+
+btn.innerText="⏸️ Pause Campaign";
+btn.onclick=pauseWhatsAppCampaign;
+
+document.getElementById("campaign-next").style.display="block";
+
+document.getElementById("campaign-progress").innerText=
+"Campaign Resumed";
+
+if(window.campaignRecordId){
+
+const {error}=await supabaseClient
+.from("whatsapp_campaigns")
+.update({
+is_paused:false,
+status:"In Progress"
+})
+.eq("id",window.campaignRecordId)
+.eq("user_id",currentUser.id);
+
+if(error) alert("Resume Save Error: "+error.message);
+
+}
+
+}
+
+window.loginUser = loginUser;
+// START APP
+console.log("CallGenius AI Loaded Successfully");
+console.log("APP STARTING");
+
+window.loginUser = loginUser;
+
+
+ checkSession();
+
+ function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+async function loadAdminCustomers() {
+
+  const box = document.getElementById("admin-customer-list");
+  const message = document.getElementById("admin-customer-message");
+
+  box.innerHTML = "Loading Customers...";
+  message.innerText = "";
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "admin-customers",
+    { body: {} }
+  );
+
+  if (error) {
+  let details = error.message;
+
+  try {
+    if (error.context) {
+      const response = await error.context.clone().json();
+      details += " | " + JSON.stringify(response);
+    }
+  } catch (e) {}
+
+  box.innerText = "Error: " + details;
+  return;
+  }
+
+  if (!data || !data.success) {
+    box.innerText = "Error: " + (data?.error || "Unable to load customers");
+    return;
+  }
+
+  message.innerText = "Total Customers: " + data.total_customers;
+
+  if (!data.customers.length) {
+    box.innerText = "No customers found.";
+    return;
+  }
+
+  let html = `
+    <div style="overflow-x:auto">
+    <table border="1" cellpadding="8" cellspacing="0"
+    style="width:100%;border-collapse:collapse;font-size:13px">
+    <tr>
+      <th>Email</th>
+      <th>Plan</th>
+      <th>Status</th>
+      <th>Expiry</th>
+      <th>Last Payment</th>
+      <th>Admin Actions</th>
+    </tr>
+  `;
+
+  data.customers.forEach(c => {
+    const uid = escapeHTML(c.user_id);
+
+    html += `
+      <tr>
+        <td>${escapeHTML(c.email)}</td>
+        <td>${escapeHTML(c.plan_name)}</td>
+        <td>${escapeHTML(c.subscription_status)}</td>
+        <td>${c.expiry_date
+          ? escapeHTML(new Date(c.expiry_date).toLocaleDateString("en-IN"))
+          : "-"}</td>
+        <td>${c.last_payment_amount != null
+          ? "₹" + escapeHTML(c.last_payment_amount) + " (" +
+            escapeHTML(c.last_payment_status) + ")"
+          : "-"}</td>
+        <td>
+          <select id="duration-${uid}">
+            <option value="7">7 Days</option>
+            <option value="30" selected>30 Days</option>
+            <option value="90">90 Days</option>
+            <option value="365">365 Days</option>
+          </select>
+
+          <button onclick="adminSubscriptionAction('${uid}','activate')">
+            Activate
+          </button>
+
+          <button onclick="adminSubscriptionAction('${uid}','extend')">
+            Extend
+          </button>
+
+          <button onclick="adminSubscriptionAction('${uid}','cancel')">
+            Cancel
+          </button>
+        </td>
+      </tr>
+    `;
+});
+
+  html += "</table></div>";
+
+  box.innerHTML = html;
+}
+
+function searchAdminCustomers(){
+
+    const input = document.getElementById("customer-search");
+    const filter = input.value.toLowerCase().trim();
+
+    const rows = document.querySelectorAll(
+        "#admin-customer-list table tr"
+    );
+
+    let matched = 0;
+
+    rows.forEach((row, index) => {
+
+        if(index === 0) return;
+
+        const email = row.cells[0]?.textContent.toLowerCase() || "";
+
+        const showRow = email.includes(filter);
+
+        row.style.display = showRow ? "" : "none";
+
+        if(showRow) matched++;
+
+    });
+
+    document.getElementById("admin-customer-message").innerText =
+        "Search Results: " + matched;
+
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    const searchBox = document.getElementById("customer-search");
+
+    if(searchBox){
+        searchBox.addEventListener("input", searchAdminCustomers);
+    }
+
+}); 
+
+async function adminSubscriptionAction(userId, action) {
+
+  const durationBox = document.getElementById("duration-" + userId);
+  const days = durationBox ? Number(durationBox.value) : 30;
+
+  if (action === "cancel") {
+    if (!confirm("Kya aap is customer ki subscription cancel karna chahte hain?")) {
+      return;
+    }
+  } else {
+    if (!confirm(action.toUpperCase() + " subscription for " + days + " days?")) {
+      return;
+    }
+  }
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "admin-manage-subscription",
+    {
+      body: {
+        user_id: userId,
+        action: action,
+        days: days
+      }
+    }
+  );
+
+  if (error) {
+    alert("Error: " + error.message);
+    return;
+  }
+
+  if (!data || !data.success) {
+    alert("Failed: " + (data?.error || "Unknown error"));
+    return;
+  }
+
+  alert(data.message);
+
+  await loadAdminCustomers();
+}
+
+function filterAdminSubscriptions() {
+    loadAdminSubscriptions();
+}
+
+function resetAdminSubscriptionFilters() {
+    document.getElementById("subscription-email-search").value = "";
+    document.getElementById("subscription-plan-filter").value = "all";
+    document.getElementById("subscription-status-filter").value = "all";
+
+    loadAdminSubscriptions();
+} 
+
+async function loadDashboardSubscription() {
+
+    const box = document.getElementById("dashboard-subscription-card");
+
+    if (!box || !currentUser) return;
+
+    let subscriptionHTML = "";
+
+    // Load Subscription
+    const { data: sub, error } = await supabaseClient
+        .from("subscriptions")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("expiry_date", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        subscriptionHTML = `
+        <div class="card">
+            Subscription information unavailable.
+        </div>`;
+    }
+    else if (!sub) {
+        subscriptionHTML = `
+<div class="subscription-card ${active ? 'subscription-active' : 'subscription-expired'}">
+
+    <div class="subscription-header">
+        <h3>💳 My Subscription</h3>
+        <span class="subscription-badge">
+            ${active ? "● ACTIVE" : "● EXPIRED"}
+        </span>
+    </div>
+
+    <h2>${escapeHTML(sub.plan_name)}</h2>
+
+    <div class="subscription-details">
+
+        <div>
+            <small>Expiry Date</small>
+            <strong>${expiry.toLocaleDateString("en-IN")}</strong>
+        </div>
+
+        <div>
+            <small>Remaining Days</small>
+            <strong>${days} Days</strong>
+        </div>
+
+    </div>
+
+    <button onclick="show('myPlans')">
+        🚀 View / Upgrade Plan
+    </button>
+
+</div>`;
+    }
+    else {
+
+        const expiry = new Date(sub.expiry_date);
+
+        const active = expiry > new Date() &&
+            ["Trial", "Success", "Admin"].includes(sub.payment_status);
+
+        const days = active
+            ? Math.ceil((expiry - new Date()) / 86400000)
+            : 0;
+
+        subscriptionHTML = `
+        <div class="card" style="border:2px solid #28a745;padding:15px;margin:15px 0">
+
+            <h3>📋 My Subscription</h3>
+
+            <h2>${escapeHTML(sub.plan_name)}</h2>
+
+            <p><b>Status:</b>
+            ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}</p>
+
+            <p><b>Expiry Date:</b>
+            ${expiry.toLocaleDateString("en-IN")}</p>
+
+            <p><b>Remaining Days:</b> ${days}</p>
+
+            <button onclick="show('myPlans')">
+                View / Upgrade Plan →
+            </button>
+
+        </div>`;
+    }
+
+    // Load In-App Notifications
+    const { data: notifications, error: notificationError } =
+        await supabaseClient
+            .from("subscription_notifications")
+            .select("id,title,message,created_at,read_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(10);
+
+    let notificationHTML = "";
+
+    if (notificationError) {
+        notificationHTML = `
+        <p>Notifications are temporarily unavailable.</p>`;
+    }
+    else if (!notifications || notifications.length === 0) {
+        notificationHTML = `
+        <p>No notifications yet.</p>`;
+    }
+    else {
+
+        const unreadCount = notifications.filter(n => !n.read_at).length;
+
+        notificationHTML = `
+        <p><b>Unread Notifications:</b> ${unreadCount}</p>
+        `;
+
+        notifications.forEach(n => {
+
+            notificationHTML += `
+            <div class="notification-item ${n.read_at ? 'notification-read' : 'notification-unread'}">
+                <h4>${escapeHTML(n.title)}</h4>
+
+                <p>${escapeHTML(n.message)}</p>
+
+                <small>
+                    ${new Date(n.created_at).toLocaleString("en-IN")}
+                </small>
+
+                ${n.read_at ? "" : "<p>🔔 New Notification</p>"}
+
+            </div>`;
+        });
+    }
+
+    box.innerHTML = `
+        ${subscriptionHTML}
+
+        <div class="card" style="padding:15px;margin:15px 0">
+            <h3>🔔 Subscription Notifications</h3>
+            ${notificationHTML}
+        </div>
+    `;
+}
+
+async function loadCustomerSubscriptionHistory(){
+
+const box = document.getElementById("customer-subscription-history");
+
+if(!box || !currentUser) return;
+
+box.innerHTML = "Loading History...";
+
+const {data:logs,error} = await supabaseClient
+.from("subscription_activity_logs")
+.select("*")
+.eq("customer_user_id",currentUser.id)
+.order("created_at",{ascending:false})
+.limit(50);
+
+if(error){
+box.innerHTML = "History Error: " + escapeHTML(error.message);
+return;
+}
+
+if(!logs || logs.length === 0){
+box.innerHTML = "No Subscription History Available.";
+return;
+}
+
+let html = `
+<div style="overflow-x:auto">
+<table border="1" cellpadding="8" cellspacing="0"
+style="width:100%;border-collapse:collapse;font-size:13px">
+<tr>
+<th>Action</th>
+<th>Plan</th>
+<th>Duration</th>
+<th>Previous Expiry</th>
+<th>New Expiry</th>
+<th>Date</th>
+</tr>
+`;
+
+logs.forEach(log=>{
+
+html += `
+<tr>
+<td>${escapeHTML(log.action.toUpperCase())}</td>
+<td>${escapeHTML(log.plan_name || "-")}</td>
+<td>${log.duration_days ?? "-"}</td>
+<td>${log.previous_expiry
+? escapeHTML(new Date(log.previous_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${log.new_expiry
+? escapeHTML(new Date(log.new_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${escapeHTML(new Date(log.created_at).toLocaleString("en-IN"))}</td>
+</tr>
+`;
+
+});
+
+html += "</table></div>";
+
+box.innerHTML = html;
+
+} 
+
+async function loadAdminActivityLogs(){
+
+const box = document.getElementById("admin-activity-list");
+const message = document.getElementById("admin-activity-message");
+
+box.innerHTML = "Loading Activity History...";
+message.innerText = "";
+
+const {data:customerData,error:customerError} =
+await supabaseClient.functions.invoke("admin-customers",{
+body:{}
+});
+
+if(customerError || !customerData?.success){
+box.innerHTML = "Admin verification failed.";
+return;
+}
+
+const {data:logs,error} = await supabaseClient
+.from("subscription_activity_logs")
+.select("*")
+.order("created_at",{ascending:false})
+.limit(200);
+
+if(error){
+box.innerHTML = "Error: "+escapeHTML(error.message);
+return;
+}
+
+if(!logs || logs.length===0){
+box.innerHTML = "No Activity Found.";
+return;
+}
+
+const customers = customerData.customers || [];
+
+function getEmail(id){
+const user = customers.find(c=>c.user_id===id);
+return user?.email || id || "-";
+}
+
+let html = `
+<div style="overflow-x:auto">
+<table border="1" cellpadding="8" cellspacing="0"
+style="width:100%;border-collapse:collapse;font-size:13px">
+<tr>
+<th>Admin</th>
+<th>Customer</th>
+<th>Action</th>
+<th>Plan</th>
+<th>Duration</th>
+<th>Previous Expiry</th>
+<th>New Expiry</th>
+<th>Date</th>
+</tr>
+`;
+
+logs.forEach(log=>{
+
+html += `
+<tr>
+<td>${escapeHTML(getEmail(log.admin_user_id))}</td>
+<td>${escapeHTML(getEmail(log.customer_user_id))}</td>
+<td>${escapeHTML(log.action)}</td>
+<td>${escapeHTML(log.plan_name || "-")}</td>
+<td>${log.duration_days ?? "-"}</td>
+<td>${log.previous_expiry
+? escapeHTML(new Date(log.previous_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${log.new_expiry
+? escapeHTML(new Date(log.new_expiry).toLocaleDateString("en-IN"))
+: "-"}</td>
+<td>${escapeHTML(new Date(log.created_at).toLocaleString("en-IN"))}</td>
+</tr>
+`;
+
+});
+
+html += "</table></div>";
+
+box.innerHTML = html;
+message.innerText = "Total Activities: "+logs.length;
+
+}
+let adminPaymentExportRecords = [];
+ let adminQRPaymentExportRecords = [];
+async function loadAdminPaymentDashboard() {
+    const summary = document.getElementById("admin-payment-summary");
+    const box = document.getElementById("admin-payment-list");
+
+    summary.innerHTML = "Loading payment summary...";
+    box.innerHTML = "Loading payment history...";
+
+    try {
+        // Customer email mapping
+        const { data: customerData, error: customerError } =
+            await supabaseClient.functions.invoke("admin-customers", {
+                body: {}
+            });
+
+        if (customerError || !customerData?.success) {
+            throw new Error("Customer details load nahi ho sake.");
+        }
+
+        const customerMap = new Map(
+            (customerData.customers || []).map(c => [
+                c.user_id,
+                c.email
+            ])
+        );
+
+        // Payment records
+        const { data: payments, error } = await supabaseClient
+            .from("payment_records")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(500);
+
+        if (error) throw error;
+
+        const allRecords = payments || [];
+
+const fromDate = document.getElementById("payment-from-date")?.value;
+const toDate = document.getElementById("payment-to-date")?.value;
+    const statusFilter = document.getElementById("payment-status-filter")?.value || "all";
+const emailSearch = document.getElementById("payment-email-search")?.value.trim().toLowerCase() || "";
+     
+const records = allRecords.filter(p => {
+    if (!p.created_at) return false;
+
+    const paymentDate = new Date(p.created_at);
+    const date = [
+        paymentDate.getFullYear(),
+        String(paymentDate.getMonth() + 1).padStart(2, "0"),
+        String(paymentDate.getDate()).padStart(2, "0")
+    ].join("-");
+
+    if (fromDate && date < fromDate) return false;
+    if (toDate && date > toDate) return false;
+
+const status = String(p.payment_status || "").toLowerCase();
+
+if (statusFilter === "failed" && !["failed", "failure"].includes(status)) {
+    return false;
+}
+
+if (statusFilter !== "all" && statusFilter !== "failed" && status !== statusFilter) {
+    return false;
+}
+const customerEmail = String(customerMap.get(p.user_id) || "").toLowerCase();
+
+if (emailSearch && !customerEmail.includes(emailSearch)) {
+    return false;
+}
+return true;
+});
+     adminPaymentExportRecords = records.map(p => ({
+    ...p,
+    customer_email: customerMap.get(p.user_id) || "-"
+}));
+
+        const successful = records.filter(
+            p => String(p.payment_status || "").toLowerCase() === "success"
+        );
+
+        const pending = records.filter(
+            p => String(p.payment_status || "").toLowerCase() === "pending"
+        );
+
+        const failed = records.filter(
+            p => ["failed", "failure"].includes(
+                String(p.payment_status || "").toLowerCase()
+            )
+        );
+
+        const inrRevenue = successful
+            .filter(p => String(p.currency || "").toUpperCase() === "INR")
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+     
+        // PAYTM QR PAYMENT REVENUE
+
+        const { data: qrPayments, error: qrError } = await supabaseClient
+            .from("qr_payment_requests")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (qrError) throw qrError;
+
+        const qrRecords = (qrPayments || []).filter(p => {
+
+            if (!p.created_at) return false;
+
+            const paymentDate = new Date(p.created_at);
+
+            const date = [
+                paymentDate.getFullYear(),
+                String(paymentDate.getMonth() + 1).padStart(2, "0"),
+                String(paymentDate.getDate()).padStart(2, "0")
+            ].join("-");
+
+            if (fromDate && date < fromDate) return false;
+            if (toDate && date > toDate) return false;
+
+            const email = String(
+                customerMap.get(p.user_id) || ""
+            ).toLowerCase();
+
+            if (emailSearch && !email.includes(emailSearch)) {
+                return false;
+            }
+
+            return true;
+        });
+adminQRPaymentExportRecords = qrRecords.map(p => ({
+    ...p,
+    customer_email: customerMap.get(p.user_id) || "-"
+}));
+     console.log("Paytm QR Export Records:", adminQRPaymentExportRecords);
+        const qrApproved = qrRecords.filter(
+            p => p.status === "Approved"
+        );
+
+        const qrPending = qrRecords.filter(
+            p => p.status === "Pending"
+        );
+
+        const qrRejected = qrRecords.filter(
+            p => p.status === "Rejected"
+        );
+
+        const qrRevenue = qrApproved.reduce(
+            (sum, p) => sum + Number(p.amount || 0),
+            0
+        );
+
+        const combinedRevenue = inrRevenue + qrRevenue;
+     
+        summary.innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;">
+
+        <div class="card">
+            <h4>📋 Total Payments</h4>
+            <h2>${records.length}</h2>
+        </div>
+
+        <div class="card">
+            <h4>✅ Successful Payments</h4>
+            <h2>${successful.length}</h2>
+        </div>
+
+        <div class="card">
+            <h4>❌ Failed Payments</h4>
+            <h2>${failed.length}</h2>
+        </div>
+
+        <div class="card">
+            <h4>💰 Razorpay Revenue</h4>
+            <h2>₹${inrRevenue.toLocaleString("en-IN")}</h2>
+        </div>
+
+    </div>
+`;
+
+     summary.innerHTML += `
+    <div style="margin-top:15px">
+        <h3>📲 Paytm QR Payment Summary</h3>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+
+            <div class="card">
+                <h4>💰 QR Revenue</h4>
+                <h2>₹${qrRevenue.toLocaleString("en-IN")}</h2>
+            </div>
+
+            <div class="card">
+                <h4>✅ Approved QR</h4>
+                <h2>${qrApproved.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>⏳ Pending QR</h4>
+                <h2>${qrPending.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>❌ Rejected QR</h4>
+                <h2>${qrRejected.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>🏦 Combined Revenue</h4>
+                <h2>₹${combinedRevenue.toLocaleString("en-IN")}</h2>
+            </div>
+
+        </div>
+    </div>
+`;
+        // RAZORPAY PAYMENT HISTORY
+
+if (records.length === 0) {
+    box.innerHTML = "Abhi koi Razorpay payment record nahi hai.";
+} else {
+
+    box.innerHTML = `
+        <h3>💳 Razorpay Payment History</h3>
+
+        <div style="overflow-x:auto;">
+            <table border="1" cellpadding="8" cellspacing="0"
+                style="width:100%;border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th>Customer Email</th>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Razorpay Order ID</th>
+                        <th>Razorpay Payment ID</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${records.map(p => `
+                        <tr>
+                            <td>${escapeHTML(customerMap.get(p.user_id) || "-")}</td>
+                            <td>${escapeHTML(p.plan_code || "-")}</td>
+                            <td>${escapeHTML(String(p.amount ?? "-"))} ${escapeHTML(p.currency || "")}</td>
+                            <td>${escapeHTML(p.payment_status || "-")}</td>
+                            <td>${escapeHTML(p.razorpay_order_id || "-")}</td>
+                            <td>${escapeHTML(p.razorpay_payment_id || "-")}</td>
+                            <td>${p.created_at ? new Date(p.created_at).toLocaleString("en-IN") : "-"}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+
+            </table>
+        </div>
+    `;
+}
+
+
+// PAYTM QR PAYMENT HISTORY
+
+box.innerHTML += `
+    <h3 style="margin-top:25px;">📲 Paytm QR Payment History</h3>
+
+    ${qrRecords.length === 0 ? `
+        <p>No Paytm QR payments found.</p>
+    ` : `
+        <div style="overflow-x:auto;">
+            <table border="1" cellpadding="8" cellspacing="0"
+                style="width:100%;border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th>Customer Email</th>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>UTR</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Admin Note</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${qrRecords.map(p => `
+                        <tr>
+                            <td>${escapeHTML(customerMap.get(p.user_id) || "-")}</td>
+                            <td>${escapeHTML(p.plan_code || "-")}</td>
+                            <td>₹${Number(p.amount || 0).toLocaleString("en-IN")}</td>
+                            <td>${escapeHTML(p.utr || "-")}</td>
+                            <td>${escapeHTML(p.status || "-")}</td>
+                            <td>${p.created_at ? new Date(p.created_at).toLocaleString("en-IN") : "-"}</td>
+                            <td>${escapeHTML(p.admin_note || "-")}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+
+            </table>
+        </div>
+        `}
+`;
+
+} catch (err) {
+    console.error("Payment Dashboard Error:", err);
+    summary.innerHTML = "Payment summary load nahi hua.";
+    box.innerHTML = "Error: " + escapeHTML(err.message || "Unknown error");
+}
+}
+
+function filterAdminPayments() {
+    loadAdminPaymentDashboard();
+}
+
+function resetAdminPaymentFilters() {
+    document.getElementById("payment-from-date").value = "";
+    document.getElementById("payment-to-date").value = "";
+
+    loadAdminPaymentDashboard();
+}
+function resetPaymentEmailSearch() {
+    document.getElementById("payment-email-search").value = "";
+
+    loadAdminPaymentDashboard();
+}
+
+function exportAdminPayments() {
+
+    const razorpayRecords = adminPaymentExportRecords || [];
+    const qrRecords = adminQRPaymentExportRecords || [];
+
+    if (razorpayRecords.length === 0 && qrRecords.length === 0) {
+        alert("Export karne ke liye koi payment record nahi hai.");
+        return;
+    }
+
+    const headers = [
+        "Payment Method",
+        "Customer Email",
+        "Plan",
+        "Amount",
+        "Currency",
+        "Payment Status",
+        "Razorpay Order ID",
+        "Razorpay Payment ID",
+        "UTR",
+        "Admin Note",
+        "Date"
+    ];
+
+    const razorpayRows = razorpayRecords.map(p => [
+        "Razorpay",
+        p.customer_email || "-",
+        p.plan_code || "-",
+        p.amount || 0,
+        p.currency || "",
+        p.payment_status || "-",
+        p.razorpay_order_id || "-",
+        p.razorpay_payment_id || "-",
+        "-",
+        "-",
+        p.created_at || "-"
+    ]);
+
+    const qrRows = qrRecords.map(p => [
+        "Paytm QR",
+        p.customer_email || "-",
+        p.plan_code || "-",
+        p.amount || 0,
+        "INR",
+        p.status || "-",
+        "-",
+        "-",
+        p.utr || "-",
+        p.admin_note || "-",
+        p.created_at || "-"
+    ]);
+
+    const csvContent = [
+        headers,
+        ...razorpayRows,
+        ...qrRows
+    ].map(row =>
+        row.map(value =>
+            `"${String(value).replace(/"/g, '""')}"`
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csvContent],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "CallGenius_All_Payment_Records.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+
+    alert("Payment CSV Export Successful!");
+}
+ async function loadAdminSubscriptions() {
+
+    const summary = document.getElementById("admin-subscription-summary");
+    const box = document.getElementById("admin-subscription-list");
+
+    summary.innerHTML = "Loading subscription summary...";
+    box.innerHTML = "Loading subscriptions...";
+
+    try {
+
+        // Load customer emails
+        const { data: customerData, error: customerError } =
+            await supabaseClient.functions.invoke("admin-customers", {
+                body: {}
+            });
+
+        if (customerError || !customerData?.success) {
+            throw new Error("Customer details load nahi ho sake.");
+        }
+
+        const customerMap = new Map(
+            (customerData.customers || []).map(c => [
+                c.user_id,
+                c.email
+            ])
+        );
+
+        // Load subscriptions
+        const { data: subscriptions, error } = await supabaseClient
+            .from("subscriptions")
+            .select("*")
+            .order("start_date", { ascending: false });
+
+        if (error) throw error;
+
+        const allRecords = subscriptions || [];
+
+        // Search and filter values
+        const emailSearch =
+            document.getElementById("subscription-email-search")
+            ?.value.trim().toLowerCase() || "";
+
+        const planFilter =
+            document.getElementById("subscription-plan-filter")
+            ?.value || "all";
+
+        const statusFilter =
+            document.getElementById("subscription-status-filter")
+            ?.value || "all";
+
+        const now = new Date();
+
+        // Subscription status check
+        function getSubscriptionStatus(s) {
+
+            const status = String(s.payment_status || "").toLowerCase();
+
+            if (status === "pending") return "pending";
+
+            if (
+                status === "expired" ||
+                status === "cancelled" ||
+                (s.expiry_date && new Date(s.expiry_date) <= now)
+            ) {
+                return "expired";
+            }
+
+            if (
+                s.expiry_date &&
+                new Date(s.expiry_date) > now &&
+                ["active", "success", "trial", "admin"].includes(status)
+            ) {
+                return "active";
+            }
+
+            return status;
+        }
+
+        // Summary counts
+        const active = allRecords.filter(s =>
+            getSubscriptionStatus(s) === "active"
+        );
+
+        const expired = allRecords.filter(s =>
+            getSubscriptionStatus(s) === "expired"
+        );
+
+        // Apply filters
+        const records = allRecords.filter(s => {
+
+            const email = String(
+                customerMap.get(s.user_id) || ""
+            ).toLowerCase();
+
+            const plan = String(
+                s.plan_name || ""
+            ).toLowerCase();
+
+            const status = getSubscriptionStatus(s);
+
+            if (emailSearch && !email.includes(emailSearch)) {
+                return false;
+            }
+
+            if (
+                planFilter !== "all" &&
+                !plan.includes(planFilter)
+            ) {
+                return false;
+            }
+
+            if (
+                statusFilter !== "all" &&
+                status !== statusFilter
+            ) {
+                return false;
+            }
+
+            return true;
+        });
+
+        // Summary
+        summary.innerHTML = `
+            <div class="card">
+                <h4>📋 Total Subscriptions</h4>
+                <h2>${allRecords.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>✅ Active Subscriptions</h4>
+                <h2>${active.length}</h2>
+            </div>
+
+            <div class="card">
+                <h4>⏰ Expired Subscriptions</h4>
+                <h2>${expired.length}</h2>
+            </div>
+        `;
+
+        if (records.length === 0) {
+            box.innerHTML = "No matching subscriptions found.";
+            return;
+        }
+
+        // Display filtered records
+        box.innerHTML = `
+            <p><b>Showing ${records.length} of ${allRecords.length} subscriptions</b></p>
+
+            <div style="overflow-x:auto;">
+
+                <table border="1" cellpadding="8"
+                    style="width:100%; border-collapse:collapse;">
+
+                    <thead>
+                        <tr>
+                            <th>Customer Email</th>
+                            <th>Plan</th>
+                            <th>Start Date</th>
+                            <th>Expiry Date</th>
+                            <th>Payment Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${records.map(s => `
+                            <tr>
+                                <td>${escapeHTML(customerMap.get(s.user_id) || "-")}</td>
+
+                                <td>${escapeHTML(s.plan_name || "-")}</td>
+
+                                <td>
+                                    ${s.start_date
+                                        ? new Date(s.start_date).toLocaleDateString("en-IN")
+                                        : "-"}
+                                </td>
+
+                                <td>
+                                    ${s.expiry_date
+                                        ? new Date(s.expiry_date).toLocaleDateString("en-IN")
+                                        : "-"}
+                                </td>
+
+                                <td>${escapeHTML(s.payment_status || "-")}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+
+                </table>
+            </div>
+        `;
+
+    } catch (err) {
+
+        console.error("Admin Subscription Error:", err);
+
+        summary.innerHTML = "Subscription summary load nahi hua.";
+
+        box.innerHTML = "Error: " +
+            escapeHTML(err.message || "Unknown error");
+    }
+}
+
+async function submitManualSubscription() {
+
+    const message = document.getElementById("manual-sub-message");
+
+    const email = document.getElementById("manual-sub-email")
+        .value.trim().toLowerCase();
+
+    const action = document.getElementById("manual-sub-action").value;
+
+    const plan = document.getElementById("manual-sub-plan").value;
+
+    const expiry = document.getElementById("manual-sub-expiry").value;
+
+    if (!email) {
+        message.innerHTML = "Please enter customer email.";
+        return;
+    }
+
+    if (action !== "cancel" && !expiry) {
+        message.innerHTML = "Please select expiry date.";
+        return;
+    }
+
+    let confirmMessage = action === "cancel"
+    ? "चेतावनी! क्या आप इस ग्राहक की सदस्यता रद्द करना चाहते हैं?\n\nरद्द करने पर ग्राहक की Paid Access तुरंत बंद हो जाएगी।\n\nक्या आप निश्चित हैं?"
+    : "क्या आप इस सदस्यता में बदलाव करना चाहते हैं?";
+
+if (!confirm(confirmMessage)) {
+    return;
+}
+    
+
+    message.innerHTML = "Processing subscription...";
+
+    try {
+
+        // Find customer User ID
+        const { data: customerData, error: customerError } =
+            await supabaseClient.functions.invoke("admin-customers", {
+                body: {}
+            });
+
+        if (customerError || !customerData?.success) {
+            throw new Error("Customer details load nahi ho sake.");
+        }
+
+        const customer = (customerData.customers || []).find(c =>
+            String(c.email || "").toLowerCase() === email
+        );
+
+        if (!customer) {
+            throw new Error("Customer email not found.");
+        }
+
+        // Call Admin Subscription Function
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "admin-manage-subscription",
+                {
+                    body: {
+                        action: action,
+                        user_id: customer.user_id,
+                        plan_name: plan,
+                        expiry_date: expiry || null
+                    }
+                }
+            );
+
+        if (error) {
+
+    console.error("Edge Function Error:", error);
+
+    let errorMessage = error.message;
+
+    try {
+        const response = await error.context.json();
+
+        console.error("Server Response:", response);
+
+        errorMessage = response.error || errorMessage;
+
+    } catch (e) {
+        console.error("Could not read server response:", e);
+    }
+
+    throw new Error(errorMessage);
+        }
+
+        if (!data?.success) {
+            throw new Error(data?.error || "Subscription update failed.");
+        }
+
+        message.innerHTML =
+            "✅ " + escapeHTML(data.message);
+
+        await loadAdminSubscriptions();
+
+    } catch (err) {
+
+        console.error("Manual Subscription Error:", err);
+
+        message.innerHTML =
+            "❌ " + escapeHTML(err.message || "Unknown error");
+    }
+}
+ 
+async function loadRevenueAnalytics() {
+
+    const summary = document.getElementById("revenue-analytics-summary");
+    const chart = document.getElementById("revenue-analytics-chart");
+
+    summary.innerHTML = "Loading Revenue Analytics...";
+    chart.innerHTML = "";
+
+    try {
+        const { data: payments, error } = await supabaseClient
+            .from("payment_records")
+            .select("amount,currency,payment_status,plan_code,created_at")
+            .order("created_at", { ascending: false })
+            .limit(5000);
+
+        if (error) throw error;
+
+        const successful = (payments || []).filter(p =>
+            String(p.payment_status || "").toLowerCase() === "success"
+        );
+
+        const inrPayments = successful.filter(p =>
+            String(p.currency || "").toUpperCase() === "INR"
+        );
+
+        const today = new Date();
+        const month = today.getMonth();
+        const year = today.getFullYear();
+
+        const todayRevenue = inrPayments
+            .filter(p => {
+                const d = new Date(p.created_at);
+                return d.toDateString() === today.toDateString();
+            })
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+        const monthlyRevenue = inrPayments
+            .filter(p => {
+                const d = new Date(p.created_at);
+                return d.getMonth() === month && d.getFullYear() === year;
+            })
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+        const totalRevenue = inrPayments.reduce(
+            (sum, p) => sum + Number(p.amount || 0), 0
+        );
+
+        const planRevenue = {};
+
+        inrPayments.forEach(p => {
+            const plan = p.plan_code || "Other";
+            planRevenue[plan] = (planRevenue[plan] || 0) + Number(p.amount || 0);
+        });
+
+        summary.innerHTML = `
+            <h3>💰 Total Revenue: ₹${totalRevenue.toLocaleString("en-IN")}</h3>
+            <h3>📅 Today's Revenue: ₹${todayRevenue.toLocaleString("en-IN")}</h3>
+            <h3>📆 This Month: ₹${monthlyRevenue.toLocaleString("en-IN")}</h3>
+            <h3>✅ Successful Payments: ${successful.length}</h3>
+
+            <hr>
+            <h3>📦 Plan-wise Revenue</h3>
+            ${Object.entries(planRevenue).map(([plan, amount]) => `
+                <p><b>${escapeHTML(plan)}</b>:
+                ₹${amount.toLocaleString("en-IN")}</p>
+            `).join("")}
+        `;
+
+       const dailyRevenue = {};
+
+for (let i = 29; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+
+    const key = d.toLocaleDateString("en-IN");
+
+    dailyRevenue[key] = 0;
+}
+
+inrPayments.forEach(p => {
+    const d = new Date(p.created_at);
+    const key = d.toLocaleDateString("en-IN");
+
+    if (dailyRevenue[key] !== undefined) {
+        dailyRevenue[key] += Number(p.amount || 0);
+    }
+});
+
+const maxRevenue = Math.max(...Object.values(dailyRevenue), 1);
+
+const monthlyRevenueByMonth = {};
+
+inrPayments.forEach(p => {
+    const d = new Date(p.created_at);
+
+    const monthKey = d.toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric"
+    });
+
+    monthlyRevenueByMonth[monthKey] =
+        (monthlyRevenue[monthKey] || 0) + Number(p.amount || 0);
+});
+
+const monthlyMax = Math.max(
+    ...Object.values(monthlyRevenueByMonth),
+    1
+);     
+     
+chart.innerHTML = `
+    <h3>📊 Last 30 Days Revenue</h3>
+
+    ${Object.entries(dailyRevenue).map(([date, amount]) => `
+        <div style="margin:12px 0;">
+            <div>${date} — ₹${amount.toLocaleString("en-IN")}</div>
+
+            <div style="background:#eee;height:22px;border-radius:6px;">
+                <div style="
+                    width:${(amount / maxRevenue) * 100}%;
+                    background:#2196F3;
+                    height:22px;
+                    border-radius:6px;">
+                </div>
+            </div>
+        </div>
+    `).join("")}
+`; 
+chart.innerHTML += `
+    <hr>
+    <h3>📅 Monthly Revenue Comparison</h3>
+
+    ${Object.entries(monthlyRevenueByMonth).map(([month, amount]) => `
+        <div style="margin:12px 0;">
+            <div>${month} — ₹${amount.toLocaleString("en-IN")}</div>
+
+            <div style="background:#eee;height:22px;border-radius:6px;">
+                <div style="
+                    width:${(amount / monthlyMax) * 100}%;
+                    background:#4CAF50;
+                    height:22px;
+                    border-radius:6px;">
+                </div>
+            </div>
+        </div>
+    `).join("")}
+`;
+     
+    } catch (err) {
+        console.error(err);
+        summary.innerHTML = "Error: " + escapeHTML(err.message);
+    }
+                 }
+ 
+</script>
+
+</body>
+    </html>
