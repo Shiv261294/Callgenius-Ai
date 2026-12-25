@@ -550,6 +550,51 @@ header img {
     color: white;
     font-weight: bold;
 }
+
+/* PLAN COMPARISON DESIGN */
+
+.plan-comparison-table {
+    width: 100%;
+    overflow-x: auto;
+    margin: 15px 0;
+    border-radius: 14px;
+}
+
+.plan-comparison-table table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.plan-comparison-table th {
+    background: linear-gradient(135deg,#1769e0,#5636d8);
+    color: white;
+    padding: 14px 10px;
+    font-size: 14px;
+}
+
+.plan-comparison-table td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #e5eaf2;
+    text-align: center;
+    font-size: 13px;
+    color: #263b68;
+}
+
+.plan-comparison-table td:first-child {
+    text-align: left;
+    font-weight: bold;
+    background: #f0f5ff;
+}
+
+.plan-comparison-table tr:nth-child(even) {
+    background: #f8faff;
+}
+
+.plan-comparison-table th:first-child {
+    text-align: left;
+}
  
 </style>
 </head>
@@ -1186,6 +1231,16 @@ Loading Campaign History...
 <h3>💳 My Subscription Plans</h3>
 
 <p>Choose your best plan.</p>
+
+<hr>
+
+<h3>📊 Compare Subscription Plans</h3>
+
+<div id="plan-comparison">
+    Loading Plan Comparison...
+</div>
+
+<hr>
 
 <div id="user-plans">
 Loading Plans...
@@ -2644,6 +2699,111 @@ function togglePassword() {
     }
 
 }
+// CUSTOMER PLAN COMPARISON
+
+async function loadPlanComparison() {
+
+    const box = document.getElementById("plan-comparison");
+
+    if (!box) return;
+
+    box.innerHTML = "Loading Plan Comparison...";
+
+    try {
+
+        const { data: plans, error: planError } = await supabaseClient
+            .from("subscription_plans")
+            .select("*")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true });
+
+        if (planError) throw planError;
+
+        const { data: features, error: featureError } = await supabaseClient
+            .from("plan_features")
+            .select("*");
+
+        if (featureError) throw featureError;
+
+        if (!plans || plans.length === 0) {
+            box.innerHTML = "No Plans Available.";
+            return;
+        }
+
+        const featureMap = {};
+
+        (features || []).forEach(f => {
+            featureMap[f.plan_code] = f;
+        });
+
+        function limitText(value) {
+            if (value === -1) return "Unlimited";
+            return Number(value || 0).toLocaleString("en-IN") + "/Month";
+        }
+
+        function status(value) {
+            return value ? "✅ Yes" : "❌ No";
+        }
+
+        let html = `
+        <div class="plan-comparison-table">
+        <table>
+        <thead>
+        <tr>
+            <th>Features</th>
+        `;
+
+        plans.forEach(p => {
+            html += `
+            <th>
+                ${escapeHTML(p.plan_name)}
+                <br>₹${Number(p.price).toLocaleString("en-IN")}
+                <br><small>${escapeHTML(p.billing_period)}</small>
+            </th>`;
+        });
+
+        html += `</tr></thead><tbody>`;
+
+        const rows = [
+            ["Find Leads", f => status(f.find_leads_enabled)],
+            ["Monthly Lead Limit", f => limitText(f.monthly_lead_limit)],
+            ["Smart Calling", f => status(f.smart_calling_enabled)],
+            ["Monthly Call Limit", f => limitText(f.monthly_call_limit)],
+            ["WhatsApp History", f => status(f.whatsapp_history_enabled)],
+            ["WhatsApp Campaign", f => status(f.whatsapp_campaign_enabled)],
+            ["Monthly Campaign Limit", f => limitText(f.monthly_campaign_limit)],
+            ["AI Assistant", f => status(f.ai_assistant_enabled)],
+            ["AI Level", f => escapeHTML(f.ai_level || "Basic")]
+        ];
+
+        rows.forEach(row => {
+
+            html += `<tr><td>${row[0]}</td>`;
+
+            plans.forEach(p => {
+
+                const f = featureMap[p.plan_code] || {};
+
+                html += `<td>${row[1](f)}</td>`;
+
+            });
+
+            html += `</tr>`;
+
+        });
+
+        html += `</tbody></table></div>`;
+
+        box.innerHTML = html;
+
+    } catch (error) {
+
+        console.error("Plan Comparison Error:", error);
+
+        box.innerHTML = "Unable to load Plan Comparison.";
+
+    }
+}
  
 // GLOBAL VARIABLES
 
@@ -2998,6 +3158,7 @@ if (id === "myPlans") {
     loadUserPlans();
     loadCustomerSubscriptionHistory();
     loadMonthlyUsage();
+    loadPlanComparison();
 }
 
 }
