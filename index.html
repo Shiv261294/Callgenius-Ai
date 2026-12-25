@@ -6320,59 +6320,224 @@ async function loadDashboardSubscription() {
     }
 
     // Load In-App Notifications
-    const { data: notifications, error: notificationError } =
-        await supabaseClient
-            .from("subscription_notifications")
-            .select("id,title,message,created_at,read_at")
-            .eq("user_id", currentUser.id)
-            .order("created_at", { ascending: false })
-            .limit(10);
+const { data: notifications, error: notificationError } =
+    await supabaseClient
+        .from("subscription_notifications")
+        .select("id,title,message,created_at,read_at")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
 
-    let notificationHTML = "";
+let notificationHTML = "";
 
-    if (notificationError) {
-        notificationHTML = `
-        <p>Notifications are temporarily unavailable.</p>`;
-    }
-    else if (!notifications || notifications.length === 0) {
-        notificationHTML = `
-        <p>No notifications yet.</p>`;
-    }
-    else {
+if (notificationError) {
 
-        const unreadCount = notifications.filter(n => !n.read_at).length;
+    notificationHTML = `
+        <p>Notifications are temporarily unavailable.</p>
+    `;
 
-        notificationHTML = `
-        <p><b>Unread Notifications:</b> ${unreadCount}</p>
-        `;
+} else {
 
-        notifications.forEach(n => {
+    const unread = (notifications || []).filter(n => !n.read_at);
+    const history = (notifications || []).filter(n => n.read_at);
 
-            notificationHTML += `
-            <div class="notification-item ${n.read_at ? 'notification-read' : 'notification-unread'}">
-                <h4>${escapeHTML(n.title)}</h4>
+    notificationHTML = `
+        <p><b>Unread Notifications: ${unread.length}</b></p>
 
-                <p>${escapeHTML(n.message)}</p>
+        <div id="unread-notifications">
 
-                <small>
-                    ${new Date(n.created_at).toLocaleString("en-IN")}
-                </small>
+            ${unread.length === 0
+                ? "<p>No new notifications.</p>"
+                : unread.map(n => `
+                    <div class="notification-item"
+                         data-notification-id="${n.id}"
+                         style="
+                            background:#e3f2fd;
+                            color:#172b4d;
+                            padding:14px;
+                            margin:10px 0;
+                            border-radius:10px;
+                            border-left:5px solid #1976d2;
+                            cursor:pointer;
+                         ">
 
-                ${n.read_at ? "" : "<p>🔔 New Notification</p>"}
+                        <h4 style="color:#12345a">
+                            ${escapeHTML(n.title)}
+                        </h4>
 
-            </div>`;
-        });
-    }
+                        <p style="color:#172b4d">
+                            ${escapeHTML(n.message)}
+                        </p>
 
-    box.innerHTML = `
-        ${subscriptionHTML}
+                        <small style="color:#455a64">
+                            ${new Date(n.created_at).toLocaleString("en-IN")}
+                        </small>
 
-        <div class="card" style="padding:15px;margin:15px 0">
-            <h3>🔔 Subscription Notifications</h3>
-            ${notificationHTML}
+                        <p style="color:#1565c0">
+                            🔔 Tap to read
+                        </p>
+
+                    </div>
+                `).join("")
+            }
+
+        </div>
+
+        <hr>
+
+        <button id="notification-history-btn"
+                style="padding:10px 15px">
+            📚 Notification History (${history.length})
+        </button>
+
+        <div id="notification-history"
+             style="display:none;margin-top:12px">
+
+            ${history.length === 0
+                ? "<p>No notification history.</p>"
+                : history.map(n => `
+                    <div style="
+                        background:#f1f3f5;
+                        color:#263238;
+                        padding:12px;
+                        margin:8px 0;
+                        border-radius:8px;
+                    ">
+
+                        <h4 style="color:#263238">
+                            ${escapeHTML(n.title)}
+                        </h4>
+
+                        <p style="color:#263238">
+                            ${escapeHTML(n.message)}
+                        </p>
+
+                        <small style="color:#546e7a">
+                            ${new Date(n.created_at).toLocaleString("en-IN")}
+                        </small>
+
+                    </div>
+                `).join("")
+            }
+
         </div>
     `;
 }
+
+box.innerHTML = `
+    ${subscriptionHTML}
+
+    <div class="card" style="padding:15px;margin:15px 0">
+        <h3>🔔 Subscription Notifications</h3>
+        ${notificationHTML}
+    </div>
+`;
+
+// Notification History Toggle
+const historyBtn = box.querySelector("#notification-history-btn");
+
+if (historyBtn) {
+    historyBtn.onclick = () => {
+        const historyBox = box.querySelector("#notification-history");
+
+        historyBox.style.display =
+            historyBox.style.display === "none" ? "block" : "none";
+    };
+}
+
+// Mark Notification as Read
+box.querySelectorAll(".notification-item").forEach(item => {
+
+    item.onclick = async () => {
+
+        const notificationId = item.dataset.notificationId;
+
+        const notification = notifications.find(
+            n => String(n.id) === String(notificationId)
+        );
+
+        if (!notification) return;
+
+        alert(
+            notification.title + "\n\n" +
+            notification.message
+        );
+
+        const { error } = await supabaseClient
+            .from("subscription_notifications")
+            .update({
+                read_at: new Date().toISOString()
+            })
+            .eq("id", notificationId)
+            .eq("user_id", currentUser.id)
+            .is("read_at", null);
+
+        if (error) {
+            alert("Unable to mark notification as read: " + error.message);
+            return;
+        }
+
+        // Remove from unread dashboard
+        item.remove();
+
+        const unreadCount = box.querySelectorAll(
+            ".notification-item"
+        ).length;
+
+        const countText = box.querySelector(
+            "b"
+        );
+
+        if (countText) {
+            countText.innerText =
+                "Unread Notifications: " + unreadCount;
+        }
+
+        // Keep notification in database history
+        notification.read_at = new Date().toISOString();
+
+        const historyBox = box.querySelector("#notification-history");
+
+        if (historyBox) {
+
+            const historyItem = document.createElement("div");
+
+            historyItem.style.cssText =
+                "background:#f1f3f5;color:#263238;padding:12px;margin:8px 0;border-radius:8px";
+
+            const title = document.createElement("h4");
+            title.style.color = "#263238";
+            title.textContent = notification.title;
+
+            const message = document.createElement("p");
+            message.style.color = "#263238";
+            message.textContent = notification.message;
+
+            const date = document.createElement("small");
+            date.style.color = "#546e7a";
+            date.textContent =
+                new Date(notification.created_at).toLocaleString("en-IN");
+
+            historyItem.append(title, message, date);
+
+            historyBox.prepend(historyItem);
+
+            const historyButton = box.querySelector(
+                "#notification-history-btn"
+            );
+
+            if (historyButton) {
+                const currentCount = Number(
+                    historyButton.textContent.match(/\d+/)?.[0] || 0
+                );
+
+                historyButton.textContent =
+                    "📚 Notification History (" + (currentCount + 1) + ")";
+            }
+        }
+    };
+
+});
 
 async function loadCustomerSubscriptionHistory(){
 
