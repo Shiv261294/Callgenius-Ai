@@ -501,6 +501,56 @@ header img {
 .quick-actions button:active {
     transform: scale(0.96);
 }
+/* RECENT LEADS DESIGN */
+
+.recent-leads-card {
+    margin: 20px 0;
+    padding: 20px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+}
+
+.recent-leads-card h3 {
+    color: #173c78;
+    margin-bottom: 18px;
+}
+
+.recent-lead-item {
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 13px;
+    background: #f0f5ff;
+    border-left: 4px solid #1769e0;
+}
+
+.recent-lead-item h4 {
+    margin: 0 0 7px;
+    color: #173c78;
+}
+
+.recent-lead-item p {
+    margin: 5px 0;
+    color: #526078;
+    font-size: 14px;
+}
+
+.recent-lead-item strong {
+    color: #16845b;
+    font-size: 13px;
+}
+
+.recent-leads-card > button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 12px;
+    background: #1769e0;
+    color: white;
+    font-weight: bold;
+}
+ 
 </style>
 </head>
 
@@ -2513,7 +2563,48 @@ async function loadAdminUsageReport() {
 
     }
 }
- 
+// DASHBOARD RECENT LEADS
+
+async function loadDashboardRecentLeads() {
+
+    const box = document.getElementById("dashboard-recent-leads");
+
+    if (!box || !currentUser) return;
+
+    box.innerHTML = "Loading Recent Leads...";
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("leads")
+            .select("name, category, city, phone, status, created_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(5);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            box.innerHTML = "<p>No Leads Found Yet.</p>";
+            return;
+        }
+
+        box.innerHTML = data.map(lead => `
+            <div class="recent-lead-item">
+                <h4>${escapeHTML(lead.name || "Unknown")}</h4>
+                <p>${escapeHTML(lead.category || "")} - ${escapeHTML(lead.city || "")}</p>
+                <p>📞 ${escapeHTML(lead.phone || "No Phone")}</p>
+                <strong>${escapeHTML(lead.status || "New")}</strong>
+            </div>
+        `).join("");
+
+    } catch (error) {
+
+        console.error("Recent Leads Error:", error);
+        box.innerHTML = "<p>Unable to load Recent Leads.</p>";
+
+    }
+} 
  
 // GLOBAL VARIABLES
 
@@ -2770,6 +2861,7 @@ return;
 
 await loadLeads();
 await loadDashboardSubscription();
+ await loadDashboardRecentLeads();
 }
 
 
