@@ -477,7 +477,30 @@ header img {
     font-size: 14px;
     line-height: 1.5;
 }
- 
+ /* DASHBOARD QUICK ACTIONS */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.quick-actions button {
+    min-height: 65px;
+    padding: 14px 10px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1769e0, #5636d8);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    box-shadow: 0 5px 14px rgba(30, 70, 160, 0.18);
+}
+
+.quick-actions button:active {
+    transform: scale(0.96);
+}
 </style>
 </head>
 
@@ -559,7 +582,23 @@ header img {
 <button onclick="show('leads')">
 Find New Leads →
 </button>
+<!-- QUICK ACTIONS -->
 
+<div class="quick-actions">
+
+    <button onclick="show('leads')">
+        🔍 Find New Leads
+    </button>
+
+    <button onclick="show('myLeads')">
+        📋 My Leads
+    </button>
+
+    <button onclick="show('myPlans')">
+        💳 My Plans
+    </button>
+
+</div>
 </div>
 <div id="dashboard-subscription-card"></div>
 
