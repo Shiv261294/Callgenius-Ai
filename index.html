@@ -589,10 +589,18 @@ header img {
         </div>
 
         <div class="login-input">
-            <span>🔒</span>
-            <input id="password" type="password"
-            placeholder="Enter Password">
-        </div>
+    <span>🔒</span>
+
+    <input id="password" type="password"
+    placeholder="Enter Password">
+
+    <button type="button"
+    onclick="togglePassword()"
+    style="border:none;background:none;font-size:22px;">
+        👁️
+    </button>
+
+</div>
 
         <div class="login-buttons">
 
@@ -2623,6 +2631,19 @@ async function loadDashboardRecentLeads() {
 
     }
 } 
+// SHOW / HIDE PASSWORD
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+    } else {
+        password.type = "password";
+    }
+
+}
  
 // GLOBAL VARIABLES
 
