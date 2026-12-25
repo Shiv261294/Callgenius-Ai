@@ -77,10 +77,53 @@ color:white;
 .section{display:none}
 .section.active{display:block}
 
-.stats{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px;
+/* MODERN DASHBOARD STATS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stats .card {
+    background: linear-gradient(135deg, #ffffff, #eef4ff);
+    border: 1px solid #dce7ff;
+    border-radius: 18px;
+    padding: 18px 12px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(30, 70, 150, 0.10);
+    transition: transform 0.2s ease;
+}
+
+.stats .card:active {
+    transform: scale(0.97);
+}
+
+.stats .card h3 {
+    color: #263b68;
+    font-size: 14px;
+    margin: 5px 0 12px;
+}
+
+.stats .number {
+    color: #1759d1;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+@media (max-width: 360px) {
+    .stats {
+        gap: 9px;
+    }
+
+    .stats .card {
+        padding: 14px 7px;
+    }
+
+    .stats .number {
+        font-size: 25px;
+    }
 }
 
 .number{
