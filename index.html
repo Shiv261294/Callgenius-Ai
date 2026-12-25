@@ -1381,7 +1381,41 @@ button:focus-visible {
     }
 }
 
- 
+ /* CallGenius Custom Notification Popup */
+.cg-notification-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+}
+
+.cg-notification-popup {
+    background: #ffffff;
+    color: #222222;
+    width: 85%;
+    max-width: 400px;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.cg-notification-popup h3 {
+    color: #1565c0;
+    margin-top: 0;
+}
+
+.cg-notification-popup button {
+    background: #1565c0;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+ }
  
 </style>
 </head>
@@ -6458,10 +6492,10 @@ box.querySelectorAll(".notification-item").forEach(item => {
 
         if (!notification) return;
 
-        alert(
-            notification.title + "\n\n" +
-            notification.message
-        );
+       showCallGeniusNotification(
+    notification.title,
+    notification.message
+);
 
         const { error } = await supabaseClient
             .from("subscription_notifications")
@@ -7553,6 +7587,40 @@ chart.innerHTML += `
         summary.innerHTML = "Error: " + escapeHTML(err.message);
     }
                  }
+
+// CallGenius AI Custom Popup
+function showCallGeniusNotification(title, message) {
+
+    const overlay = document.createElement("div");
+    overlay.className = "cg-notification-overlay";
+
+    const popup = document.createElement("div");
+    popup.className = "cg-notification-popup";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "🔔 CallGenius AI";
+
+    const titleText = document.createElement("h4");
+    titleText.textContent = title;
+
+    const messageText = document.createElement("p");
+    messageText.textContent = message;
+
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "OK";
+
+    closeButton.onclick = () => overlay.remove();
+
+    popup.append(
+        heading,
+        titleText,
+        messageText,
+        closeButton
+    );
+
+    overlay.appendChild(popup);
+    document.body.appendChild(overlay);
+}
  
 </script>
 
