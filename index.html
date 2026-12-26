@@ -7621,7 +7621,31 @@ function showCallGeniusNotification(title, message) {
     overlay.appendChild(popup);
     document.body.appendChild(overlay);
 }
- 
+ // Global CallGenius AI Alert
+window.alert = function(message) {
+
+    const overlay = document.createElement("div");
+    overlay.className = "cg-notification-overlay";
+
+    const popup = document.createElement("div");
+    popup.className = "cg-notification-popup";
+
+    popup.innerHTML = `
+        <h3>🔔 CallGenius AI</h3>
+        <p id="cg-alert-message"></p>
+        <button id="cg-alert-ok">OK</button>
+    `;
+
+    popup.querySelector("#cg-alert-message").textContent =
+        String(message);
+
+    overlay.appendChild(popup);
+    document.body.appendChild(overlay);
+
+    popup.querySelector("#cg-alert-ok").onclick = () => {
+        overlay.remove();
+    };
+};
 </script>
 
 </body>
