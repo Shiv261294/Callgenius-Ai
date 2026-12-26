@@ -7711,7 +7711,49 @@ function showCallGeniusPrompt(message, defaultValue = "") {
         input.focus();
     });
 }
- 
+ // CallGenius AI Custom Confirm Popup
+function showCallGeniusConfirm(message) {
+
+    return new Promise(resolve => {
+
+        const overlay = document.createElement("div");
+        overlay.className = "cg-notification-overlay";
+
+        const popup = document.createElement("div");
+        popup.className = "cg-notification-popup";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "🔔 CallGenius AI";
+
+        const messageText = document.createElement("p");
+        messageText.textContent = message;
+
+        const cancelButton = document.createElement("button");
+        cancelButton.textContent = "Cancel";
+        cancelButton.style.marginRight = "10px";
+
+        const confirmButton = document.createElement("button");
+        confirmButton.textContent = "Delete";
+
+        function close(result) {
+            overlay.remove();
+            resolve(result);
+        }
+
+        cancelButton.onclick = () => close(false);
+        confirmButton.onclick = () => close(true);
+
+        popup.append(
+            heading,
+            messageText,
+            cancelButton,
+            confirmButton
+        );
+
+        overlay.appendChild(popup);
+        document.body.appendChild(overlay);
+    });
+    }
 </script>
 
 </body>
