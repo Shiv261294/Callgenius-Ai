@@ -2057,6 +2057,54 @@ Loading Campaign History...
 
 </div>
 
+ <!-- SUBSCRIPTION EXPIRED DASHBOARD -->
+
+<div id="expiredDashboard" class="section">
+
+    <div class="card">
+
+        <h2 style="color:#e53935;">
+            ⚠️ Subscription Expired
+        </h2>
+
+        <p>
+            Your CallGenius AI subscription has expired.
+            Renew your plan to continue using all features.
+        </p>
+
+        <hr>
+
+        <h3>📋 Subscription Details</h3>
+
+        <div id="expired-subscription-details">
+            Loading Subscription Details...
+        </div>
+
+        <br>
+
+        <button onclick="show('myPlans')">
+            💳 Renew Subscription
+        </button>
+
+        <button onclick="show('myPlans')">
+            📊 View Plans
+        </button>
+
+        <hr>
+
+        <h3>📞 Customer Support</h3>
+
+        <p>
+            Email:
+            <a href="mailto:spiderhulk226@gmail.com">
+                spiderhulk226@gmail.com
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
 <!-- MY PLANS -->
 
 <div id="myPlans" class="section">
@@ -3783,7 +3831,34 @@ popup.remove();
 
 }
 
+function loadExpiredSubscriptionDetails(sub) {
 
+    const container = document.getElementById(
+        "expired-subscription-details"
+    );
+
+    if (!container) return;
+
+    if (!sub) {
+        container.innerHTML = `
+            <p>Current Plan: Not Available</p>
+            <p>Status: Expired</p>
+        `;
+        return;
+    }
+
+    const expiryDate = sub.expiry_date
+        ? new Date(sub.expiry_date).toLocaleDateString("en-IN")
+        : "Not Available";
+
+    container.innerHTML = `
+        <p><strong>Current Plan:</strong> ${sub.plan_name || "Not Available"}</p>
+        <p><strong>Expiry Date:</strong> ${expiryDate}</p>
+        <p><strong>Status:</strong> Expired</p>
+    `;
+}
+
+ 
 // OPEN APP
 async function recoverCampaign(){
 
@@ -3875,22 +3950,13 @@ currentUser.email;
 document.getElementById("adminSettingsBtn").style.display =
 isAdmin ? "inline-block" : "none";
 
-if(!active){
+if (!active) {
 
-const popup=document.createElement("div");
+    loadExpiredSubscriptionDetails(sub);
 
-popup.innerText="Your Subscription has expired. Please upgrade your plan.";
+    show("expiredDashboard");
 
-popup.style.cssText="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#222; color:white; padding:20px 25px; border-radius:10px; font-size:16px; font-weight:600; text-align:center; z-index:999999; box-shadow:0 4px 15px rgba(0,0,0,0.3);";
-
-document.body.appendChild(popup);
-
-setTimeout(()=>{
-popup.remove();
-show("myPlans");
-},2500);
-
-return;
+    return;
 }
 
 await loadLeads();
@@ -3945,7 +4011,11 @@ document.getElementById("auth-box").style.display="block";
 
 function show(id, btn, skipLoad) {
 
-if (window.subscriptionActive === false && id !== "myPlans") {
+if (
+    window.subscriptionActive === false &&
+    id !== "myPlans" &&
+    id !== "expiredDashboard"
+) {
     alert("Your Subscription has expired. Please upgrade your plan.");
     id = "myPlans";
     btn = null;
