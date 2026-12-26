@@ -5105,41 +5105,31 @@ async function editLead(i) {
 
 // DELETE LEAD
 
-async function deleteLead(i){
+async function deleteLead(i) {
 
-let lead=leads[i];
+    let lead = leads[i];
+    if (!lead) return;
 
-if(!lead) return;
+    const confirmDelete = await showCallGeniusConfirm(
+        "Are you sure you want to delete this lead?"
+    );
 
-let confirmDelete=confirm(
+    if (!confirmDelete) return;
 
-"Are you sure you want to delete this lead?"
+    const { error } = await supabaseClient
+        .from("leads")
+        .delete()
+        .eq("id", lead.id)
+        .eq("user_id", currentUser.id);
 
-);
+    if (error) {
+        alert(error.message);
+        return;
+    }
 
-if(!confirmDelete) return;
+    alert("Lead deleted successfully");
 
-const {error}=await supabaseClient
-
-.from("leads")
-
-.delete()
-
-.eq("id",lead.id)
-
-.eq("user_id",currentUser.id);
-
-if(error){
-
-alert(error.message);
-return;
-
-}
-
-alert("Lead deleted successfully");
-
-await loadLeads();
-
+    await loadLeads();
 }
 
 
