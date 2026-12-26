@@ -4197,16 +4197,39 @@ async function addLead(name, category, city, businessDetails = {}) {
         }
 
         // COLLECT LEAD DETAILS
-        let phone = prompt("Business Phone Number (leave blank if unavailable):", businessDetails.phone || "");
-        if (phone === null) return;
-        phone = phone.trim();
+let phone = await showCallGeniusPrompt(
+    "Business Phone Number (leave blank if unavailable):",
+    businessDetails.phone || ""
+);
+if (phone === null) return;
+phone = phone.trim();
 
-        let website = prompt("Business Website (Optional):", businessDetails.website || "") || "";
-        let followUpDate = prompt("Follow-up Date (YYYY-MM-DD):") || "";
-        let followUpTime = prompt("Follow-up Time (HH:MM):") || "";
-        let followUpNote = prompt("Follow-up Note (Optional):") || "";
-        let email = prompt("Business Email (Optional):", businessDetails.email || "") || "";
+let website = await showCallGeniusPrompt(
+    "Business Website (Optional):",
+    businessDetails.website || ""
+);
+if (website === null) return;
 
+let followUpDate = await showCallGeniusPrompt(
+    "Follow-up Date (YYYY-MM-DD):"
+);
+if (followUpDate === null) return;
+
+let followUpTime = await showCallGeniusPrompt(
+    "Follow-up Time (HH:MM):"
+);
+if (followUpTime === null) return;
+
+let followUpNote = await showCallGeniusPrompt(
+    "Follow-up Note (Optional):"
+);
+if (followUpNote === null) return;
+
+let email = await showCallGeniusPrompt(
+    "Business Email (Optional):",
+    businessDetails.email || ""
+);
+if (email === null) return;
         // SAVE LEAD
         const { error } = await supabaseClient
             .from("leads")
@@ -7646,6 +7669,62 @@ window.alert = function(message) {
         overlay.remove();
     };
 };
+
+ // CallGenius AI Custom Input Popup
+function showCallGeniusPrompt(message, defaultValue = "") {
+
+    return new Promise(resolve => {
+
+        const overlay = document.createElement("div");
+        overlay.className = "cg-notification-overlay";
+
+        const popup = document.createElement("div");
+        popup.className = "cg-notification-popup";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "🔔 CallGenius AI";
+
+        const label = document.createElement("p");
+        label.textContent = message;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = defaultValue;
+        input.style.width = "100%";
+        input.style.padding = "12px";
+        input.style.boxSizing = "border-box";
+        input.style.marginTop = "12px";
+
+        const cancelButton = document.createElement("button");
+        cancelButton.textContent = "Cancel";
+        cancelButton.style.marginRight = "10px";
+
+        const okButton = document.createElement("button");
+        okButton.textContent = "OK";
+
+        function close(value) {
+            overlay.remove();
+            resolve(value);
+        }
+
+        cancelButton.onclick = () => close(null);
+        okButton.onclick = () => close(input.value);
+
+        popup.append(
+            heading,
+            label,
+            input,
+            cancelButton,
+            okButton
+        );
+
+        overlay.appendChild(popup);
+        document.body.appendChild(overlay);
+
+        input.focus();
+    });
+}
+ 
 </script>
 
 </body>
