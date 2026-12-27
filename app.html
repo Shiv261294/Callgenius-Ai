@@ -6448,12 +6448,14 @@ async function loadDashboardSubscription() {
 
     // Load Subscription
     const { data: sub, error } = await supabaseClient
-        .from("subscriptions")
-        .select("*")
-        .eq("user_id", currentUser.id)
-        .order("expiry_date", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+    .from("subscriptions")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .in("payment_status", ["Success", "Trial", "Admin"])
+    .gt("expiry_date", new Date().toISOString())
+    .order("expiry_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
     if (error) {
         subscriptionHTML = `
