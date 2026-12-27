@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
     private WebView webView;
 
     private static final String APP_URL =
-        "https://shiv261294.github.io/Callgenius-Ai/";
+        "https://shiv261294.github.io/Callgenius-Ai/app.html";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
