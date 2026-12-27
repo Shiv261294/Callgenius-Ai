@@ -2086,6 +2086,10 @@ Loading Campaign History...
             💳 Renew Subscription
         </button>
 
+<button onclick="show('myLeads')">
+    📋 View Saved Leads
+</button>
+     
         <button onclick="show('myPlans')">
             📊 View Plans
         </button>
@@ -4014,7 +4018,8 @@ function show(id, btn, skipLoad) {
 if (
     window.subscriptionActive === false &&
     id !== "myPlans" &&
-    id !== "expiredDashboard"
+    id !== "expiredDashboard" &&
+    id !== "myLeads"
 ) {
     alert("Your Subscription has expired. Please upgrade your plan.");
     id = "myPlans";
@@ -4660,11 +4665,7 @@ async function loadLeads(){
 
 if(!currentUser) return;
 
- if(!window.subscriptionActive){
-    alert("Your subscription has expired. Please upgrade your plan.");
-    show("myPlans");
-    return;
- }
+ 
 
 document.getElementById("lead-message").innerText=
 "Loading Leads...";
@@ -4710,8 +4711,11 @@ document.getElementById("lead-message").innerText=
 leads.length ? "Your saved Leads:" : "No leads added yet.";
 
 update();
-openLeadFromNotification(); 
-checkFollowUpReminders();
+
+if (window.subscriptionActive !== false) {
+    openLeadFromNotification();
+    checkFollowUpReminders();
+}
  
 
 }
@@ -4840,14 +4844,14 @@ html+=`
 <p>📝 Follow-up Note: ${escapeHTML(x.followUpNote || "No Note")}</p>
 
 <p>🔔 Follow-up Status: ${escapeHTML(x.followUpStatus || "Pending")}</p>
-<select onchange="changeFollowUpStatus(${i},this.value)">
+<select ${window.subscriptionActive === false ? "disabled" : ""} onchange="changeFollowUpStatus(${i},this.value)">
 <option value="Pending" ${x.followUpStatus==="Pending"?"selected":""}>Pending</option>
 <option value="Completed" ${x.followUpStatus==="Completed"?"selected":""}>Completed</option>
 </select>
 
 <label>Lead Status</label>
 
-<select class="status-select" data-index="${i}">
+<select class="status-select" data-index="${i}" ${window.subscriptionActive === false ? "disabled" : ""}>
 
 <option ${x.status==="New"?"selected":""}>New</option>
 
@@ -4859,28 +4863,18 @@ html+=`
 
 </select>
 
-<div class="actions">
-
-<button onclick="editLead(${i})"
-style="background:#198754">
-✏️ Edit
-</button>
-
-<button onclick="deleteLead(${i})"
-style="background:#dc3545">
-🗑️ Delete
-</button>
-
-<button onclick="callLead(${i})"
-style="background:#2865d8">
-📞 Call
-</button>
-
-<button onclick="alert('WhatsApp Button Clicked'); whatsappLead(${i})"
-style="background:#25D366;color:white">
-🟢 WhatsApp
-</button>
-</div>
+${window.subscriptionActive === false ? `
+    <p style="color:#e53935;font-weight:bold;">
+        🔒 Read Only – Renew your subscription to use these actions.
+    </p>
+` : `
+    <div class="actions">
+        <button onclick="editLead(${i})">✏️ Edit</button>
+        <button onclick="deleteLead(${i})">🗑️ Delete</button>
+        <button onclick="callLead(${i})">📞 Call</button>
+        <button onclick="whatsappLead(${i})">🟢 WhatsApp</button>
+    </div>
+`}
 
 </div>
 
@@ -5117,7 +5111,13 @@ html || "No Follow-ups Found.";
 // EDIT LEAD
 
 async function editLead(i) {
-
+if (window.subscriptionActive === false) {
+    showCallGeniusNotification(
+        "Access Restricted",
+        "Your subscription has expired. Renew your plan to edit leads."
+    );
+    return;
+}
     let lead = leads[i];
     if (!lead) return;
 
@@ -5176,7 +5176,13 @@ async function editLead(i) {
 // DELETE LEAD
 
 async function deleteLead(i) {
-
+if (window.subscriptionActive === false) {
+    showCallGeniusNotification(
+        "Access Restricted",
+        "Your subscription has expired. Renew your plan to delete leads."
+    );
+    return;
+}
     let lead = leads[i];
     if (!lead) return;
 
@@ -5206,6 +5212,13 @@ async function deleteLead(i) {
 // CHANGE STATUS
 
 async function changeStatus(i,status){
+ if (window.subscriptionActive === false) {
+    showCallGeniusNotification(
+        "Access Restricted",
+        "Your subscription has expired. Renew your plan to change lead status."
+    );
+    return;
+ }
 
 let lead=leads[i];
 
@@ -5240,6 +5253,13 @@ update();
 // CHANGE FOLLOW-UP STATUS
 
 async function changeFollowUpStatus(i,status){
+ if (window.subscriptionActive === false) {
+    showCallGeniusNotification(
+        "Access Restricted",
+        "Your subscription has expired. Renew your plan to change follow-up status."
+    );
+    return;
+ }
 
 let lead=leads[i];
 
@@ -5273,6 +5293,13 @@ alert("Follow-up status updated successfully");
 // CALL LEAD WITH PLAN LIMIT
 
 async function callLead(i) {
+ if (window.subscriptionActive === false) {
+    showCallGeniusNotification(
+        "Access Restricted",
+        "Your subscription has expired. Renew your plan to make calls."
+    );
+    return;
+ }
 
     if (!currentUser) {
         alert("Please login first");
@@ -5327,6 +5354,13 @@ async function callLead(i) {
     }
 }
 async function whatsappLead(i){
+ if (window.subscriptionActive === false) {
+    showCallGeniusNotification(
+        "Access Restricted",
+        "Your subscription has expired. Renew your plan to use WhatsApp."
+    );
+    return;
+ }
 
 if(!currentUser){
     alert("Please login first");
