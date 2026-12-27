@@ -3949,61 +3949,85 @@ btn.onclick=pauseWhatsAppCampaign;
                         }
 async function openApp(){
 
-if(!currentUser) return;
+    if(!currentUser) return;
 
-const {data:sub,error} = await supabaseClient
-.from("subscriptions")
-.select("plan_name,expiry_date,payment_status")
-.eq("user_id",currentUser.id)
-.order("expiry_date",{ascending:false})
-.limit(1)
-.maybeSingle();
+    // CHECK ADMIN ACCOUNT
+    const { data: admin, error: adminError } = await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
 
-if(error){
-alert("Subscription Check Error: "+error.message);
-return;
+    if(adminError){
+        alert("Admin Check Error: " + adminError.message);
+        return;
+    }
+
+    const isAdmin = !!admin;
+
+    // CHECK ACTIVE SUBSCRIPTION
+    const { data: activeSub, error: subError } = await supabaseClient
+        .from("subscriptions")
+        .select("plan_name, expiry_date, payment_status")
+        .eq("user_id", currentUser.id)
+        .in("payment_status", ["Trial", "Success", "Admin"])
+        .gt("expiry_date", new Date().toISOString())
+        .order("expiry_date", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if(subError){
+        alert("Subscription Check Error: " + subError.message);
+        return;
+    }
+
+    // GET LATEST RECORD FOR EXPIRED DETAILS
+    let sub = activeSub;
+
+    if(!sub && !isAdmin){
+
+        const { data: latestSub, error: latestError } = await supabaseClient
+            .from("subscriptions")
+            .select("plan_name, expiry_date, payment_status")
+            .eq("user_id", currentUser.id)
+            .order("expiry_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if(latestError){
+            alert("Subscription Details Error: " + latestError.message);
+            return;
+        }
+
+        sub = latestSub;
+    }
+
+    const active = isAdmin || !!activeSub;
+
+    window.subscriptionActive = !!active;
+
+    document.getElementById("auth-box").style.display = "none";
+    document.getElementById("app").style.display = "block";
+
+    document.getElementById("user-email").innerText =
+        currentUser.email;
+
+    document.getElementById("adminSettingsBtn").style.display =
+        isAdmin ? "inline-block" : "none";
+
+    if(!active){
+
+        loadExpiredSubscriptionDetails(sub);
+
+        show("expiredDashboard");
+
+        return;
+    }
+
+    await loadLeads();
+    await loadDashboardSubscription();
+    await loadDashboardRecentLeads();
 }
-
-// Check Admin Account
-const { data: admin } = await supabaseClient
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-const isAdmin = !!admin;
-
-const active = isAdmin || (
-    sub &&
-    new Date(sub.expiry_date) > new Date() &&
-    ["Trial", "Success", "Admin"].includes(sub.payment_status)
-);
-
-window.subscriptionActive = !!active;
-
-document.getElementById("auth-box").style.display="none";
-document.getElementById("app").style.display="block";
-
-document.getElementById("user-email").innerText =
-currentUser.email;
-
-document.getElementById("adminSettingsBtn").style.display =
-isAdmin ? "inline-block" : "none";
-
-if (!active) {
-
-    loadExpiredSubscriptionDetails(sub);
-
-    show("expiredDashboard");
-
-    return;
-}
-
-await loadLeads();
-await loadDashboardSubscription();
- await loadDashboardRecentLeads();
-}
-
 
 // CHECK LOGIN SESSION
 
