@@ -7515,21 +7515,32 @@ if (!confirm(confirmMessage)) {
 
     console.error("Edge Function Error:", error);
 
-    let errorMessage = error.message;
+    let errorMessage = error.message || "Unknown server error";
 
     try {
-        const response = await error.context.json();
+        if (error.context) {
 
-        console.error("Server Response:", response);
+            const responseText = await error.context.clone().text();
 
-        errorMessage = response.error || errorMessage;
+            console.error("Server Response:", responseText);
+
+            try {
+                const responseData = JSON.parse(responseText);
+                errorMessage =
+                    responseData.error ||
+                    responseData.message ||
+                    responseText;
+            } catch {
+                errorMessage = responseText || errorMessage;
+            }
+        }
 
     } catch (e) {
-        console.error("Could not read server response:", e);
+        console.error("Response Read Error:", e);
     }
 
     throw new Error(errorMessage);
-        }
+}
 
         if (!data?.success) {
             throw new Error(data?.error || "Subscription update failed.");
