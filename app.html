@@ -7230,6 +7230,18 @@ function resetAdminPaymentFilters() {
 
     loadAdminPaymentDashboard();
 }
+function filterAdminSubscriptions() {
+    loadAdminSubscriptions();
+}
+
+function resetAdminSubscriptionFilters() {
+    document.getElementById("subscription-email-search").value = "";
+    document.getElementById("subscription-plan-filter").value = "all";
+    document.getElementById("subscription-status-filter").value = "all";
+
+    loadAdminSubscriptions();
+}
+ 
 function resetPaymentEmailSearch() {
     document.getElementById("payment-email-search").value = "";
 
