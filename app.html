@@ -6387,56 +6387,70 @@ document.addEventListener("DOMContentLoaded", function(){
 
 async function adminSubscriptionAction(userId, action) {
 
-  const durationBox = document.getElementById("duration-" + userId);
-  const days = durationBox ? Number(durationBox.value) : 30;
+    const durationBox = document.getElementById("duration-" + userId);
+    const days = durationBox ? Number(durationBox.value) : 30;
 
-  if (action === "cancel") {
-    if (!confirm("Kya aap is customer ki subscription cancel karna chahte hain?")) {
-      return;
+    if (!["activate", "extend", "cancel"].includes(action)) {
+        alert("Invalid subscription action.");
+        return;
     }
-  } else {
-    if (!confirm(action.toUpperCase() + " subscription for " + days + " days?")) {
-      return;
+
+    if (action === "cancel") {
+
+        if (!confirm("Kya aap is customer ki subscription cancel karna chahte hain?")) {
+            return;
+        }
+
+    } else {
+
+        if (!confirm(action.toUpperCase() + " subscription for " + days + " days?")) {
+            return;
+        }
     }
-  }
 
-  const { data, error } = await supabaseClient.functions.invoke(
-    "admin-manage-subscription",
-    {
-      body: {
-        user_id: userId,
-        action: action,
-        days: days
-      }
+    // Calculate expiry date
+    const expiryDate = new Date();
+
+    expiryDate.setDate(expiryDate.getDate() + days);
+
+    const { data, error } = await supabaseClient.functions.invoke(
+        "admin-manage-subscription",
+        {
+            body: {
+                user_id: userId,
+                action: action,
+                plan_name: "Professional",
+                expiry_date: action === "cancel"
+                    ? null
+                    : expiryDate.toISOString()
+            }
+        }
+    );
+
+    if (error) {
+
+        let errorMessage = error.message;
+
+        try {
+            if (error.context) {
+                const response = await error.context.clone().json();
+                errorMessage = response.error || errorMessage;
+            }
+        } catch (e) {}
+
+        alert("Error: " + errorMessage);
+        return;
     }
-  );
 
-  if (error) {
-    alert("Error: " + error.message);
-    return;
-  }
+    if (!data || !data.success) {
+        alert("Failed: " + (data?.error || "Unknown error"));
+        return;
+    }
 
-  if (!data || !data.success) {
-    alert("Failed: " + (data?.error || "Unknown error"));
-    return;
-  }
+    alert(data.message);
 
-  alert(data.message);
-
-  await loadAdminCustomers();
+    await loadAdminCustomers();
 }
-
-function filterAdminSubscriptions() {
-    loadAdminSubscriptions();
-}
-
-function resetAdminSubscriptionFilters() {
-    document.getElementById("subscription-email-search").value = "";
-    document.getElementById("subscription-plan-filter").value = "all";
-    document.getElementById("subscription-status-filter").value = "all";
-
-    loadAdminSubscriptions();
-} 
 
 async function loadDashboardSubscription() {
 
