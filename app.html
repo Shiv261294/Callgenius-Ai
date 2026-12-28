@@ -5826,10 +5826,31 @@ async function makeScript() {
 
     } catch (error) {
 
-        console.error("AI Assistant Error:", error);
-        alert("AI Assistant Error: " + error.message);
+    console.error("AI Assistant Error:", error);
 
+    let errorDetails = error.message || "Unknown Error";
+
+    // Read actual Supabase Edge Function response
+    if (error.context) {
+        try {
+            const response = error.context.clone
+                ? error.context.clone()
+                : error.context;
+
+            const details = await response.json();
+
+            errorDetails = JSON.stringify(details);
+
+        } catch (readError) {
+            console.error("Error reading response:", readError);
+        }
     }
+
+    console.error("AI Detailed Error:", errorDetails);
+
+    alert("CallGenius AI Error:\n" + errorDetails);
+
+}
 }
 // CSV EXPORT
 
