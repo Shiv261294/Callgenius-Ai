@@ -92,46 +92,79 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
 
-            private boolean handleUrl(String url) {
+private boolean handleUrl(String url) {
 
-                if (url != null && url.startsWith("tel:")) {
-                    try {
-                        Intent intent = new Intent(
-                            Intent.ACTION_DIAL,
-                            Uri.parse(url)
-                        );
+    if (url == null) return false;
 
-                        startActivity(intent);
+    // PHONE CALL HANDLING
+    if (url.startsWith("tel:")) {
+        try {
+            Intent intent = new Intent(
+                Intent.ACTION_DIAL,
+                Uri.parse(url)
+            );
 
-                    } catch (Exception e) {
-                        Toast.makeText(
-                            MainActivity.this,
-                            "Unable to open Phone Dialer",
-                            Toast.LENGTH_SHORT
-                        ).show();
-                    }
+            startActivity(intent);
 
-                    return true;
-                }
+        } catch (Exception e) {
+            Toast.makeText(
+                MainActivity.this,
+                "Unable to open Phone Dialer",
+                Toast.LENGTH_SHORT
+            ).show();
+        }
 
-                return false;
-            }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(
-                WebView view, String url) {
-                return handleUrl(url);
-            }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(
-                WebView view, WebResourceRequest request) {
-                return handleUrl(request.getUrl().toString());
-            }
-        });
-
-        webView.loadUrl(APP_URL);
+        return true;
     }
+
+    // WHATSAPP HANDLING
+    String lowerUrl = url.toLowerCase();
+
+    if (
+        lowerUrl.startsWith("whatsapp:") ||
+        lowerUrl.contains("wa.me/") ||
+        lowerUrl.contains("api.whatsapp.com") ||
+        lowerUrl.contains("whatsapp.com")
+    ) {
+        try {
+            Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(url)
+            );
+
+            startActivity(intent);
+
+        } catch (Exception e) {
+            Toast.makeText(
+                MainActivity.this,
+                "Unable to open WhatsApp",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+@Override
+public boolean shouldOverrideUrlLoading(
+    WebView view, String url) {
+
+    return handleUrl(url);
+}
+
+@Override
+public boolean shouldOverrideUrlLoading(
+    WebView view, WebResourceRequest request) {
+
+    return handleUrl(request.getUrl().toString());
+}
+
+});
+
+webView.loadUrl(APP_URL);
 
     @Override
     public void onBackPressed() {
