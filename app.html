@@ -2364,40 +2364,48 @@ Save Plan Changes
 
 <hr>
 
-<h3>🛠️ Manual Subscription Management</h3>
-
+<h3>🛠️ Manual Subscription Management</h3><div class="card"><label>Customer Email:</label>
 <input
     type="email"
     id="manual-sub-email"
-    placeholder="Customer Email"
+    placeholder="Enter Customer Email"
 >
 
+<br><br>
+
+<label>Subscription Action:</label>
 <select id="manual-sub-action">
     <option value="activate">Activate Subscription</option>
     <option value="extend">Extend Subscription</option>
     <option value="cancel">Cancel Subscription</option>
 </select>
 
+<br><br>
+
+<label>Select Subscription Plan:</label>
 <select id="manual-sub-plan">
-    <option value="Free">Free</option>
+    <option value="Starter">Starter</option>
     <option value="Professional">Professional</option>
-    <option value="Premium">Premium</option>
+    <option value="Business">Business</option>
 </select>
 
-<label>Expiry Date:</label>
+<br><br>
 
+<label>Expiry Date:</label>
 <input
     type="date"
     id="manual-sub-expiry"
 >
+
+<br><br>
 
 <button onclick="submitManualSubscription()">
     ✅ Apply Subscription Change
 </button>
 
 <div id="manual-sub-message"></div>
- 
-<br><br>
+
+</div><br><div class="card"><h3>📋 All Customer Subscriptions</h3>
 
 <button onclick="loadAdminSubscriptions()">
     🔄 Load All Subscriptions
@@ -2408,9 +2416,8 @@ Save Plan Changes
 <div id="admin-subscription-list">
     Subscription data not loaded.
 </div>
-  <hr>
 
-<hr>
+</div><hr>
 
 <h3>⚙️ Plan Feature Management</h3>
 
@@ -3567,6 +3574,8 @@ async function loadAdminUsageReport() {
 
     }
 }
+
+ 
 // DASHBOARD RECENT LEADS
 
 async function loadDashboardRecentLeads() {
