@@ -6630,8 +6630,15 @@ async function loadDashboardSubscription() {
         </div>`;
     }
     else if (!sub) {
-        subscriptionHTML = `
-<div class="subscription-card ${active ? 'subscription-active' : 'subscription-expired'}">
+    subscriptionHTML = `
+    <div class="card">
+        <h3>💳 My Subscription</h3>
+        <p>No Active Subscription</p>
+        <button onclick="show('myPlans')">
+            🚀 View Plans
+        </button>
+    </div>`;
+}
 
     <div class="subscription-header">
         <h3>💳 My Subscription</h3>
@@ -6640,7 +6647,13 @@ async function loadDashboardSubscription() {
         </span>
     </div>
 
-    <h2>${escapeHTML(sub.plan_name)}</h2>
+    <h2>${escapeHTML(
+    ({
+        "Starter": "Basic",
+        "Professional": "Silver",
+        "Business": "Gold"
+    })[sub.plan_name] || sub.plan_name
+)}</h2>
 
     <div class="subscription-details">
 
@@ -6678,7 +6691,13 @@ async function loadDashboardSubscription() {
 
             <h3>📋 My Subscription</h3>
 
-            <h2>${escapeHTML(sub.plan_name)}</h2>
+            <h2>${escapeHTML(
+    ({
+        "Starter": "Basic",
+        "Professional": "Silver",
+        "Business": "Gold"
+    })[sub.plan_name] || sub.plan_name
+)}</h2>
 
             <p><b>Status:</b>
             ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}</p>
