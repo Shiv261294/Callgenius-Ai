@@ -2821,7 +2821,13 @@ html += `
 
 <h2>📋 Your Current Subscription</h2>
 
-<h3>${escapeHTML(sub.plan_name)}</h3>
+<h3>${escapeHTML(
+    ({
+        "Starter": "Basic",
+        "Professional": "Silver",
+        "Business": "Gold"
+    })[sub.plan_name] || sub.plan_name
+)}</h3>
 
 <p><b>Status:</b>
 ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}
