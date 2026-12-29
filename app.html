@@ -3544,11 +3544,20 @@ const campaignUsage = Number(usage.campaigns || 0);
 
     return used + " / " + limit + " (" + percentage + "% Used)";
 }
+// DISPLAY UPDATED PLAN NAME
 
+const displayPlanNames = {
+    starter: "Basic",
+    professional: "Silver",
+    business: "Gold"
+};
+
+const displayPlanName =
+    displayPlanNames[plan.plan_code] || subscription.plan_name;
         box.innerHTML = `
 
             <div class="card">
-                <h3>📦 ${escapeHTML(subscription.plan_name)} Plan</h3>
+                <h3>📦 ${escapeHTML(displayPlanName)} Plan</h3>
 
                 <p>📍 Find Leads:
                 <b>${usageText(features.find_leads_enabled, leadUsage, features.monthly_lead_limit)}</b>
