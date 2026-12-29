@@ -2505,9 +2505,8 @@ Logout
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
- 
-window.onerror = function(message, source, line, column){
-alert("JS ERROR: " + message + " Line: " + line);
+ window.onerror = function(message, source, line, column, error) {
+    console.error("CallGenius AI JavaScript Error:", message, "Line:", line);
 };
 // SUPABASE CONNECTION
 
