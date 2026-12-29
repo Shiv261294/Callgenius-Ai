@@ -3454,7 +3454,8 @@ async function loadMonthlyUsage() {
         if (planError) throw planError;
 
 if (!plan) {
-    box.innerHTML = "Subscription plan details not found.";
+    box.innerHTML = "Plan not found. Subscription Plan Name: " +
+        (subscription.plan_name || "EMPTY");
     return;
 }
 
