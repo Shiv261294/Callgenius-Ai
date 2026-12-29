@@ -3445,17 +3445,39 @@ async function loadMonthlyUsage() {
             return;
         }
 
-        // GET PLAN CODE
-        const { data: plan, error: planError } = await supabaseClient
-            .from("subscription_plans")
-            .select("plan_code")
-            .eq("plan_name", subscription.plan_name)
-            .maybeSingle();
-        if (planError) throw planError;
+        // GET PLAN CODE USING OLD AND NEW PLAN NAMES
+
+const planNameMap = {
+    "starter": "starter",
+    "basic": "starter",
+    "professional": "professional",
+    "silver": "professional",
+    "business": "business",
+    "gold": "business"
+};
+
+const savedPlanName = (subscription.plan_name || "")
+    .trim()
+    .toLowerCase();
+
+const matchedPlanCode = planNameMap[savedPlanName];
+
+if (!matchedPlanCode) {
+    box.innerHTML = "Unknown subscription plan: " + subscription.plan_name;
+    return;
+}
+
+const { data: plan, error: planError } = await supabaseClient
+    .from("subscription_plans")
+    .select("plan_code")
+    .eq("plan_code", matchedPlanCode)
+    .eq("is_active", true)
+    .maybeSingle();
+
+if (planError) throw planError;
 
 if (!plan) {
-    box.innerHTML = "Plan not found. Subscription Plan Name: " +
-        (subscription.plan_name || "EMPTY");
+    box.innerHTML = "Subscription plan not found.";
     return;
 }
 
