@@ -3450,18 +3450,26 @@ async function loadMonthlyUsage() {
             .from("subscription_plans")
             .select("plan_code")
             .eq("plan_name", subscription.plan_name)
-            .single();
-
+            .maybeSingle();
         if (planError) throw planError;
+
+if (!plan) {
+    box.innerHTML = "Subscription plan details not found.";
+    return;
+}
 
         // GET PLAN FEATURES
         const { data: features, error: featureError } = await supabaseClient
             .from("plan_features")
             .select("*")
             .eq("plan_code", plan.plan_code)
-            .single();
-
+            .maybeSingle();
         if (featureError) throw featureError;
+
+if (!features) {
+    box.innerHTML = "Plan features not found.";
+    return;
+}
 
         // CURRENT MONTH START
         const now = new Date();
