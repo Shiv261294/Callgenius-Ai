@@ -1,75 +1,277 @@
 <!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CallGenius AI – Find Leads. Make Calls. Grow Business.</title>
-<meta name="description" content="CallGenius AI helps businesses discover leads, manage customers, make calls and grow with AI-powered sales assistance."><style>
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:Arial,sans-serif;background:#f5f8ff;color:#17233c;line-height:1.6}
-a{text-decoration:none}
-header{background:#101d36;color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
-.logo{font-size:23px;font-weight:bold;color:white}
-nav{display:flex;gap:22px;flex-wrap:wrap}
-nav a{color:#e2e8f0;font-size:14px}
-nav a:hover{color:#60a5fa}
-.hero{background:linear-gradient(135deg,#101d36,#174b91);color:white;text-align:center;padding:95px 20px}
-.hero h1{font-size:45px;line-height:1.2;margin-bottom:20px}
-.hero p{max-width:680px;margin:auto;color:#dbeafe;font-size:18px}
-.buttons{margin-top:30px;display:flex;justify-content:center;gap:15px;flex-wrap:wrap}
-.btn{display:inline-block;padding:13px 25px;border-radius:8px;font-weight:bold}
-.btn-primary{background:#fff;color:#174b91}
-.btn-secondary{border:1px solid white;color:white}
-.btn:hover{opacity:.88}
-section{padding:65px 7%}
-.section-title{text-align:center;font-size:30px;margin-bottom:12px;color:#142c52}
-.section-sub{text-align:center;color:#64748b;max-width:650px;margin:0 auto 35px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.card{background:white;padding:25px;border-radius:14px;box-shadow:0 5px 20px rgba(15,35,70,.07)}
-.card h3{color:#174b91;margin-bottom:10px}
-.icon{font-size:30px;margin-bottom:12px}
-.steps{background:#eaf1ff}
-.pricing-card{border:1px solid #dce5f5;text-align:center}
-.price{font-size:31px;font-weight:bold;color:#174b91;margin:15px 0}
-.pricing-card ul{list-style:none;margin:18px 0}
-.pricing-card li{padding:7px;border-bottom:1px solid #edf0f5}
-.popular{border:2px solid #2563eb}
-.badge{display:inline-block;background:#dbeafe;color:#174b91;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold}
-.pricing-card .btn{background:#174b91;color:white}
-.cta{background:#101d36;color:white;text-align:center}
-.cta h2{font-size:32px;margin-bottom:12px}
-.cta p{color:#dbeafe}
-footer{background:#0b1529;color:white;text-align:center;padding:25px 15px}
-footer a{color:#bfdbfe;margin:7px;display:inline-block}
-@media(max-width:600px){
-header{justify-content:center}
-nav{justify-content:center}
-.hero{padding:70px 18px}
-.hero h1{font-size:34px}
-section{padding:48px 18px}
-.section-title{font-size:26px}
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CallGenius AI – Find Leads. Make Calls. Grow Business.</title><meta name="description" content="CallGenius AI helps businesses discover leads, manage customers, make calls and grow with AI-powered sales assistance."><style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
-</style></head><body><header>
-<div class="logo">🚀 CallGenius AI</div>
-<nav>
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f8ff;
+    color: #17233c;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+header {
+    background: #101d36;
+    color: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: white;
+}
+
+nav {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #60a5fa;
+}
+
+.hero {
+    background: linear-gradient(135deg,#101d36,#174b91);
+    color: white;
+    text-align: center;
+    padding: 95px 20px;
+}
+
+.hero h1 {
+    font-size: 45px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    max-width: 680px;
+    margin: auto;
+    color: #dbeafe;
+    font-size: 18px;
+}
+
+.buttons {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    padding: 13px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background: #fff;
+    color: #174b91;
+}
+
+.btn-secondary {
+    border: 1px solid white;
+    color: white;
+}
+
+.btn:hover {
+    opacity: .88;
+}
+
+section {
+    padding: 65px 7%;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 12px;
+    color: #142c52;
+}
+
+.section-sub {
+    text-align: center;
+    color: #64748b;
+    max-width: 650px;
+    margin: 0 auto 35px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(15,35,70,.07);
+}
+
+.card h3 {
+    color: #174b91;
+    margin-bottom: 10px;
+}
+
+.icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.steps {
+    background: #eaf1ff;
+}
+
+.pricing-card {
+    border: 1px solid #dce5f5;
+    text-align: center;
+}
+
+.price {
+    font-size: 31px;
+    font-weight: bold;
+    color: #174b91;
+    margin: 15px 0;
+}
+
+.price small {
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.pricing-card ul {
+    list-style: none;
+    margin: 18px 0;
+}
+
+.pricing-card li {
+    padding: 7px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.popular {
+    border: 2px solid #2563eb;
+}
+
+.badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #174b91;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pricing-card .btn {
+    background: #174b91;
+    color: white;
+}
+
+.cta {
+    background: #101d36;
+    color: white;
+    text-align: center;
+}
+
+.cta h2 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.cta p {
+    color: #dbeafe;
+}
+
+footer {
+    background: #0b1529;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+footer a {
+    color: #bfdbfe;
+    margin: 7px;
+    display: inline-block;
+}
+
+.pricing-error {
+    color: #b91c1c;
+    text-align: center;
+    padding: 20px;
+    background: #fee2e2;
+    border-radius: 10px;
+}
+
+@media(max-width:600px) {
+
+    header {
+        justify-content: center;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .hero {
+        padding: 70px 18px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    section {
+        padding: 48px 18px;
+    }
+
+    .section-title {
+        font-size: 26px;
+    }
+}
+</style></head><body><header><div class="logo">🚀 CallGenius AI</div><nav>
 <a href="#home">Home</a>
 <a href="#features">Features</a>
 <a href="#how">How It Works</a>
 <a href="#pricing">Pricing</a>
 <a href="contact.html">Contact</a>
-</nav>
-</header><div class="hero" id="home">
-<h1>Find Leads. Make Calls.<br>Grow Business.</h1>
-<p>
+</nav></header><div class="hero" id="home"><h1>Find Leads. Make Calls.<br>Grow Business.</h1><p>
 Discover potential customers, organize your leads,
 manage follow-ups and improve your sales workflow
 with CallGenius AI.
-</p><div class="buttons">
-<a class="btn btn-primary" href="app.html">Get Started</a>
+</p><div class="buttons"><a class="btn btn-primary" href="app.html">Get Started</a>
+
 <a class="btn btn-secondary" href="app.html">Login to App</a>
-</div>
-</div><section id="features">
-<h2 class="section-title">Powerful Business Features</h2>
-<p class="section-sub">
+
+</div></div><section id="features"><h2 class="section-title">Powerful Business Features</h2><p class="section-sub">
 Everything you need to organize your sales activities
 and manage customer relationships.
 </p><div class="grid"><div class="card">
@@ -97,9 +299,7 @@ and manage customer relationships.
 <h3>Sales Dashboard</h3>
 <p>Track leads, calls, follow-ups and important business activities.</p>
 </div></div>
-</section><section class="steps" id="how">
-<h2 class="section-title">How CallGenius AI Works</h2>
-<p class="section-sub">Get started with a simple workflow.</p><div class="grid"><div class="card">
+</section><section class="steps" id="how"><h2 class="section-title">How CallGenius AI Works</h2><p class="section-sub">Get started with a simple workflow.</p><div class="grid"><div class="card">
 <h3>01. Create Account</h3>
 <p>Register and access your CallGenius AI dashboard.</p>
 </div><div class="card">
@@ -112,42 +312,213 @@ and manage customer relationships.
 <h3>04. Grow Your Business</h3>
 <p>Use your dashboard and AI assistance to support your sales process.</p>
 </div></div>
-</section><section id="pricing">
-<h2 class="section-title">Choose Your Plan</h2>
-<p class="section-sub">
+</section><section id="pricing"><h2 class="section-title">Choose Your Plan</h2><p class="section-sub">
 Select a subscription plan that matches your business requirements.
-</p><div class="grid"><div class="card pricing-card">
-<div class="grid" id="dynamic-pricing-plans">
+</p><div class="grid" id="dynamic-pricing-plans"><div class="card pricing-card">
+Loading Plans...
+</div></div><p style="text-align:center;color:#64748b;font-size:13px;margin-top:20px">
+*Subject to applicable plan features and fair-use limits.
+Plan features and availability may change.
+</p></section><div class="cta"><section><h2>Ready to Grow Your Business?</h2><p>Start organizing your leads and improving your sales workflow with CallGenius AI.</p><div class="buttons"><a class="btn btn-primary" href="app.html">Get Started Now</a>
 
-    <div class="card pricing-card">
-        Loading Plans...
-    </div>
-
-</div>
-  <p style="text-align:center;color:#64748b;font-size:13px;margin-top:20px">
-*Subject to applicable plan features and fair-use limits. Plan features and availability may change.
-</p>
-</section><div class="cta">
-<section>
-<h2>Ready to Grow Your Business?</h2>
-<p>Start organizing your leads and improving your sales workflow with CallGenius AI.</p><div class="buttons">
-<a class="btn btn-primary" href="app.html">Get Started Now</a>
 <a class="btn btn-secondary" href="contact.html">Contact Support</a>
-</div>
-</section>
-</div><footer>
-<h3>CallGenius AI Technologies & Solutions</h3>
-<p>Find Leads. Make Calls. Grow Business.</p><div style="margin-top:12px">
-<a href="privacy.html">Privacy Policy</a>
+
+</div></section></div><footer><h3>CallGenius AI Technologies & Solutions</h3><p>Find Leads. Make Calls. Grow Business.</p><div style="margin-top:12px"><a href="privacy.html">Privacy Policy</a>
 <a href="terms.html">Terms & Conditions</a>
 <a href="refund.html">Refund Policy</a>
 <a href="contact.html">Contact / Support</a>
+
 </div><p style="font-size:13px;color:#94a3b8;margin-top:12px">
 © 2026 CallGenius AI. All Rights Reserved.
-</p>
-</footer>
+</p></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
-<!-- DYNAMIC PRICING SCRIPT YAHAN PASTE KAREIN -->
+const LANDING_SUPABASE_URL =
+"https://rsqjxuhridxxhwctzhny.supabase.co";
 
-</body>
+const LANDING_SUPABASE_KEY =
+"sb_publishable_Up123M-b-Xkxgxyn-mUHaw_70ykMruB";
+
+const landingSupabase = window.supabase.createClient(
+    LANDING_SUPABASE_URL,
+    LANDING_SUPABASE_KEY
+);
+
+function landingEscape(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+
+    });
+}
+
+function formatLandingLimit(value, label) {
+
+    const limit = Number(value);
+
+    if (limit === -1) {
+        return "Unlimited " + label;
+    }
+
+    if (!Number.isFinite(limit)) {
+        return null;
+    }
+
+    return "Up to " + limit.toLocaleString("en-IN") + " " + label;
+}
+
+async function loadLandingPlans() {
+
+    const box = document.getElementById("dynamic-pricing-plans");
+
+    box.innerHTML = "Loading Plans...";
+
+    try {
+
+        const { data, error } = await landingSupabase.rpc(
+            "get_public_subscription_plans"
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+
+            box.innerHTML =
+            '<div class="card pricing-card">No active plans available.</div>';
+
+            return;
+        }
+
+        let html = "";
+
+        data.forEach(plan => {
+
+            const price = Number(plan.price);
+
+            const priceText = Number.isFinite(price)
+                ? "₹" + price.toLocaleString("en-IN")
+                : "Contact Us";
+
+            const period = landingEscape(
+                plan.billing_period || "Monthly"
+            );
+
+            const features = [];
+
+            if (plan.find_leads_enabled) {
+
+                const leadFeature = formatLandingLimit(
+                    plan.monthly_lead_limit,
+                    "Leads"
+                );
+
+                if (leadFeature) {
+                    features.push(leadFeature);
+                }
+            }
+
+            if (plan.ai_assistant_enabled) {
+
+                const level = String(plan.ai_level || "basic");
+
+                const aiLabel = level.toLowerCase() === "advanced"
+                    ? "Advanced AI Assistant"
+                    : "Basic AI Assistant";
+
+                features.push(aiLabel);
+            }
+
+            if (plan.smart_calling_enabled) {
+
+                const callFeature = formatLandingLimit(
+                    plan.monthly_call_limit,
+                    "Calls"
+                );
+
+                features.push(
+                    callFeature
+                    ? "Smart Calling - " + callFeature
+                    : "Smart Calling"
+                );
+            }
+
+            if (plan.whatsapp_history_enabled) {
+                features.push("WhatsApp History");
+            }
+
+            if (plan.whatsapp_campaign_enabled) {
+
+                const campaignFeature = formatLandingLimit(
+                    plan.monthly_campaign_limit,
+                    "Campaigns"
+                );
+
+                features.push(
+                    campaignFeature
+                    ? "WhatsApp " + campaignFeature
+                    : "WhatsApp Campaigns"
+                );
+            }
+
+            const popular =
+                String(plan.plan_code).toLowerCase() === "professional";
+
+            html += `
+
+            <div class="card pricing-card ${popular ? "popular" : ""}">
+
+                ${popular ? '<span class="badge">POPULAR PLAN</span>' : ""}
+
+                <h3>${landingEscape(plan.plan_name)}</h3>
+
+                <div class="price">
+                    ${priceText}
+                    <small>/ ${period}</small>
+                </div>
+
+                <ul>
+                    ${features.map(feature =>
+                        `<li>${landingEscape(feature)}</li>`
+                    ).join("")}
+                </ul>
+
+                <a class="btn" href="app.html">View Plans</a>
+
+            </div>
+
+            `;
+
+        });
+
+        box.innerHTML = html;
+
+    } catch (error) {
+
+        console.error("CallGenius Pricing Error:", error);
+
+        box.innerHTML = `
+            <div class="pricing-error">
+                <strong>Unable to Load Plans</strong>
+                <p>${landingEscape(error.message || "Unknown error")}</p>
+                <p>Please refresh the page or try again later.</p>
+            </div>
+        `;
+
+    }
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadLandingPlans
+);
+
+</script></body>
 </html>
