@@ -4,8 +4,9 @@
 
     <application
         android:icon="@mipmap/ic_launcher"
-android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:label="CallGenius AI"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
@@ -20,4 +21,5 @@ android:roundIcon="@mipmap/ic_launcher"
 
         </activity>
     </application>
+
 </manifest>
