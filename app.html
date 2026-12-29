@@ -2755,17 +2755,40 @@ const box = document.getElementById("user-plans");
 box.innerHTML = "Loading Subscription...";
 
 // Current Customer Subscription
-const {data:sub,error:subError} = await supabaseClient
+// First priority: Find a genuinely active subscription
+
+let {data:sub,error:subError} = await supabaseClient
 .from("subscriptions")
 .select("*")
 .eq("user_id",currentUser.id)
+.in("payment_status",["Trial","Success","Admin"])
+.gt("expiry_date",new Date().toISOString())
 .order("expiry_date",{ascending:false})
 .limit(1)
 .maybeSingle();
 
 if(subError){
-box.innerHTML = "Error: "+subError.message;
-return;
+    box.innerHTML = "Error: "+subError.message;
+    return;
+}
+
+// If no active subscription exists, fetch latest record for history/status
+if(!sub){
+
+    const result = await supabaseClient
+    .from("subscriptions")
+    .select("*")
+    .eq("user_id",currentUser.id)
+    .order("id",{ascending:false})
+    .limit(1)
+    .maybeSingle();
+
+    if(result.error){
+        box.innerHTML = "Error: "+result.error.message;
+        return;
+    }
+
+    sub = result.data;
 }
 
 let html = "";
