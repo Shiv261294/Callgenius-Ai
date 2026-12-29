@@ -5208,34 +5208,77 @@ html || "No Follow-ups Found.";
 
 // EDIT LEAD
 
+// EDIT LEAD WITH FOLLOW-UP DATE AND TIME
+
 async function editLead(i) {
-if (window.subscriptionActive === false) {
-    showCallGeniusNotification(
-        "Access Restricted",
-        "Your subscription has expired. Renew your plan to edit leads."
-    );
-    return;
-}
+
+    if (window.subscriptionActive === false) {
+        showCallGeniusNotification(
+            "Access Restricted",
+            "Your subscription has expired. Renew your plan to edit leads."
+        );
+        return;
+    }
+
     let lead = leads[i];
     if (!lead) return;
 
-    let name = await showCallGeniusPrompt("Business Name:", lead.name);
+    let name = await showCallGeniusPrompt(
+        "Business Name:",
+        lead.name
+    );
     if (name === null) return;
 
-    let category = await showCallGeniusPrompt("Category:", lead.category);
+    let category = await showCallGeniusPrompt(
+        "Category:",
+        lead.category
+    );
     if (category === null) return;
 
-    let city = await showCallGeniusPrompt("City:", lead.city);
+    let city = await showCallGeniusPrompt(
+        "City:",
+        lead.city
+    );
     if (city === null) return;
 
-    let phone = await showCallGeniusPrompt("Phone Number:", lead.phone || "");
+    let phone = await showCallGeniusPrompt(
+        "Phone Number:",
+        lead.phone || ""
+    );
     if (phone === null) return;
 
-    let website = await showCallGeniusPrompt("Website:", lead.website || "");
+    let website = await showCallGeniusPrompt(
+        "Website:",
+        lead.website || ""
+    );
     if (website === null) return;
 
-    let email = await showCallGeniusPrompt("Email:", lead.email || "");
+    let email = await showCallGeniusPrompt(
+        "Email:",
+        lead.email || ""
+    );
     if (email === null) return;
+
+    // FOLLOW-UP DATE
+    let followUpDate = await showCallGeniusPrompt(
+        "Follow-up Date (YYYY-MM-DD):",
+        lead.followUpDate || ""
+    );
+    if (followUpDate === null) return;
+
+    // FOLLOW-UP TIME
+    let followUpTime = await showCallGeniusPrompt(
+        "Follow-up Time (HH:MM):",
+        lead.followUpTime || ""
+    );
+    if (followUpTime === null) return;
+
+    // FOLLOW-UP NOTE
+    let followUpNote = await showCallGeniusPrompt(
+        "Follow-up Note:",
+        lead.followUpNote || ""
+    );
+    if (followUpNote === null) return;
 
     name = name.trim();
     category = category.trim();
@@ -5244,31 +5287,71 @@ if (window.subscriptionActive === false) {
     website = website.trim();
     email = email.trim();
 
+    followUpDate = followUpDate.trim();
+    followUpTime = followUpTime.trim();
+    followUpNote = followUpNote.trim();
+
     if (!name || !category || !city) {
-        alert("Name, Category and City are required");
+        alert("Name, Category and City are required.");
         return;
     }
 
-    const { error } = await supabaseClient
-        .from("leads")
-        .update({
-            business_name: name,
-            category: category,
-            city: city,
-            phone: phone,
-            website: website,
-            email: email
-        })
-        .eq("id", lead.id)
-        .eq("user_id", currentUser.id);
-
-    if (error) {
-        alert(error.message);
+    // DATE VALIDATION
+    if (
+        followUpDate &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(followUpDate)
+    ) {
+        alert("Enter Date in YYYY-MM-DD format.");
         return;
     }
 
-    alert("Lead updated successfully");
-    await loadLeads();
+    // TIME VALIDATION
+    if (
+        followUpTime &&
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(followUpTime)
+    ) {
+        alert("Enter Time in HH:MM format.");
+        return;
+    }
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("leads")
+            .update({
+
+                business_name: name,
+                category: category,
+                city: city,
+                phone: phone,
+                website: website,
+                email: email,
+
+                follow_up_date: followUpDate || null,
+                follow_up_time: followUpTime || null,
+                follow_up_note: followUpNote || null
+
+            })
+            .eq("id", lead.id)
+            .eq("user_id", currentUser.id);
+
+        if (error) {
+            console.error("Edit Lead Error:", error);
+            alert("Unable to update lead. Please try again.");
+            return;
+        }
+
+        alert("Lead and Follow-up updated successfully!");
+
+        await loadLeads();
+
+    } catch (error) {
+
+        console.error("Edit Lead Error:", error);
+
+        alert("Something went wrong while updating the lead.");
+
+    }
 }
 
 // DELETE LEAD
