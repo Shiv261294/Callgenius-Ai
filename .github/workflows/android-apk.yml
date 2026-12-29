@@ -1,4 +1,4 @@
-name: Build CallGenius AI Signed Release APK
+name: Build CallGenius AI Signed Release APK and AAB
 
 on:
   workflow_dispatch:
@@ -54,19 +54,22 @@ jobs:
           }
           EOF
 
-      - name: Build Signed Release APK
+      - name: Build Signed APK and AAB
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle assembleRelease
+        run: |
+          gradle assembleRelease bundleRelease
 
-      - name: Upload Signed APK
+      - name: Upload Signed APK and AAB
         uses: actions/upload-artifact@v4
         with:
           name: CallGenius-AI-Signed-Release
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
       - name: Remove Keystore
