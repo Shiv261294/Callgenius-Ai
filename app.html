@@ -6630,6 +6630,7 @@ async function loadDashboardSubscription() {
         </div>`;
     }
     else if (!sub) {
+
     subscriptionHTML = `
     <div class="card">
         <h3>💳 My Subscription</h3>
@@ -6638,81 +6639,47 @@ async function loadDashboardSubscription() {
             🚀 View Plans
         </button>
     </div>`;
+
 }
+else {
 
-    <div class="subscription-header">
-        <h3>💳 My Subscription</h3>
-        <span class="subscription-badge">
-            ${active ? "● ACTIVE" : "● EXPIRED"}
-        </span>
-    </div>
+    const expiry = new Date(sub.expiry_date);
 
-    <h2>${escapeHTML(
-    ({
+    const active = expiry > new Date() &&
+        ["Trial", "Success", "Admin"].includes(sub.payment_status);
+
+    const days = active
+        ? Math.ceil((expiry - new Date()) / 86400000)
+        : 0;
+
+    const displayPlanName = ({
         "Starter": "Basic",
         "Professional": "Silver",
         "Business": "Gold"
-    })[sub.plan_name] || sub.plan_name
-)}</h2>
+    })[sub.plan_name] || sub.plan_name;
 
-    <div class="subscription-details">
+    subscriptionHTML = `
+    <div class="card" style="border:2px solid #28a745;padding:15px;margin:15px 0">
 
-        <div>
-            <small>Expiry Date</small>
-            <strong>${expiry.toLocaleDateString("en-IN")}</strong>
-        </div>
+        <h3>📋 My Subscription</h3>
 
-        <div>
-            <small>Remaining Days</small>
-            <strong>${days} Days</strong>
-        </div>
+        <h2>${escapeHTML(displayPlanName)}</h2>
 
-    </div>
+        <p><b>Status:</b>
+        ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}</p>
 
-    <button onclick="show('myPlans')">
-        🚀 View / Upgrade Plan
-    </button>
+        <p><b>Expiry Date:</b>
+        ${expiry.toLocaleDateString("en-IN")}</p>
 
-</div>`;
-    }
-    else {
+        <p><b>Remaining Days:</b> ${days}</p>
 
-        const expiry = new Date(sub.expiry_date);
+        <button onclick="show('myPlans')">
+            View / Upgrade Plan →
+        </button>
 
-        const active = expiry > new Date() &&
-            ["Trial", "Success", "Admin"].includes(sub.payment_status);
-
-        const days = active
-            ? Math.ceil((expiry - new Date()) / 86400000)
-            : 0;
-
-        subscriptionHTML = `
-        <div class="card" style="border:2px solid #28a745;padding:15px;margin:15px 0">
-
-            <h3>📋 My Subscription</h3>
-
-            <h2>${escapeHTML(
-    ({
-        "Starter": "Basic",
-        "Professional": "Silver",
-        "Business": "Gold"
-    })[sub.plan_name] || sub.plan_name
-)}</h2>
-
-            <p><b>Status:</b>
-            ${active ? "🟢 Active" : "🔴 Expired / Cancelled"}</p>
-
-            <p><b>Expiry Date:</b>
-            ${expiry.toLocaleDateString("en-IN")}</p>
-
-            <p><b>Remaining Days:</b> ${days}</p>
-
-            <button onclick="show('myPlans')">
-                View / Upgrade Plan →
-            </button>
-
-        </div>`;
-    }
+    </div>`;
+}
+    
 
     // Load In-App Notifications
 const { data: notifications, error: notificationError } =
