@@ -4997,47 +4997,54 @@ behavior:"smooth"
 history.replaceState({},document.title,window.location.pathname);
 
  }
-async function enableNotifications(){
+async function enableNotifications() {
 
-if(!("Notification" in window)){
-alert("Notifications not supported");
-return;
-}
+    if (!window.isSecureContext) {
+        alert("Notifications require a secure HTTPS connection.");
+        return;
+    }
 
-if(!("serviceWorker" in navigator)){
-alert("Service Worker not supported");
-return;
-}
+    if (!("Notification" in window)) {
+        alert("Notifications not supported.");
+        return;
+    }
 
-let permission = await Notification.requestPermission();
+    if (!("serviceWorker" in navigator)) {
+        alert("Service Worker not supported.");
+        return;
+    }
 
-if(permission !== "granted"){
-alert("Please allow notifications");
-return;
-}
+    try {
 
-try{
+        let permission = await Notification.requestPermission();
 
-let registration = await navigator.serviceWorker.register("./sw.js");
+        if (permission !== "granted") {
+            alert("Please allow notifications.");
+            return;
+        }
 
-await navigator.serviceWorker.ready;
+        let registration = await navigator.serviceWorker.register("./sw.js");
 
-await registration.showNotification(
-"CallGenius AI",
-{
-body:"Service Worker Notification is working!",
-tag:"test-notification"
-}
-);
+        await navigator.serviceWorker.ready;
 
-alert("Notifications Enabled Successfully!");
+        await registration.showNotification(
+            "CallGenius AI",
+            {
+                body: "Service Worker Notification is working!",
+                tag: "test-notification",
+                icon: "./icon.png"
+            }
+        );
 
-}catch(error){
+        alert("Notifications Enabled Successfully!");
 
-alert("Notification Error: "+error.message);
+    } catch (error) {
 
-}
+        console.error("CallGenius Notification Error:", error);
 
+        alert("Notification Error: " + error.message);
+
+    }
 }
 
 async function checkFollowUpReminders(){
