@@ -4275,7 +4275,8 @@ if (
     window.subscriptionActive === false &&
     id !== "myPlans" &&
     id !== "expiredDashboard" &&
-    id !== "myLeads"
+    id !== "myLeads" &&
+    id !== "settings"
 ) {
     alert("Your Subscription has expired. Please upgrade your plan.");
     id = "myPlans";
@@ -4294,7 +4295,6 @@ if (!target) {
 }
 
 target.classList.add("active");
- 
 
 document.querySelectorAll(".menu button").forEach(x => {
     x.classList.remove("active");
