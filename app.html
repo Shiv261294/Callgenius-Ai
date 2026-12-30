@@ -2641,57 +2641,76 @@ document.addEventListener("DOMContentLoaded", function () {
     
 // ADMIN SETTINGS
 
-async function loadAdminSettings(){
+async function loadAdminSettings() {
 
-const {data:userData} =
-await supabaseClient.auth.getUser();
+    // Hide Admin controls first
+    const adminCard = document.getElementById("admin-settings");
+    const adminButton = document.getElementById("adminSettingsBtn");
 
-if(!userData.user) return;
+    if (adminCard) {
+        adminCard.style.display = "none";
+    }
 
-const {data:admin,error:adminError} =
-await supabaseClient
-.from("admin_users")
-.select("user_id")
-.eq("user_id",userData.user.id)
-.maybeSingle();
+    if (adminButton) {
+        adminButton.style.display = "none";
+    }
 
-if(adminError){
-alert("Admin Query Error: "+adminError.message);
-return;
+    // Get logged-in user
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+        return;
+    }
+
+    // Verify Admin
+    const { data: admin, error: adminError } =
+        await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", userData.user.id)
+            .maybeSingle();
+
+    if (adminError) {
+        console.error("Admin Query Error:", adminError.message);
+        return;
+    }
+
+    // Customer cannot access Admin Settings
+    if (!admin) {
+        return;
+    }
+
+    // Show Admin controls only after verification
+    if (adminCard) {
+        adminCard.style.display = "block";
+    }
+
+    if (adminButton) {
+        adminButton.style.display = "inline-block";
+    }
+
+    // Load App Settings
+    const { data: settings, error } =
+        await supabaseClient
+            .from("app_settings")
+            .select("*")
+            .eq("id", 1)
+            .single();
+
+    if (error) {
+        alert("Settings Load Error: " + error.message);
+        return;
+    }
+
+    document.getElementById("trial-enabled").value =
+        String(settings.free_trial_enabled);
+
+    document.getElementById("trial-days").value =
+        String(settings.trial_days);
+
+    await loadPlans();
 }
-
-if(!admin){
-alert("Admin Record Not Found");
-return;
-}
-
-
-
-document.getElementById("admin-settings").style.display="block";
-document.getElementById("adminSettingsBtn").style.display="inline-block";
- 
-const {data:settings,error} =
-await supabaseClient
-.from("app_settings")
-.select("*")
-.eq("id",1)
-.single();
-
-if(error){
-alert("Settings Load Error: "+error.message);
-return;
-}
-
-document.getElementById("trial-enabled").value =
-String(settings.free_trial_enabled);
-
-document.getElementById("trial-days").value =
-String(settings.trial_days);
-await loadPlans();
- 
-
-}
-
 
 // SAVE ADMIN SETTINGS
 
