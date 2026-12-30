@@ -2180,6 +2180,38 @@ Loading History...
   <h3>⚙️ Settings</h3>
   <p>CallGenius AI Version 3.0</p>
   <p id="user-email"></p></div>
+<!-- CUSTOMER ACCOUNT DELETION -->
+<div class="card" id="customer-account-deletion"
+     style="display:none;">
+
+    <h3>🗑️ Account Management</h3>
+
+    <p>
+        You can request deletion of your CallGenius AI
+        account and associated personal data.
+    </p>
+
+    <p>
+        Please review the account deletion policy before
+        submitting your request.
+    </p>
+
+    <button
+        onclick="window.location.href='delete-account.html'"
+        style="
+            background:#dc3545;
+            color:white;
+            padding:12px 20px;
+            border:0;
+            border-radius:7px;
+            font-weight:bold;
+            cursor:pointer;
+        ">
+        🗑️ Delete My Account
+    </button>
+
+</div>
+    
  <div class="card" id="admin-settings" style="display:none;">
   <h3>👑 Admin Settings</h3><label>Free Trial</label>
 
@@ -4120,6 +4152,14 @@ async function openApp(){
     }
 
     const isAdmin = !!admin;
+    const deletionCard = document.getElementById(
+    "customer-account-deletion"
+);
+
+if (deletionCard) {
+    deletionCard.style.display =
+        isAdmin ? "none" : "block";
+}
 
     // CHECK ACTIVE SUBSCRIPTION
     const { data: activeSub, error: subError } = await supabaseClient
