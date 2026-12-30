@@ -314,4 +314,184 @@ public class MainActivity extends Activity {
                     return true;
                 }
 
-               
+                new AlertDialog.Builder(MainActivity.this)
+
+                    .setTitle("CallGenius AI")
+
+                    .setMessage(message)
+
+                    .setPositiveButton(
+                        "OK",
+                        (dialog, which) -> result.confirm()
+                    )
+
+                    .setOnCancelListener(
+                        dialog -> result.cancel()
+                    )
+
+                    .show();
+
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(
+                WebView view,
+                String url,
+                String message,
+                JsResult result
+            ) {
+
+                if (!isTrustedUrl(Uri.parse(url))) {
+
+                    result.cancel();
+
+                    return true;
+                }
+
+                new AlertDialog.Builder(MainActivity.this)
+
+                    .setTitle("CallGenius AI")
+
+                    .setMessage(message)
+
+                    .setPositiveButton(
+                        "Yes",
+                        (dialog, which) -> result.confirm()
+                    )
+
+                    .setNegativeButton(
+                        "No",
+                        (dialog, which) -> result.cancel()
+                    )
+
+                    .setOnCancelListener(
+                        dialog -> result.cancel()
+                    )
+
+                    .show();
+
+                return true;
+            }
+
+            @Override
+            public boolean onJsPrompt(
+                WebView view,
+                String url,
+                String message,
+                String defaultValue,
+                JsPromptResult result
+            ) {
+
+                if (!isTrustedUrl(Uri.parse(url))) {
+
+                    result.cancel();
+
+                    return true;
+                }
+
+                EditText input = new EditText(MainActivity.this);
+
+                input.setText(defaultValue);
+
+                new AlertDialog.Builder(MainActivity.this)
+
+                    .setTitle("CallGenius AI")
+
+                    .setMessage(message)
+
+                    .setView(input)
+
+                    .setPositiveButton(
+                        "OK",
+                        (dialog, which) ->
+                            result.confirm(
+                                input.getText().toString()
+                            )
+                    )
+
+                    .setNegativeButton(
+                        "Cancel",
+                        (dialog, which) -> result.cancel()
+                    )
+
+                    .setOnCancelListener(
+                        dialog -> result.cancel()
+                    )
+
+                    .show();
+
+                return true;
+            }
+        });
+
+        // ======================================
+        // WEBVIEW CLIENT
+        // ======================================
+
+        webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view,
+                WebResourceRequest request
+            ) {
+
+                return handleUrl(
+                    request.getUrl().toString()
+                );
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view,
+                String url
+            ) {
+
+                return handleUrl(url);
+            }
+        });
+
+        // ======================================
+        // LOAD CALLGENIUS AI
+        // ======================================
+
+        webView.loadUrl(APP_URL);
+    }
+
+    // ==========================================
+    // BACK BUTTON
+    // ==========================================
+
+    @Override
+    public void onBackPressed() {
+
+        if (webView != null && webView.canGoBack()) {
+
+            webView.goBack();
+
+        } else {
+
+            super.onBackPressed();
+        }
+    }
+
+    // ==========================================
+    // DESTROY WEBVIEW
+    // ==========================================
+
+    @Override
+    protected void onDestroy() {
+
+        if (webView != null) {
+
+            webView.stopLoading();
+
+            webView.destroy();
+
+            webView = null;
+        }
+
+        super.onDestroy();
+    }
+}
