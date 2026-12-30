@@ -5937,47 +5937,76 @@ async function makeScript() {
         let aiLevel = "advanced";
 
         // CUSTOMER PLAN CHECK
-        if (!admin) {
+if (!admin) {
 
-            const { data: subscription, error: subError } = await supabaseClient
-                .from("subscriptions")
-                .select("plan_name")
-                .eq("user_id", currentUser.id)
-                .in("payment_status", ["Success", "Trial", "Admin"])
-                .gt("expiry_date", new Date().toISOString())
-                .order("expiry_date", { ascending: false })
-                .limit(1)
-                .maybeSingle();
+    const { data: subscription, error: subError } = await supabaseClient
+        .from("subscriptions")
+        .select("plan_name")
+        .eq("user_id", currentUser.id)
+        .in("payment_status", ["Success", "Trial", "Admin"])
+        .gt("expiry_date", new Date().toISOString())
+        .order("expiry_date", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-            if (subError) throw subError;
-            if (!subscription) {
-                throw new Error("Active subscription not found.");
-            }
+    if (subError) throw subError;
 
-            const { data: plan, error: planError } = await supabaseClient
-                .from("subscription_plans")
-                .select("plan_code")
-                .eq("plan_name", subscription.plan_name)
-                .single();
+    if (!subscription) {
+        throw new Error("Active subscription not found.");
+    }
 
-            if (planError) throw planError;
+    // OLD AND NEW PLAN NAME MAPPING
+    const planNameMap = {
+        starter: "starter",
+        basic: "starter",
+        professional: "professional",
+        silver: "professional",
+        business: "business",
+        gold: "business"
+    };
 
-            const { data: features, error: featureError } = await supabaseClient
-                .from("plan_features")
-                .select("ai_assistant_enabled, ai_level")
-                .eq("plan_code", plan.plan_code)
-                .single();
+    const savedPlanName = (subscription.plan_name || "")
+        .trim()
+        .toLowerCase();
 
-            if (featureError) throw featureError;
+    const matchedPlanCode = planNameMap[savedPlanName];
 
-            if (!features.ai_assistant_enabled) {
-                alert("AI Assistant is not available in your plan.");
-                return;
-            }
+    if (!matchedPlanCode) {
+        throw new Error("Unknown subscription plan.");
+    }
 
-            aiLevel = features.ai_level;
-        }
+    const { data: plan, error: planError } = await supabaseClient
+        .from("subscription_plans")
+        .select("plan_code")
+        .eq("plan_code", matchedPlanCode)
+        .eq("is_active", true)
+        .maybeSingle();
 
+    if (planError) throw planError;
+
+    if (!plan) {
+        throw new Error("Subscription plan not found.");
+    }
+
+    const { data: features, error: featureError } = await supabaseClient
+        .from("plan_features")
+        .select("ai_assistant_enabled, ai_level")
+        .eq("plan_code", plan.plan_code)
+        .maybeSingle();
+
+    if (featureError) throw featureError;
+
+    if (!features) {
+        throw new Error("Plan features not found.");
+    }
+
+    if (!features.ai_assistant_enabled) {
+        alert("AI Assistant is not available in your plan.");
+        return;
+    }
+
+    aiLevel = features.ai_level;
+}
         // CALL REAL OPENAI AI THROUGH SUPABASE
         const { data, error } = await supabaseClient.functions.invoke(
             "ai-sales-assistant",
