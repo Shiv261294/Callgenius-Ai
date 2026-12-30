@@ -2551,7 +2551,70 @@ detectSessionInUrl: true
 }
 }
 );
+// TEMPORARY ADMIN DELETION PROTECTION TEST
 
+async function testAdminDeleteProtection() {
+
+    try {
+
+        const {
+            data: { user },
+            error: authError
+        } = await supabaseClient.auth.getUser();
+
+        if (authError || !user) {
+            alert("Please login first.");
+            return;
+        }
+
+        // Verify current user is Admin
+        const { data: adminRecord, error: adminError } =
+            await supabaseClient
+                .from("admin_users")
+                .select("user_id")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (adminError || !adminRecord) {
+            alert("Admin verification failed. Test stopped.");
+            return;
+        }
+
+        // Call Edge Function using existing session
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "delete-customer-account",
+                {
+                    method: "POST"
+                }
+            );
+
+        if (error) {
+
+            let responseBody = {};
+
+            try {
+                responseBody = await error.context.json();
+            } catch (e) {}
+
+            alert(
+                "HTTP Status: " +
+                (error.context?.status || "Unknown") +
+                "\nResult: " +
+                (responseBody.error || error.message)
+            );
+
+            return;
+        }
+
+        alert("Unexpected Result: " + JSON.stringify(data));
+
+    } catch (error) {
+
+        alert("Test Error: " + error.message);
+
+    }
+}
 // ADMIN SETTINGS
 
 async function loadAdminSettings(){
