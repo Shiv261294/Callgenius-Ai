@@ -4100,22 +4100,42 @@ window.startAccountDeletion = async function () {
             );
         }
 
-        if (data.dry_run === true) {
+        // DRY RUN SUCCESS
+if (data.success === true && data.dry_run === true) {
 
-            alert(
-                "CallGenius AI Account Deletion Test Successful!\n\n" +
-                "Authentication: PASS\n" +
-                "Password Verification: PASS\n" +
-                "Backend Security: PASS\n\n" +
-                "DRY RUN is active. No account or data was deleted."
-            );
+    alert(
+        "CallGenius AI Account Deletion Test Successful!\n\n" +
+        "Authentication: PASS\n" +
+        "Password Verification: PASS\n" +
+        "Backend Security: PASS\n\n" +
+        "DRY RUN is active. No account or data was deleted."
+    );
 
-            return;
-        }
+    return;
+}
 
-        alert(
-            "Unexpected response. Please contact support."
-        );
+// ACTUAL DELETION SUCCESS HANDLING
+if (
+    data.success === true &&
+    data.message === "Customer account deleted successfully"
+) {
+
+    await supabaseClient.auth.signOut({
+        scope: "local"
+    });
+
+    alert(
+        "Your CallGenius AI account deletion was successful."
+    );
+
+    window.location.reload();
+
+    return;
+}
+
+throw new Error(
+    data.error || "Unexpected deletion response."
+);
 
     } catch (error) {
 
