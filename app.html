@@ -2196,17 +2196,7 @@ Loading History...
     submitting your request.
 </p>
 
-<button
-    onclick="window.location.href='https://shiv261294.github.io/Callgenius-Ai/delete-account.html'"
-    style="
-        background:#dc3545;
-        color:white;
-        padding:12px 20px;
-        border:0;
-        border-radius:7px;
-        font-weight:bold;
-        cursor:pointer;
-    ">
+<button onclick="startAccountDeletion()">
     🗑️ Delete My Account
 </button>
 
@@ -4046,6 +4036,97 @@ console.log("SUPABASE LOGIN STARTED");
 
 window.loginUser = loginUser;
  console.log("LOGIN FUNCTION READY:", typeof window.loginUser);
+    // CALLGENIUS AI - CUSTOMER ACCOUNT DELETION
+window.startAccountDeletion = async function () {
+
+    try {
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            alert("Please login again before requesting account deletion.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "WARNING!\n\n" +
+            "You are requesting deletion of your CallGenius AI account.\n\n" +
+            "Your leads, usage history and subscription data will be deleted.\n" +
+            "Necessary financial records may be retained.\n\n" +
+            "Do you want to continue?"
+        );
+
+        if (!confirmed) return;
+
+        const password = prompt(
+            "Please enter your account password to verify your identity:"
+        );
+
+        if (!password) {
+            alert("Password verification cancelled.");
+            return;
+        }
+
+        // RE-AUTHENTICATE CUSTOMER
+        const { data: loginData, error: loginError } =
+            await supabaseClient.auth.signInWithPassword({
+                email: userData.user.email,
+                password: password
+            });
+
+        if (loginError || !loginData.user) {
+            throw new Error("Password verification failed.");
+        }
+
+        // CALL EXISTING EDGE FUNCTION
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "delete-customer-account",
+                {
+                    body: {
+                        confirmation: "DELETE_MY_ACCOUNT"
+                    }
+                }
+            );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.success !== true) {
+            throw new Error(
+                data?.error || "Deletion security check failed."
+            );
+        }
+
+        if (data.dry_run === true) {
+
+            alert(
+                "CallGenius AI Account Deletion Test Successful!\n\n" +
+                "Authentication: PASS\n" +
+                "Password Verification: PASS\n" +
+                "Backend Security: PASS\n\n" +
+                "DRY RUN is active. No account or data was deleted."
+            );
+
+            return;
+        }
+
+        alert(
+            "Unexpected response. Please contact support."
+        );
+
+    } catch (error) {
+
+        console.error("Account Deletion Error:", error);
+
+        alert(
+            "Account Deletion Error: " + error.message
+        );
+
+    }
+};
 
 // LOGOUT
 
